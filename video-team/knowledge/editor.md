@@ -6,4 +6,38 @@
 ## القواعد المعتمدة
 (تُرحَّل إلى هنا القواعد التي ثبتت صحتها في أكثر من مهمة)
 
+## ورقة غش vt.py
+**مراحل الكود:** `load` (timeline.json + `_dir`) ← `scene_duration` (duration > مدة audio + padding > كلمات÷2.25 + padding > 5 ث) ←
+`make_card` (PNG شفاف بالعنوان/النص: title/center/lower) و`make_caption` (ترجمة محروقة مقسّمة `caption_words`) ←
+`render_scene` لكل مشهد (خلفية لون/صورة Ken Burns zoompan/فيديو + dim + بطاقة + ترجمات + fade 0.4 + صوت أو صمت) على التوازي ←
+concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade دخول 2 ث وخروج 3 ث، ducking بـ sidechaincompress) ← loudnorm مرحلتين (-14 LUFS، TP -1.5) ← SRT + فصول.
+`qa`: ffprobe (دقة/fps/ترميز/صوت) + ebur128 + blackdetect (d=1، pix_th=0.08) + silencedetect (-45dB، 3 ث، يتجاهل آخر 4 ث) + المدة ±5٪.
+
+| أمر | ملاحظة |
+|---|---|
+| `vt.py new <name>` | ينسخ `_template` إلى `projects/<name>` |
+| `vt.py estimate <p>` | يطبع OK إن كان ضمن ±5٪. يتوقف على أي ملف `audio` مفقود |
+| `vt.py cards <p>` | `build/cards/card_NNN.png` بدقة timeline (لا profile) |
+| `vt.py render <p> --profile 540p\|720p\|hd\|4k [--jobs N] [--keep]` | الاسم: `<output>_540p.mp4`، hd بلا لاحقة، `_4k` |
+| `vt.py render <p> --draft` | نصف الدقة، veryfast، CRF 26 → `<output>_draft.mp4` |
+| `vt.py qa <mp4> --target S --out qa.md` | exit 1 عند أي FAIL |
+
+**حقول المشهد:** `id, chapter, layout(title/center/lower), title, text, narration, audio, background(#hex أو مسار), zoom(in/out), kenburns(false), dim, duration`.
+**حقول عامة:** `output, target_seconds, resolution, fps, preset, crf, loudness_lufs, captions, caption_words, voice_delay, scene_padding, transition.duration, style{...}, music{file, volume}`.
+
+**مزالق:**
+- dim التلقائي 0.25 (عند وجود title/text) على خلفية داكنة (#0F1B2D) = qa يرسب بـ "black gap". الحل `"dim": 0` في المشهد.
+- `dim: 0` يعمل لأن الكود يفحص القيمة كـ falsy.
+- مشهد فيه `audio` يأخذ مدته من الملف ويتجاهل عدد كلمات narration؛ ترجمة طويلة على صوت قصير تُضغط.
+- بلا موسيقى ولا صوت = صمت كامل = qa يرسب في الصمت (رأيته في نسخة القالب).
+- `--draft` يصدّر 960×540 أصلًا؛ في أيام 540p لا داعي له.
+- ملفات `build/` مستثناة في `.gitignore`.
+- إطار منتصف المشهد: `ffmpeg -ss T -i v.mp4 -frames:v 1 f.png` حيث T = بداية المشهد + نصف مدته (من estimate).
+
 ## السجل اليومي
+## 2026-12-13 - اليوم 1
+- نجح: كل أوامر vt.py على نسخة القالب (new/estimate/cards/render --draft/render/qa) ثم الحذف. مشروع اليوم: estimate 14.8 ث OK، تصدير 540p في ~8 ث، qa = PASS (-13.7 LUFS، 14.8 ث).
+- فشل: أول تصدير رسب في "No black gaps" (2.99-11.89 ث): dim 0.25 فوق خلفية كحلية داكنة. أصلحته بـ `"dim": 0` لـ s02-s04 في timeline. القالب: estimate يتوقف على `audio/s02.wav` المفقود (أنشأت صورة testsrc2 ونغمة sine بديلة)، وqa رسب في الصمت لأنه بلا موسيقى.
+- أوامر مفيدة: `blackdetect=d=0.1:pix_th=0.08` لتحديد مدى الفجوة. لوحة إطارات بـ PIL لعرض 5 إطارات في قراءة واحدة.
+- قاعدة جديدة: مع خلفية داكنة (luma < ~40/255) ضع `dim: 0` أو أقل من 0.1 قبل التصدير، ولوحة lower تكفي للتباين.
+

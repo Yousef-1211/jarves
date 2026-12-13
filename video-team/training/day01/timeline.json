@@ -1,0 +1,68 @@
+{
+  "title": "فريق الفيديو",
+  "output": "day01",
+  "language": "ar",
+  "target_seconds": 15,
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "preset": "medium",
+  "loudness_lufs": -14,
+  "captions": true,
+  "caption_words": 5,
+  "voice_delay": 0.3,
+  "scene_padding": 0.7,
+  "transition": {"type": "fade", "duration": 0.4},
+  "style": {
+    "background": "#0F1B2D",
+    "accent": "#F5B700",
+    "text_color": "#F4F1EA",
+    "title_size": 72,
+    "body_size": 44,
+    "panel": true
+  },
+  "music": {"file": "audio/music.wav", "volume": 0.8},
+  "scenes": [
+    {
+      "id": "s01",
+      "chapter": "المقدمة",
+      "background": "media/s01.png",
+      "zoom": "in",
+      "duration": 3
+    },
+    {
+      "id": "s02",
+      "chapter": "الفريق",
+      "layout": "lower",
+      "title": "الفكرة والنص",
+      "narration": "المخرج يخطط، والكاتب يبحث ويكتب",
+      "background": "media/s02.png",
+      "zoom": "in",
+      "dim": 0
+    },
+    {
+      "id": "s03",
+      "layout": "lower",
+      "title": "الصورة والهوية",
+      "narration": "المصمم يبني الهوية ويرسم المشاهد",
+      "background": "media/s02.png",
+      "zoom": "out",
+      "dim": 0
+    },
+    {
+      "id": "s04",
+      "layout": "lower",
+      "title": "الصوت والمونتاج",
+      "narration": "مهندس الصوت والمونتير يكملان العمل",
+      "background": "media/s02.png",
+      "zoom": "in",
+      "dim": 0
+    },
+    {
+      "id": "s05",
+      "chapter": "الخاتمة",
+      "background": "media/s05.png",
+      "zoom": "out",
+      "duration": 3
+    }
+  ]
+}

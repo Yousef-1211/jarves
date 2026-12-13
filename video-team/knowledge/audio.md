@@ -7,3 +7,53 @@
 (تُرحَّل إلى هنا القواعد التي ثبتت صحتها في أكثر من مهمة)
 
 ## السجل اليومي
+
+## 2026-12-13 - اليوم 1 (التعرّف على الأدوات)
+- نجح: موسيقى خلفية تركيبية كاملة بـ ffmpeg وحده (`aevalsrc` + `amix` + `aecho` + `lowpass`) في سكربت قابل لإعادة التشغيل (`training/day01/audio/make_music.sh`): 14.8 ث، -20.0 LUFS، -9.1 dBTP، صفر صمت. ربط كل كورد ببداية مشهده (من `timeline.json`) يجعل تغيّر الموسيقى يتزامن مع القطع.
+- نجح: جرد الأسعار بـ 16 استعلامًا مجانيًا، صفر صرف. أسعار Higgsfield تُستخرج بدقة من `estimate_audio_cost`؛ vidIQ من `generation_models_list` و`quoteOnly` (المؤثرات فقط).
+- فشل/حدود: `vidiq_voiceover_generate` و`vidiq_audio_generate` بلا `quoteOnly`؛ السعر من الوصف فقط. سعر تنزيل مؤثرات Epidemic في Higgsfield و`separate_stems`/`voice_change`/Adobe `media_enhance_speech` غير معروف بلا صرف. مكتبة مؤثرات vidIQ ضعيفة في "riser".
+- فشل: أول تشغيل قسّم الكوردات بالتساوي (المدة ÷ 5) فلم تتطابق مع حدود المشاهد الفعلية (2.92 ث لا 3)؛ صُحّح بتمرير بدايات المشاهد.
+- قاعدة جديدة: طول الموسيقى = مجموع `scene_duration` الدقيق (لا الرقم المقرب في جدول `estimate`) مقربًا لأعلى إلى 0.1 ث. vt.py يكرر الموسيقى (`-stream_loop -1`) إن قصرت، فالأقصر = إعادة بداية مسموعة.
+- قاعدة جديدة: موسيقى vt.py تُرفع بـ loudnorm خطيًا إلى -14؛ لتبقى خطية يجب: ذروة_الموسيقى + 20·log10(volume) + (−14 − جهارتها بعد volume) ≤ −1.5. عمليًا: معامل القمة (TP − I) ≤ ~12 dB. الوسائد (pads) التركيبية ≈ 11 dB.
+- قاعدة جديدة: تحقق من الرصيد (مجاني) قبل اقتراح أي توليد: vidIQ 3 credits فقط اليوم (يتجدد 2026-12-22)، Higgsfield 9.91.
+
+### ورقة غش: أدوات الصوت وأسعارها (2026-12-13)
+| الأداة | للماذا | السعر | عرض السعر بلا صرف |
+|---|---|---|---|
+| Higgsfield `text2speech_v2` / `elevenlabs_v4_turbo` | تعليق | ≈ 0.33 cr / 100 حرف (حد أدنى 0.3) | `estimate_audio_cost` |
+| Higgsfield `seed_audio` | تعليق، WAV 48k | 0.4 cr / 59 حرفًا | `estimate_audio_cost` |
+| vidIQ `vidiq_voiceover_generate` | تعليق بأصوات عربية أصلية (Sara، Mazen، Haytham، Ghizlane) | ≤ 28 cr / 1000 حرف | لا؛ من الوصف |
+| Higgsfield `elevenlabs_music_v2` / `v2_5` | موسيقى بطول دقيق | 0.064 / 0.145 cr للثانية | `estimate_audio_cost` |
+| vidIQ `vidiq_audio_generate` | موسيقى (Lyria 25 cr، MiniMax 40 cr) | لكل مقطع | `generation_models_list mediaType=audio` |
+| vidIQ `vidiq_sound_effect_search` | مؤثرات جاهزة | مجاني | - |
+| vidIQ `vidiq_sound_effect_generate` | مؤثرات مولّدة (داخل compose فقط) | 2 cr / 3 ث لكل مؤثر | `quoteOnly: true` |
+| Higgsfield `search_sound_effects` | بحث Epidemic | البحث مجاني؛ التنزيل غير معروف | - |
+| ممنوع | `sonilo_music`، `mirelo_text_to_audio`، `inworld_text_to_speech` | لمسار الألعاب فقط | - |
+- Arabic ≈ 6 أحرف/كلمة مع المسافة: 10 دقائق (~1350 كلمة) ≈ 8000 حرف.
+
+### ورقة غش: ffmpeg للصوت
+```bash
+# قياس شامل: الجهارة المتكاملة والذروة الحقيقية وLRA
+ffmpeg -hide_banner -nostats -i x.wav -af ebur128=peak=true -f null - 2>&1 | grep -A20 Summary
+ffmpeg -hide_banner -nostats -i x.wav -af loudnorm=print_format=json -f null - 2>&1 | tail -12
+# الذروة والمتوسط السريع
+ffmpeg -i x.wav -af volumedetect -f null - 2>&1 | grep -E "mean|max"
+# الصمت (عتبة qa في vt.py: -45dB لمدة 3 ث؛ معيار الموسيقى: 1 ث)
+ffmpeg -i x.wav -af silencedetect=n=-45dB:d=1 -f null - 2>&1 | grep silence
+# الجهارة اللحظية عبر الزمن (للتحقق من الثبات)
+ffmpeg -i x.wav -af ebur128=metadata=1,ametadata=print:key=lavfi.r128.M:file=m.txt -f null -
+# صورة الطيف والموجة (افتحها وانظر)
+ffmpeg -i x.wav -lavfi "showspectrumpic=s=1200x400:legend=1:scale=log:fscale=log" spec.png
+ffmpeg -i x.wav -lavfi "showwavespic=s=1200x240:split_channels=1" wave.png
+# تحويل تعليق إلى WAV 48k ستيريو + قص الصمت من البداية والنهاية
+ffmpeg -i in.mp3 -af "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse" -ar 48000 -ac 2 out.wav
+# تطبيع خطي بلا ضغط: قِس input_i ثم volume=(الهدف - input_i)dB
+ffmpeg -i raw.wav -af "volume=-0.1dB" -ar 48000 -ac 2 -c:a pcm_s24le out.wav
+# نغمة تركيبية (ستيريو، يسار|يمين)
+ffmpeg -f lavfi -i "aevalsrc=exprs='0.1*sin(2*PI*220*t)|0.1*sin(2*PI*220.5*t)':s=48000:d=3" t.wav
+# وضع مقطع عند زمن محدد ثم مزج بلا تخفيض تلقائي للمستوى
+ffmpeg -i a.wav -i b.wav -filter_complex "[1:a]adelay=3000:all=1[b];[0:a][b]amix=inputs=2:duration=longest:normalize=0" mix.wav
+# محاكاة مزج vt.py للموسيقى قبل التسليم
+ffmpeg -i music.wav -af "volume=0.8,loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json" -f null - 2>&1 | tail -12
+```
+- مزالق: `amix` يقسم المستوى على عدد المدخلات ما لم تضع `normalize=0`. `afade curve=qsin` أنعم من الخطي. `aevalsrc` يحتاج `exprs` بالفاصل `|` لكل قناة. WAV بـ `pcm_f32le` للملفات الوسيطة لتجنب التشبع قبل المعايرة.
