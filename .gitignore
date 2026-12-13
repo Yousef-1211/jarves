@@ -17,3 +17,4 @@ video-team/**/*.mp4
 video-team/**/*.wav
 video-team/**/*.mp3
 video-team/**/*.m4a
+__pycache__/
