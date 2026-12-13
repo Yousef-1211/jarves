@@ -5,7 +5,8 @@ Subcommands:
   new       <name>                       create a project from the template
   estimate  <project>                    word count + estimated narration length
   cards     <project>                    render only the text cards (PNG) for review
-  render    <project> [--draft]          build the final MP4 (+ SRT + chapters)
+  render    <project> [--draft|--profile hd|4k] [--jobs N]
+                                         build the final MP4 (+ SRT + chapters)
   qa        <video> [--target SECONDS]   technical QA report (Markdown)
 
 A project is a folder with timeline.json (see projects/_template).
@@ -216,7 +217,7 @@ def cmd_estimate(args):
 
 
 # ------------------------------------------------------------------ render
-def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20):
+def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20, threads=0):
     D = scene_duration(tl, scene)
     seg = work / f"seg_{i:03d}.mp4"
     fade = float(tl.get("transition", {}).get("duration", 0.4))
@@ -237,7 +238,9 @@ def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20):
         if scene.get("kenburns", True):
             zin = scene.get("zoom", "in") == "in"
             z = "min(1+0.12*on/{0},1.12)".format(frames) if zin else "max(1.12-0.12*on/{0},1)".format(frames)
-            filters.append(f"[0:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
+            k = 2 if W <= 1920 else 1.5   # oversample for smooth motion; less at 4K to keep it fast
+            kw, kh = int(W * k) // 2 * 2, int(H * k) // 2 * 2
+            filters.append(f"[0:v]scale={kw}:{kh}:force_original_aspect_ratio=increase,crop={kw}:{kh},"
                            f"zoompan=z='{z}':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={W}x{H}:fps={fps},"
                            f"trim=duration={D:.3f},format=yuv420p[bg]")
         else:
@@ -288,6 +291,7 @@ def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20):
     cmd = ["ffmpeg", "-y", "-hide_banner"] + inputs + [
         "-filter_complex", ";".join(filters), "-map", "[vout]", "-map", "[aout]",
         "-t", f"{D:.3f}", "-r", str(fps), "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+        "-profile:v", "high", "-threads", str(threads),
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(seg)]
     run(cmd)
     return seg, D, srt_items
@@ -313,8 +317,13 @@ def cmd_render(args):
     tl = load(args.project)
     W, H = tl.get("resolution", [1920, 1080])
     fps = int(tl.get("fps", 30))
+    profiles = {"hd": (1920, 1080), "4k": (3840, 2160)}
+    if args.profile:
+        W, H = profiles[args.profile] if tl.get("resolution", [1920, 1080])[0] >= tl.get("resolution", [1920, 1080])[1] \
+            else profiles[args.profile][::-1]
+    crf = int(tl.get("crf", 18 if W >= 3840 else 20))
     if args.draft:
-        W, H, preset = W // 2, H // 2, "veryfast"
+        W, H, preset, crf = W // 2 if W <= 1920 else 960, H // 2 if W <= 1920 else 540, "veryfast", 26
     else:
         preset = tl.get("preset", "medium")
     style = tl.get("style", {})
@@ -323,23 +332,33 @@ def cmd_render(args):
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
 
-    segs, srt, chapters, t0 = [], [], [], 0.0
+    from concurrent.futures import ThreadPoolExecutor
     n = len(tl["scenes"])
-    for i, sc in enumerate(tl["scenes"], 1):
-        seg, D, items = render_scene(tl, i, sc, work, W, H, fps, preset, style, 26 if args.draft else 20)
+    jobs = max(1, args.jobs or min(4, os.cpu_count() or 1))
+    threads = max(1, (os.cpu_count() or 1) // jobs)
+    print(f"rendering {n} scenes at {W}x{H} ({jobs} parallel jobs)", flush=True)
+    with ThreadPoolExecutor(jobs) as pool:
+        futs = [pool.submit(render_scene, tl, i, sc, work, W, H, fps, preset, style, crf, threads)
+                for i, sc in enumerate(tl["scenes"], 1)]
+        results = []
+        for i, f in enumerate(futs, 1):
+            results.append(f.result())
+            print(f"  [{i}/{n}] {tl['scenes'][i - 1].get('id', i)}  {results[-1][1]:.1f}s", flush=True)
+
+    segs, srt, chapters, t0 = [], [], [], 0.0
+    for sc, (seg, D, items) in zip(tl["scenes"], results):
         segs.append(seg)
         srt += [(t0 + a, t0 + b, txt) for a, b, txt in items]
         if sc.get("chapter"):
             chapters.append((t0, sc["chapter"]))
         t0 += D
-        print(f"  [{i}/{n}] {sc.get('id', i)}  {D:.1f}s  (total {t0:.1f}s)", flush=True)
 
     concat = work / "concat.txt"
     concat.write_text("".join(f"file '{s.name}'\n" for s in segs))
     joined = work / "joined.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(joined)])
 
-    name = tl.get("output", "final") + ("_draft" if args.draft else "")
+    name = tl.get("output", "final") + ("_draft" if args.draft else ("_4k" if W >= 3840 else ""))
     final = build / f"{name}.mp4"
     music = tl.get("music") or {}
     lufs = float(tl.get("loudness_lufs", -14))
@@ -408,6 +427,8 @@ def cmd_qa(args):
         f"{num / den:.2f} fps")
     chk("Video codec", vs["codec_name"] == "h264" and vs.get("pix_fmt") == "yuv420p",
         f"{vs['codec_name']} / {vs.get('pix_fmt')}")
+    br = float(info["format"].get("bit_rate", 0)) / 1e6
+    checks.append(("INFO", "Bitrate", f"{br:.1f} Mbps"))
     chk("Audio present", bool(aus), f"{aus[0]['codec_name']} {aus[0].get('sample_rate')} Hz" if aus else "none")
     chk("Loudness (-14 LUFS +/-1.5)", lufs is not None and abs(lufs + 14) <= 1.5, f"{lufs} LUFS")
     chk("No black gaps > 1s", not blacks, f"{len(blacks)} found " + ", ".join(f"{float(a):.1f}s" for a, _ in blacks[:8]))
@@ -443,7 +464,9 @@ def main():
     s = sub.add_parser("estimate"); s.add_argument("project"); s.set_defaults(fn=cmd_estimate)
     s = sub.add_parser("cards"); s.add_argument("project"); s.set_defaults(fn=cmd_cards)
     s = sub.add_parser("render"); s.add_argument("project")
-    s.add_argument("--draft", action="store_true", help="half resolution, ultrafast")
+    s.add_argument("--draft", action="store_true", help="fast low-resolution preview (960x540)")
+    s.add_argument("--profile", choices=["hd", "4k"], help="override output resolution: hd=1920x1080, 4k=3840x2160")
+    s.add_argument("--jobs", type=int, help="scenes rendered in parallel (default: up to 4)")
     s.add_argument("--keep", action="store_true", help="keep intermediate segments")
     s.set_defaults(fn=cmd_render)
     s = sub.add_parser("qa"); s.add_argument("video"); s.add_argument("--target", type=float)
