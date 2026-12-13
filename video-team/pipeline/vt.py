@@ -317,7 +317,7 @@ def cmd_render(args):
     tl = load(args.project)
     W, H = tl.get("resolution", [1920, 1080])
     fps = int(tl.get("fps", 30))
-    profiles = {"hd": (1920, 1080), "4k": (3840, 2160)}
+    profiles = {"540p": (960, 540), "720p": (1280, 720), "hd": (1920, 1080), "4k": (3840, 2160)}
     if args.profile:
         W, H = profiles[args.profile] if tl.get("resolution", [1920, 1080])[0] >= tl.get("resolution", [1920, 1080])[1] \
             else profiles[args.profile][::-1]
@@ -358,7 +358,8 @@ def cmd_render(args):
     joined = work / "joined.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(joined)])
 
-    name = tl.get("output", "final") + ("_draft" if args.draft else ("_4k" if W >= 3840 else ""))
+    tag = "_draft" if args.draft else ("_4k" if W >= 3840 else ("" if W == 1920 or H == 1920 else f"_{min(W, H)}p"))
+    name = tl.get("output", "final") + tag
     final = build / f"{name}.mp4"
     music = tl.get("music") or {}
     lufs = float(tl.get("loudness_lufs", -14))
@@ -418,11 +419,9 @@ def cmd_qa(args):
     checks = []
     def chk(name, ok, detail):
         checks.append((("PASS" if ok else "FAIL"), name, detail))
-    if (vs["width"], vs["height"]) == (960, 540):
-        checks.append(("INFO", "Resolution", "960x540 (draft render)"))
-    else:
-        chk("Resolution", (vs["width"], vs["height"]) in [(1920, 1080), (3840, 2160), (1080, 1920)],
-            f"{vs['width']}x{vs['height']}")
+    sizes = [(960, 540), (1280, 720), (1920, 1080), (3840, 2160)]
+    chk("Resolution (16:9 / 9:16 standard)", (vs["width"], vs["height"]) in sizes + [(h, w) for w, h in sizes],
+        f"{vs['width']}x{vs['height']}")
     chk("Frame rate", abs(num / den - round(num / den)) < 0.01 and round(num / den) in (24, 25, 30, 60),
         f"{num / den:.2f} fps")
     chk("Video codec", vs["codec_name"] == "h264" and vs.get("pix_fmt") == "yuv420p",
@@ -465,7 +464,8 @@ def main():
     s = sub.add_parser("cards"); s.add_argument("project"); s.set_defaults(fn=cmd_cards)
     s = sub.add_parser("render"); s.add_argument("project")
     s.add_argument("--draft", action="store_true", help="fast low-resolution preview (960x540)")
-    s.add_argument("--profile", choices=["hd", "4k"], help="override output resolution: hd=1920x1080, 4k=3840x2160")
+    s.add_argument("--profile", choices=["540p", "720p", "hd", "4k"],
+                   help="override output resolution: 540p=960x540, 720p=1280x720, hd=1920x1080, 4k=3840x2160")
     s.add_argument("--jobs", type=int, help="scenes rendered in parallel (default: up to 4)")
     s.add_argument("--keep", action="store_true", help="keep intermediate segments")
     s.set_defaults(fn=cmd_render)
