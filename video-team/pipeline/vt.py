@@ -97,6 +97,14 @@ def hex_rgba(h, a=255):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
 
 
+def panel_fill(style, alpha):
+    """style.panel_color "#RRGGBB" (given alpha) or "#RRGGBBAA"; default black."""
+    pc = str((style or {}).get("panel_color", "")).lstrip("#")
+    if len(pc) in (6, 8):
+        return tuple(int(pc[i:i + 2], 16) for i in (0, 2, 4)) + (int(pc[6:8], 16) if len(pc) == 8 else alpha,)
+    return (0, 0, 0, alpha)
+
+
 # ----------------------------------------------------------- text overlays
 def make_card(scene, W, H, style, out, captions=False):
     """Transparent PNG with the scene title/body in the chosen layout."""
@@ -120,9 +128,7 @@ def make_card(scene, W, H, style, out, captions=False):
         # keep the panel above the burned-in caption zone
         top = H - int(block_h) - int((300 if captions else 150) * s)
         # style.panel_color: "#RRGGBB" (alpha 170) or "#RRGGBBAA"; default black/170
-        pc = str(style.get("panel_color", "")).lstrip("#")
-        fill = (tuple(int(pc[i:i + 2], 16) for i in (0, 2, 4)) + (int(pc[6:8], 16) if len(pc) == 8 else 170,)
-                if len(pc) in (6, 8) else (0, 0, 0, 170))
+        fill = panel_fill(style, 170)
         x0, x1 = int(W * 0.05), int(W * 0.95)
         if style.get("panel_fit"):  # panel hugs the widest line (+ margin), centered
             widest = max([ft.getlength(l, **text_kwargs(l)) for l in tl] +
@@ -155,18 +161,20 @@ def caption_chunks(text, max_words):
     return [" ".join(words[i:i + size]) for i in range(0, len(words), size)]
 
 
-def make_caption(text, W, H, out):
+def make_caption(text, W, H, out, style=None):
+    """Burned caption box: style.panel_color (alpha 175 default), font >= 4.5% of H (style.caption_size @1080)."""
     s = H / 1080
+    style = style or {}
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    f = font("caption", int(46 * s))
+    f = font("caption", max(int(style.get("caption_size", 50) * s), math.ceil(H * 0.045)))
     lines = wrap(text, f, int(W * 0.8))
     lh = int(f.size * 1.4)
     top = H - int(70 * s) - lh * len(lines)
     widest = max(f.getlength(l, **text_kwargs(l)) for l in lines)
     pad = int(18 * s)
     d.rounded_rectangle([W // 2 - widest / 2 - pad * 2, top - pad, W // 2 + widest / 2 + pad * 2,
-                         top + lh * len(lines) + pad // 2], radius=int(14 * s), fill=(0, 0, 0, 175))
+                         top + lh * len(lines) + pad // 2], radius=int(14 * s), fill=panel_fill(style, 175))
     draw_lines(d, lines, f, W // 2, top + int(pad * 0.45), (255, 255, 255, 255), 1.4)
     img.save(out)
     return out
@@ -279,7 +287,7 @@ def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20, threads=0
         t = voice_start
         for k, ch in enumerate(chunks):
             dur = span * len(ch) / total_chars
-            png = make_caption(ch, W, H, work / f"cap_{i:03d}_{k:02d}.png")
+            png = make_caption(ch, W, H, work / f"cap_{i:03d}_{k:02d}.png", style)
             inputs += ["-i", str(png)]
             filters.append(f"[{last}][{idx}:v]overlay=0:0:enable='between(t,{t:.3f},{t + dur:.3f})'[v{idx}]")
             srt_items.append((t, t + dur, ch))

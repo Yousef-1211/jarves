@@ -57,3 +57,8 @@ ffmpeg -i a.wav -i b.wav -filter_complex "[1:a]adelay=3000:all=1[b];[0:a][b]amix
 ffmpeg -i music.wav -af "volume=0.8,loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json" -f null - 2>&1 | tail -12
 ```
 - مزالق: `amix` يقسم المستوى على عدد المدخلات ما لم تضع `normalize=0`. `afade curve=qsin` أنعم من الخطي. `aevalsrc` يحتاج `exprs` بالفاصل `|` لكل قناة. WAV بـ `pcm_f32le` للملفات الوسيطة لتجنب التشبع قبل المعايرة.
+
+## 2026-12-13 - اليوم 3 (الموشن، وضع اقتصادي)
+- نجح: `pipeline/motion.py` عام (6 قوالب: counter_slide، pulse_progress، fill_bar، pulse_all_slide، title، words) يقرأ المشهد من timeline (`--timeline --scene`) ويضخ إطارات Pillow خامًا rgb24 إلى ffmpeg عبر stdin: 4 مقاطع 1080p في 25 ث، صفر PNG وسيط وصفر صرف؛ خلفية s_base.png من المصمم.
+- حذر: تلوين الكلمة المفتاحية يقسم السطر إلى مقاطع تُشكَّل منفصلة وتُرصّ يمينًا←يسارًا، فيصح فقط إن وقعت حدودها على مسافة (وإلا ينكسر الوصل العربي)؛ وresize لطبقة RGBA آمن (Pillow يضرب الألفا مسبقًا).
+- قاعدة: كل حركة دالة في t عبر prog(t,start,dur) + ease_out تكعيبي للدخول وsin(πp) للنبض، والمدة = round(d×fps) إطارًا بالضبط (تحقق بـ ffprobe -count_frames)، وتنتهي الحركة قبل نهاية المشهد بـ ≥ 0.4 ث (انتقال vt.py).
