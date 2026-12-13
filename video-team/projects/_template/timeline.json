@@ -1,0 +1,44 @@
+{
+  "title": "عنوان الفيديو",
+  "output": "final",
+  "language": "ar",
+  "target_seconds": 600,
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "preset": "medium",
+  "loudness_lufs": -14,
+  "captions": true,
+  "caption_words": 8,
+  "voice_delay": 0.3,
+  "scene_padding": 0.7,
+  "transition": {"type": "fade", "duration": 0.4},
+  "style": {
+    "background": "#101820",
+    "accent": "#F2A900",
+    "text_color": "#FFFFFF",
+    "title_size": 72,
+    "body_size": 44,
+    "panel": true
+  },
+  "music": {"file": "", "volume": 0.18},
+  "scenes": [
+    {
+      "id": "s01",
+      "chapter": "المقدمة",
+      "layout": "title",
+      "title": "عنوان الفيديو",
+      "text": "سطر تعريفي قصير",
+      "background": "#101820",
+      "duration": 5
+    },
+    {
+      "id": "s02",
+      "layout": "lower",
+      "title": "عنوان المشهد",
+      "narration": "نص التعليق الصوتي لهذا المشهد. يُستخدم لحساب المدة وللترجمة المحروقة على الشاشة إن لم يوجد ملف صوت.",
+      "background": "media/s02.jpg",
+      "audio": "audio/s02.wav",
+      "zoom": "in"
+    }
+  ]
+}

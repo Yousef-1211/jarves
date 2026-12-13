@@ -10,3 +10,10 @@ Tests/Integration/skeletion/web/cache
 Tests/Integration/skeletion/web/bundles
 Tests/Integration/skeletion/src/Test/Model/Base
 Tests/Integration/skeletion/src/Test/Model/Map
+
+# video-team render outputs
+video-team/**/build/
+video-team/**/*.mp4
+video-team/**/*.wav
+video-team/**/*.mp3
+video-team/**/*.m4a
