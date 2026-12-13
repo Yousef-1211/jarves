@@ -119,9 +119,18 @@ def make_card(scene, W, H, style, out, captions=False):
         pad = int(40 * s)
         # keep the panel above the burned-in caption zone
         top = H - int(block_h) - int((300 if captions else 150) * s)
-        d.rounded_rectangle([int(W * 0.05), top - pad, int(W * 0.95), top + int(block_h) + pad],
-                            radius=int(24 * s), fill=(0, 0, 0, 170))
-        d.rectangle([int(W * 0.95) - int(10 * s), top - pad, int(W * 0.95), top + int(block_h) + pad], fill=accent)
+        # style.panel_color: "#RRGGBB" (alpha 170) or "#RRGGBBAA"; default black/170
+        pc = str(style.get("panel_color", "")).lstrip("#")
+        fill = (tuple(int(pc[i:i + 2], 16) for i in (0, 2, 4)) + (int(pc[6:8], 16) if len(pc) == 8 else 170,)
+                if len(pc) in (6, 8) else (0, 0, 0, 170))
+        x0, x1 = int(W * 0.05), int(W * 0.95)
+        if style.get("panel_fit"):  # panel hugs the widest line (+ margin), centered
+            widest = max([ft.getlength(l, **text_kwargs(l)) for l in tl] +
+                         [fb.getlength(l, **text_kwargs(l)) for l in bl])
+            half = min(int(widest / 2) + int(60 * s), W // 2 - int(W * 0.05))
+            x0, x1 = W // 2 - half, W // 2 + half
+        d.rounded_rectangle([x0, top - pad, x1, top + int(block_h) + pad], radius=int(24 * s), fill=fill)
+        d.rectangle([x1 - int(10 * s), top - pad, x1, top + int(block_h) + pad], fill=accent)
     else:  # center / title
         top = (H - int(block_h)) // 2
         if layout == "center" and style.get("panel", True):
