@@ -22,7 +22,7 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 | `vt.py render <p> --draft` | نصف الدقة، veryfast، CRF 26 → `<output>_draft.mp4` |
 | `vt.py qa <mp4> --target S --out qa.md` | exit 1 عند أي FAIL |
 
-**حقول المشهد:** `id, chapter, layout(title/center/lower), title, text, narration, audio, background(#hex أو مسار), zoom(in/out), kenburns(false), dim, duration`.
+**حقول المشهد:** `id, chapter, layout(title/center/lower), title, text, narration, audio, background(#hex أو مسار), zoom(in/out), kenburns(false), dim, duration, transition("fade"/"cut"), fade_in, fade_out`. غياب transition = fade القديم العام (transition.duration 0.4) على كل مشهد؛ "fade" = 0.3 ث افتراضيًا من/إلى الأسود؛ "cut" = بلا fade.
 **حقول عامة:** `output, target_seconds, resolution, fps, preset, crf, loudness_lufs, captions, caption_words, voice_delay, scene_padding, transition.duration, style{...}, music{file, volume}`.
 
 **مزالق:**
@@ -49,3 +49,8 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 ## 2026-12-13 - اليوم 3
 - نجح: `panel_fill(style, alpha)` مشتركة بين لوحة lower وصندوق الترجمة؛ `make_caption(..., style=None)` يأخذ `panel_color` (alpha 175) وخطًا `max(caption_size(50)×s, ceil(4.5%×H))`؛ الاستدعاء القديم بأربع معاملات يعمل. day03: 540p في ~20 ث، qa = PASS (-13.9 LUFS، 60.0 ث)؛ مشاهد بلا title/text = بطاقة شفافة تمامًا ولا dim. فشل: assert عدد الاستبدالات الخاطئ أوقف الباتش أول مرة (كلّفني استدعاء).
 - قاعدة جديدة: مع وسائط تحمل نصها مرسومًا ضع `dim: 0` واترك title/text فارغة، وتحقق بـ `make_card(...).getbbox() is None`؛ واحسب assert الباتش قبل التشغيل.
+
+## 2026-12-14 - اليوم 4
+- نجح: `transition: "fade"|"cut"` + `fade_in/fade_out` لكل مشهد في render_scene (القيمة 0 تحذف الفلتر، وغياب الحقل = السلوك القديم)؛ fade فقط على حدّي الفصلين sh02←sh03 وsh05←sh06 والباقي cut. 720p في ~21 ث، qa = PASS (-13.9 LUFS، 50.0 ث)، وblackdetect (d=1) لم يرَ fade بـ 0.3+0.3 فلم أعدّل قاعدة الفجوات.
+- قاعدة جديدة: في الوسائط المتحركة الجاهزة اضبط كل المشاهد صراحة (`cut` افتراضيًا) لأن الـ fade العام 0.4 القديم يقطع القطع على الحركة، واجعل fade لحدود الفصول فقط.
+

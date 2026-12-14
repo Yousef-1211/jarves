@@ -1,0 +1,153 @@
+{
+ "duration": 6.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 132,
+ "camera": [
+  {
+   "t": 0,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.0,
+   "ease": "io"
+  },
+  {
+   "t": 6,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.0,
+   "ease": "linear"
+  }
+ ],
+ "actors": [
+  {
+   "char": "akai",
+   "flip": false,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 900.0,
+     "y": 650.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 0.0,
+      "head": 0.0,
+      "arm_upper_f": 10.0,
+      "arm_lower_f": -20.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 150.0
+     }
+    }
+   ],
+   "osc": [
+    {
+     "ch": "y",
+     "amp": 3,
+     "period": 2.0,
+     "t0": 0,
+     "t1": 6,
+     "phase": 0.0
+    },
+    {
+     "ch": "torso",
+     "amp": 2,
+     "period": 2.0,
+     "t0": 0,
+     "t1": 6,
+     "phase": 0.25
+    },
+    {
+     "ch": "head",
+     "amp": 3,
+     "period": 2.0,
+     "t0": 0,
+     "t1": 6,
+     "phase": 0.4
+    }
+   ]
+  },
+  {
+   "char": "aoi",
+   "flip": true,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 1980.0,
+     "y": 650.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 0.0,
+      "head": 6.0,
+      "arm_upper_f": 10.0,
+      "arm_lower_f": -20.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 150.0
+     }
+    }
+   ],
+   "osc": [
+    {
+     "ch": "y",
+     "amp": 3,
+     "period": 2.0,
+     "t0": 0,
+     "t1": 6,
+     "phase": 0.5
+    },
+    {
+     "ch": "torso",
+     "amp": 2,
+     "period": 2.0,
+     "t0": 0,
+     "t1": 6,
+     "phase": 0.75
+    },
+    {
+     "ch": "head",
+     "amp": 3,
+     "period": 2.0,
+     "t0": 0,
+     "t1": 6,
+     "phase": 0.9
+    }
+   ]
+  }
+ ],
+ "fx": [
+  {
+   "type": "fade_in",
+   "t": 0,
+   "dur": 0.8
+  },
+  {
+   "type": "text",
+   "text": "مبارزة الغروب",
+   "t": 0.6,
+   "fade": 0.5,
+   "out": 3.6,
+   "x": 960,
+   "y": 300,
+   "size": 110,
+   "color": "#FFF3D6",
+   "stroke": "#2B1A12",
+   "stroke_w": 8
+  }
+ ]
+}

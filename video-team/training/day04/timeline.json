@@ -1,0 +1,140 @@
+{
+  "title": "مبارزة الغروب",
+  "output": "day04",
+  "language": "ar",
+  "target_seconds": 50,
+  "resolution": [
+    1280,
+    720
+  ],
+  "fps": 30,
+  "preset": "medium",
+  "loudness_lufs": -14,
+  "captions": false,
+  "music": {
+    "file": "audio/music.wav",
+    "volume": 0.8
+  },
+  "scenes": [
+    {
+      "id": "sh01",
+      "chapter": "المواجهة",
+      "narration": "",
+      "background": "media/sh01.mp4",
+      "dim": 0,
+      "duration": 6.0,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh01.json",
+        "notes": "افتتاح واسع + عنوان «مبارزة الغروب» - التفاصيل في script.md"
+      },
+      "transition": "cut"
+    },
+    {
+      "id": "sh02",
+      "chapter": "المواجهة",
+      "narration": "",
+      "background": "media/sh02.mp4",
+      "dim": 0,
+      "duration": 5.5,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh02.json",
+        "notes": "قريبة: يد أكاي على المقبض، whip pan، آوي يرفع قبعته - التفاصيل في script.md"
+      },
+      "transition": "fade",
+      "fade_in": 0,
+      "fade_out": 0.3
+    },
+    {
+      "id": "sh03",
+      "chapter": "الاشتباك",
+      "narration": "",
+      "background": "media/sh03.mp4",
+      "dim": 0,
+      "duration": 6.0,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh03.json",
+        "notes": "استلال وركض وأول تلاقٍ t4.8 (flash+spark+shake) - التفاصيل في script.md"
+      },
+      "transition": "fade",
+      "fade_in": 0.3,
+      "fade_out": 0
+    },
+    {
+      "id": "sh04",
+      "chapter": "الاشتباك",
+      "narration": "",
+      "background": "media/sh04.mp4",
+      "dim": 0,
+      "duration": 7.0,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh04.json",
+        "notes": "تبادل 4 ضربات: تلامس t0.7 وt2.2، طعنة تخطئ، قفزة للخلف - التفاصيل في script.md"
+      },
+      "transition": "cut"
+    },
+    {
+      "id": "sh05",
+      "chapter": "الاشتباك",
+      "narration": "",
+      "background": "media/sh05.mp4",
+      "dim": 0,
+      "duration": 6.5,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh05.json",
+        "notes": "تشابك النصلين t0.8، تدافع وشرر كل 0.4 ث، انفصال t4.2 - التفاصيل في script.md"
+      },
+      "transition": "fade",
+      "fade_in": 0,
+      "fade_out": 0.3
+    },
+    {
+      "id": "sh06",
+      "chapter": "الحسم",
+      "narration": "",
+      "background": "media/sh06.mp4",
+      "dim": 0,
+      "duration": 7.0,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh06.json",
+        "notes": "حركة بطيئة 1.2-4.4، سيف آوي يطير t2.4 وينغرس t4.6 - التفاصيل في script.md"
+      },
+      "transition": "fade",
+      "fade_in": 0.3,
+      "fade_out": 0
+    },
+    {
+      "id": "sh07",
+      "chapter": "الحسم",
+      "narration": "",
+      "background": "media/sh07.mp4",
+      "dim": 0,
+      "duration": 5.0,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh07.json",
+        "notes": "آوي يجثو، أكاي يغمد ويمد يده - التفاصيل في script.md"
+      },
+      "transition": "cut"
+    },
+    {
+      "id": "sh08",
+      "chapter": "الخاتمة",
+      "narration": "",
+      "background": "media/sh08.mp4",
+      "dim": 0,
+      "duration": 7.0,
+      "motion": {
+        "type": "cutout",
+        "shot": "media/shots/sh08.json",
+        "notes": "نهوض وانحناء احترام + «النهاية» + fade_out - التفاصيل في script.md"
+      },
+      "transition": "cut"
+    }
+  ]
+}

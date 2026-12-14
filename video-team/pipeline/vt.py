@@ -238,6 +238,11 @@ def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20, threads=0
     D = scene_duration(tl, scene)
     seg = work / f"seg_{i:03d}.mp4"
     fade = float(tl.get("transition", {}).get("duration", 0.4))
+    # per-scene transition: "fade" (fade_in/fade_out, default 0.3 s, from/to black inside the clip),
+    # "cut" (no fade unless fade_in/fade_out given); absent = old global fade (transition.duration)
+    tr = scene.get("transition")
+    dfl = 0.3 if tr == "fade" else 0.0 if tr == "cut" else fade
+    fi = float(scene.get("fade_in", dfl)); fo = float(scene.get("fade_out", dfl))
     inputs, filters = [], []
 
     bg = scene.get("background", style.get("background", "#101820"))
@@ -293,7 +298,9 @@ def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20, threads=0
             srt_items.append((t, t + dur, ch))
             last, idx, t = f"v{idx}", idx + 1, t + dur
 
-    filters.append(f"[{last}]fade=t=in:st=0:d={fade},fade=t=out:st={max(D - fade, 0):.3f}:d={fade}[vout]")
+    fparts = ([f"fade=t=in:st=0:d={fi}"] if fi > 0 else []) + \
+             ([f"fade=t=out:st={max(D - fo, 0):.3f}:d={fo}"] if fo > 0 else [])
+    filters.append(f"[{last}]{','.join(fparts) or 'null'}[vout]")
 
     # audio: voice or silence
     if scene.get("audio"):
