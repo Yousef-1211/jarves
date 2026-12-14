@@ -22,6 +22,7 @@ Shot format (brief.md) + extensions:
                 shot "twos": true (characters update every 2nd frame; camera/fx/props stay 30fps), shot "bg_image" (closeup = only layer);
                 fx rain{density,speed: number|[[t,v],..], back, front, ground}, speedbg{t,dur,mode horizontal|radial,cx,cy},
                 impact{t,line[x0,y0,x1,y1]} (frame 1 inverted, frame 2 black/white + red slash), glint{t,x,y|at|local,size,dur},
+                camera key "rot" (dutch tilt, deg, auto-zoom to cover corners); actor key "scale" (depth, about the hip)
                 glow{t,x,y,rx,ry,color,rise}, bright{layer,keys[[t,v]]}; text: fade_in, reveal[t0,t1] (brush wipe right->left)
   key "ease"  : io (default cubic in-out) | in | out | linear | step  - applies to the segment ENDING at that key
 Coordinates are 1080p world units (background 2880x1080); the engine scales to "size".
@@ -61,7 +62,7 @@ class Track:
         return k[-1][1]
 
 
-def tracks(keys, top=("x", "y", "rot", "zoom", "sx", "sy")):
+def tracks(keys, top=("x", "y", "rot", "zoom", "sx", "sy", "scale")):
     tr = {}
     for kk in keys:
         e = kk.get("ease", "io")
@@ -199,7 +200,11 @@ class Actor:
         x, y, rot = s.val("x", t), s.val("y", t, 650.0) + s.dy, s.val("rot", t)
         if s.char is None:
             return {"prop": T(x, y) @ (FLIP if s.flip else I3) @ R(rot) @ S(s.val("sx", t, 1.0), s.val("sy", t, 1.0)) @ T(-s.org[0], -s.org[1])}
-        return s.char.world(lambda n: s.val(n, t), x, y, rot, s.flip)
+        Ms = s.char.world(lambda n: s.val(n, t), x, y, rot, s.flip)
+        sc = s.val("scale", t, 1.0)
+        if abs(sc - 1) > 1e-6:   # depth scale about the hip pivot (near = bigger)
+            Ss = T(x, y) @ S(sc) @ T(-x, -y); Ms = {n: Ss @ M for n, M in Ms.items()}
+        return Ms
 
     def draw(s, fr, t, scr):
         if not (s.t0 - 1e-9 <= t < s.t1): return
@@ -300,6 +305,9 @@ class Shot:
         x = s.cam["x"](t) if "x" in s.cam else 0.0
         cy = s.cam["y"](t) if "y" in s.cam else 540.0
         z = s.cam["zoom"](t) if "zoom" in s.cam else 1.0
+        s._crot = s.cam["rot"](t) if "rot" in s.cam else 0.0
+        if s._crot:   # dutch tilt: zoom just enough to keep the frame corners covered
+            r = math.radians(abs(s._crot)); z *= math.cos(r) + s.W / s.H * math.sin(r)
         ox = oy = 0.0
         for f in s.fx:
             if f["type"] == "shake":
@@ -318,7 +326,8 @@ class Shot:
         W, H, k = s.W, s.H, s.k
         cx, cy, z = s.camera(t)
         fr = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-        scr = T(W / 2, H / 2) @ S(z * k) @ T(-cx, -cy)
+        Rs = T(W / 2, H / 2) @ R(s._crot) @ T(-W / 2, -H / 2)
+        scr = Rs @ T(W / 2, H / 2) @ S(z * k) @ T(-cx, -cy)
         fi, imp = round(t * s.fps), None
         for f in s.fx:
             if f["type"] == "impact" and 0 <= fi - round(f["t"] * s.fps) <= 1: imp, fimp = fi - round(f["t"] * s.fps), f
@@ -328,7 +337,7 @@ class Shot:
         else:
             for li, (sp, f) in enumerate(s.layers):
                 zl = 1 + (z - 1) * f
-                blit(fr, sp, T(W / 2, H / 2) @ S(zl * k) @ T(-(960 + (cx - 960) * f), -(540 + (cy - 540) * f)))
+                blit(fr, sp, Rs @ T(W / 2, H / 2) @ S(zl * k) @ T(-(960 + (cx - 960) * f), -(540 + (cy - 540) * f)))
                 for g in s.fx:
                     if g["type"] == "bright" and g.get("layer", 0) == li and g["_tr"](t) < 0.999:
                         fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * min(1.0, 1 - g["_tr"](t))))))

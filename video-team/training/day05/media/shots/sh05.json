@@ -12,35 +12,48 @@
    "x": 480,
    "y": 540,
    "zoom": 1.0,
-   "ease": "io"
+   "ease": "io",
+   "rot": 0.0
   },
   {
    "t": 2.4,
    "x": 480,
    "y": 540,
    "zoom": 1.0,
-   "ease": "io"
+   "ease": "io",
+   "rot": 0.0
   },
   {
-   "t": 3.7,
+   "t": 2.7,
    "x": 480,
    "y": 540,
-   "zoom": 1.2,
-   "ease": "in"
+   "zoom": 1.06,
+   "ease": "out",
+   "rot": -5
+  },
+  {
+   "t": 3.6,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.18,
+   "ease": "in",
+   "rot": -5
   },
   {
    "t": 3.8,
    "x": 480,
    "y": 540,
    "zoom": 1.2,
-   "ease": "io"
+   "ease": "out",
+   "rot": 0.0
   },
   {
    "t": 5.0,
    "x": 480,
    "y": 540,
    "zoom": 1.3,
-   "ease": "linear"
+   "ease": "linear",
+   "rot": 0.0
   }
  ],
  "actors": [

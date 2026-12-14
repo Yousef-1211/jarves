@@ -11,7 +11,9 @@
   "preset": "medium",
   "loudness_lufs": -14,
   "captions": false,
-  "music": "audio/music.wav",
+  "music": {
+    "file": "audio/music.wav"
+  },
   "scenes": [
     {
       "id": "sh01",
@@ -23,7 +25,9 @@
       "text": "",
       "card_text": "مطر الخيزران",
       "dim": 0,
-      "note": "غابة خيزران ليلية ممطرة + العنوان"
+      "note": "غابة خيزران ليلية ممطرة + العنوان",
+      "transition": "cut",
+      "fade_in": 0.3
     },
     {
       "id": "sh02",
@@ -35,7 +39,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "رين وكاغي متقابلان، ورقة تسقط بينهما"
+      "note": "رين وكاغي متقابلان، ورقة تسقط بينهما",
+      "transition": "cut"
     },
     {
       "id": "sh03",
@@ -47,7 +52,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "كلوز-أب عيني رين + لمعة"
+      "note": "كلوز-أب عيني رين + لمعة",
+      "transition": "cut"
     },
     {
       "id": "sh04",
@@ -59,7 +65,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "كلوز-أب القناع + توهج أحمر"
+      "note": "كلوز-أب القناع + توهج أحمر",
+      "transition": "cut"
     },
     {
       "id": "sh05",
@@ -71,7 +78,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "سلّ السيف، speedbg، تلامس 1"
+      "note": "سلّ السيف، speedbg، تلامس 1",
+      "transition": "cut"
     },
     {
       "id": "sh06",
@@ -83,7 +91,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "4 تلامسات، قطع قريب يقص الوشاح"
+      "note": "4 تلامسات، قطع قريب يقص الوشاح",
+      "transition": "cut"
     },
     {
       "id": "sh07",
@@ -95,7 +104,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "لهاث، رين يغمض عينيه، برق"
+      "note": "لهاث، رين يغمض عينيه، برق",
+      "transition": "cut"
     },
     {
       "id": "sh08",
@@ -107,7 +117,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "impact frame، سيف كاغي يطير، النصل عند الحلق"
+      "note": "impact frame، سيف كاغي يطير، النصل عند الحلق",
+      "transition": "cut"
     },
     {
       "id": "sh09",
@@ -119,7 +130,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "قطرة مطر تسقط على النصل وتنزلق"
+      "note": "قطرة مطر تسقط على النصل وتنزلق",
+      "transition": "cut"
     },
     {
       "id": "sh10",
@@ -131,7 +143,8 @@
       "text": "",
       "card_text": "",
       "dim": 0,
-      "note": "الإغماد، كاغي يركع، رين يغادر"
+      "note": "الإغماد، كاغي يركع، رين يغادر",
+      "transition": "cut"
     },
     {
       "id": "sh11",
@@ -143,7 +156,10 @@
       "text": "",
       "card_text": "النهاية",
       "dim": 0,
-      "note": "القمر، المطر يهدأ، النهاية"
+      "note": "القمر، المطر يهدأ، النهاية",
+      "transition": "cut",
+      "fade_out": 0.5
     }
-  ]
+  ],
+  "grade": "night_anime"
 }

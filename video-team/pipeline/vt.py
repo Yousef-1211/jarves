@@ -33,6 +33,14 @@ VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
 
 # ----------------------------------------------------------------- helpers
+GRADES = {
+    "none": "",
+    # night anime: blue-leaning shadows, slightly higher contrast, light saturation boost
+    "night_anime": "colorbalance=rs=-0.06:gs=-0.02:bs=0.10:rm=-0.02:bm=0.04,"
+                   "eq=contrast=1.08:saturation=1.08",
+}
+
+
 def run(cmd, quiet=True):
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0:
@@ -300,6 +308,12 @@ def render_scene(tl, i, scene, work, W, H, fps, preset, style, crf=20, threads=0
 
     fparts = ([f"fade=t=in:st=0:d={fi}"] if fi > 0 else []) + \
              ([f"fade=t=out:st={max(D - fo, 0):.3f}:d={fo}"] if fo > 0 else [])
+    # global colour grade (timeline "grade"): applied per scene inside the existing encode = no extra pass
+    g = GRADES.get(tl.get("grade") or "none")
+    if g is None:
+        sys.exit(f"unknown grade: {tl.get('grade')} (use one of {', '.join(GRADES)})")
+    if g:
+        fparts = [g] + fparts
     filters.append(f"[{last}]{','.join(fparts) or 'null'}[vout]")
 
     # audio: voice or silence

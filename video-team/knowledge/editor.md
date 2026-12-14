@@ -23,7 +23,7 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 | `vt.py qa <mp4> --target S --out qa.md` | exit 1 عند أي FAIL |
 
 **حقول المشهد:** `id, chapter, layout(title/center/lower), title, text, narration, audio, background(#hex أو مسار), zoom(in/out), kenburns(false), dim, duration, transition("fade"/"cut"), fade_in, fade_out`. غياب transition = fade القديم العام (transition.duration 0.4) على كل مشهد؛ "fade" = 0.3 ث افتراضيًا من/إلى الأسود؛ "cut" = بلا fade.
-**حقول عامة:** `output, target_seconds, resolution, fps, preset, crf, loudness_lufs, captions, caption_words, voice_delay, scene_padding, transition.duration, style{...}, music{file, volume}`.
+**حقول عامة:** `output, target_seconds, resolution, fps, preset, crf, loudness_lufs, captions, caption_words, voice_delay, scene_padding, transition.duration, style{...}, music{file, volume}`. `grade` ("night_anime" | "none"/غياب = بلا تلوين؛ يُضاف لسلسلة فلاتر كل مشهد بلا تمريرة إضافية).
 
 **مزالق:**
 - dim التلقائي 0.25 (عند وجود title/text) على خلفية داكنة (#0F1B2D) = qa يرسب بـ "black gap". الحل `"dim": 0` في المشهد.
@@ -54,3 +54,11 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 - نجح: `transition: "fade"|"cut"` + `fade_in/fade_out` لكل مشهد في render_scene (القيمة 0 تحذف الفلتر، وغياب الحقل = السلوك القديم)؛ fade فقط على حدّي الفصلين sh02←sh03 وsh05←sh06 والباقي cut. 720p في ~21 ث، qa = PASS (-13.9 LUFS، 50.0 ث)، وblackdetect (d=1) لم يرَ fade بـ 0.3+0.3 فلم أعدّل قاعدة الفجوات.
 - قاعدة جديدة: في الوسائط المتحركة الجاهزة اضبط كل المشاهد صراحة (`cut` افتراضيًا) لأن الـ fade العام 0.4 القديم يقطع القطع على الحركة، واجعل fade لحدود الفصول فقط.
 
+
+## 2026-12-14 - اليوم 5
+- نجح: `grade` عام في timeline (`GRADES` في vt.py؛ night_anime = colorbalance ظلال زرقاء + eq contrast 1.08/saturation 1.08) يُضاف أول `fparts` في render_scene فلا تمريرة ترميز إضافية (concat يبقى `-c copy`)؛ قيمة مجهولة توقف التصدير. day05: 720p في ~44.0 ث، qa = FAIL؛ fade_in 0.3 لـ sh01 وfade_out 0.5 لـ sh11 والباقي cut صريح؛ card_text لا يقرؤه vt.py.
+- قاعدة جديدة: التلوين يوضع قبل fade في السلسلة (التلاشي إلى أسود نقي بعد التلوين)، ويُتحقق منه بمقارنة متوسط RGB لإطار المصدر والناتج لا بالعين وحدها.
+
+## 2026-12-14 - اليوم 5
+- نجح: `grade` عام (`GRADES` في vt.py؛ night_anime = colorbalance ظلال زرقاء + eq contrast/saturation 1.08) يُضاف أول `fparts` في render_scene قبل fade، فلا تمريرة ترميز إضافية (concat يبقى `-c copy`)؛ قيمة مجهولة توقف التصدير. day05: 720p في ~56.5 ث، qa = PASS؛ fade_in 0.3 لـ sh01 وfade_out 0.5 لـ sh11 والباقي cut؛ card_text لا يقرؤه vt.py. فشل: `"music": "audio/music.wav"` نصًّا = AttributeError؛ vt.py يريد `{"file": ...}`.
+- قاعدة جديدة: افحص شكل `music` في timeline قبل التصدير، وتحقق من التلوين بمقارنة متوسط RGB لإطار المصدر والناتج.

@@ -9,24 +9,51 @@
  "camera": [
   {
    "t": 0,
+   "x": 370,
+   "y": 450,
+   "zoom": 1.5,
+   "ease": "io",
+   "rot": 3
+  },
+  {
+   "t": 3.0,
+   "x": 390,
+   "y": 440,
+   "zoom": 1.55,
+   "ease": "linear",
+   "rot": 3
+  },
+  {
+   "t": 3.499,
+   "x": 390,
+   "y": 440,
+   "zoom": 1.55,
+   "ease": "io",
+   "rot": 3
+  },
+  {
+   "t": 3.5,
    "x": 480,
    "y": 540,
    "zoom": 1.1,
-   "ease": "io"
+   "ease": "step",
+   "rot": 0.0
   },
   {
    "t": 5.0,
    "x": 480,
    "y": 540,
    "zoom": 1.1,
-   "ease": "io"
+   "ease": "io",
+   "rot": 0.0
   },
   {
    "t": 7.0,
    "x": 340,
    "y": 540,
    "zoom": 1.1,
-   "ease": "io"
+   "ease": "io",
+   "rot": 0.0
   }
  ],
  "actors": [
@@ -52,7 +79,8 @@
       "leg_lower_f": 0.0,
       "leg_upper_b": 0.0,
       "leg_lower_b": 0.0,
-      "sword": 0.0
+      "sword": 0.0,
+      "scale": 1.1
      }
     },
     {

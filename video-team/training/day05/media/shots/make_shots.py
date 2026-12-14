@@ -213,6 +213,9 @@ TIP_LAND_X = LANDC[0] + SL / 2 * math.cos(math.radians(LAND))
 SWORD_REST = [K(0, round(LANDC[0], 1), round(LANDC[1], 1), round(ROTL, 1))]
 
 
+def CR(t, cx, z=1.0, cy=540, e="io", rot=0.0): return dict(C(t, cx, z, cy, e), rot=rot)   # camera key with dutch tilt
+
+
 # ================= shots =================
 # sh01 - rainy bamboo night, title
 shot("sh01", [C(0, 1440, 1.15), C(5.0, 1440, 1.0, e="out")], [],
@@ -243,7 +246,7 @@ for a in (rin, kage):
     a.P(0.6, 1.0, "GUARD", ease="out"); a.P(1.6, 2.4, "CROUCH"); a.cut(2.4, "DASH"); a.P(3.6, 3.8, "SLASH_H", ease="in")
 rin.mv(2.4, 3.6, x=1260, ease="in"); kage.mv(2.4, 3.6, x=1620, ease="in")
 rin.wob("x", 4, 0.2, 3.8, 5.0); kage.wob("x", 4, 0.2, 3.8, 5.0, 0.5)
-shot("sh05", [C(0, 1440, 1.0), C(2.4, 1440, 1.0), C(3.7, 1440, 1.2, e="in"), C(3.8, 1440, 1.2), C(5.0, 1440, 1.3, e="linear")], [rin, kage],
+shot("sh05", [CR(0, 1440, 1.0), CR(2.4, 1440, 1.0), CR(2.7, 1440, 1.06, e="out", rot=-5), CR(3.6, 1440, 1.18, e="in", rot=-5), CR(3.8, 1440, 1.2, e="out"), CR(5.0, 1440, 1.3, e="linear")], [rin, kage],   # dutch tilt during the dash
      [RAIN(speed=[[0, 1], [1.6, 1], [2.4, 0.3], [2.401, 1]]), dict(type="glint", t=0.9, at=[[0, "sword", 0.5]], size=70),
       dict(type="speedbg", t=2.4, dur=1.3, mode="horizontal"),
       *CLASH(3.8, 16, 1.1, shake=12, sd=0.25), dict(type="flash", t=3.8, dur=0.08, amp=0.25),
@@ -274,10 +277,11 @@ shot("sh06", [C(0, 1440, 1.2), C(0.6, 1460, 1.2), C(1.5, 1420, 1.2), C(2.4, 1465
            osc=[dict(ch="rot", amp=25, period=0.7, t0=4.55, t1=7.0)])], twos=True)
 
 # sh07 - breathing, rin closes his eyes, cloud over the moon, lightning
-rin = B("rin", 1080, "LOW", y=670, torso=20).face("sh07"); kage = B("kage", 1800, "GUARD", flip=True).face("sh07")
+# depth/over-the-shoulder: kage near & huge in the foreground, rin small in the distance
+rin = B("rin", 1080, "LOW", y=650, torso=20, scale=0.8).face("sh07"); kage = B("kage", 1900, "GUARD", flip=True, z=10, y=860, scale=1.75).face("sh07")
 rin.wob("torso", 4, 0.8, 0, 2.6); rin.wob("y", 6, 0.8, 0, 2.6, 0.25)
-rin.P(2.0, 3.0, "GUARD"); rin.P(5.5, 6.0, "CROUCH", ease="out")
-kage.wob("y", 3, 1.0, 0, 6); kage.P(4.0, 4.6, "GUARD", arms="OVERHEAD")
+rin.P(2.0, 3.0, "GUARD", y=630); rin.P(5.5, 6.0, "CROUCH", ease="out", y=662)
+kage.wob("y", 3, 1.0, 0, 6); kage.P(4.0, 4.6, "GUARD", arms="OVERHEAD", y=860)
 shot("sh07", [C(0, 1440, 1.0), C(6.0, 1440, 1.08, e="linear")], [rin, kage],
      [RAIN(), dict(type="bright", layer=0, keys=[[0, 1.0], [1.0, 1.0], [3.0, 0.8], [5.4, 0.8], [5.41, 1.0]]),
       dict(type="glint", t=4.5, local=EYE, size=55, dur=0.2), dict(type="flash", t=5.4, dur=0.1, amp=0.35)],
@@ -310,13 +314,13 @@ shot("sh09", [C(0, 960, 1.0), C(5.0, 960, 1.15, e="out")], [],
                           K(5.0, 1560, 700, e="in", sx=0.5, sy=0.5)], pivot=[12, 35])], bg_image="media/closeups/blade_drop.png")
 
 # sh10 - sheathe, kage kneels and bows, rin turns and walks away
-rin = B("rin", 1260, "POINT").face("sh10"); rin.t1 = 3.5
+rin = B("rin", 1260, "POINT", scale=1.1).face("sh10"); rin.t1 = 3.5   # low angle on the victor
 kage = B("kage", KX, "SLACK", flip=True).face("sh10"); kage.hide.append((0.0, ["sword"]))
 rin.P(0.8, 1.6, "HILT")
 kage.P(1.0, 1.8, "KNEEL", y=790, torso=8); kage.mv(3.0, 3.6, torso=35, head=10)
 rin2 = B("rin", 1260, "HILT", flip=True).face("sh10"); rin2.t0 = 3.5
 rin2.mv(3.6, 7.0, x=800, ease="linear"); rin2.walk(3.6, 7.0)
-shot("sh10", [C(0, 1440, 1.1), C(5.0, 1440, 1.1), C(7.0, 1300, 1.1)], [rin, kage, rin2],
+shot("sh10", [CR(0, 1330, 1.5, 450, rot=3), CR(3.0, 1350, 1.55, 440, e="linear", rot=3), CR(3.499, 1350, 1.55, 440, rot=3), CR(3.5, 1440, 1.1, e="step"), CR(5.0, 1440, 1.1), CR(7.0, 1300, 1.1)], [rin, kage, rin2],
      [RAIN(), dict(type="glint", t=1.6, at=[[0, "torso", 0.0]], size=50), dict(type="shake", t=1.6, dur=0.1, amp=3)],
      [prop(None, SWORD_REST, z=6, flip=True, part=["kage", "sword"])], twos=True)
 
