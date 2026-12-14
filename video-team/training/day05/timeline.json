@@ -1,0 +1,149 @@
+{
+  "title": "مطر الخيزران",
+  "output": "day05",
+  "language": "ar",
+  "target_seconds": 60,
+  "resolution": [
+    1280,
+    720
+  ],
+  "fps": 30,
+  "preset": "medium",
+  "loudness_lufs": -14,
+  "captions": false,
+  "music": "audio/music.wav",
+  "scenes": [
+    {
+      "id": "sh01",
+      "chapter": "افتتاح",
+      "duration": 5.0,
+      "background": "media/sh01.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "مطر الخيزران",
+      "dim": 0,
+      "note": "غابة خيزران ليلية ممطرة + العنوان"
+    },
+    {
+      "id": "sh02",
+      "chapter": "المواجهة",
+      "duration": 6.0,
+      "background": "media/sh02.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "رين وكاغي متقابلان، ورقة تسقط بينهما"
+    },
+    {
+      "id": "sh03",
+      "chapter": "النظرات",
+      "duration": 4.0,
+      "background": "media/sh03.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "كلوز-أب عيني رين + لمعة"
+    },
+    {
+      "id": "sh04",
+      "chapter": "النظرات",
+      "duration": 3.0,
+      "background": "media/sh04.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "كلوز-أب القناع + توهج أحمر"
+    },
+    {
+      "id": "sh05",
+      "chapter": "الاندفاع",
+      "duration": 5.0,
+      "background": "media/sh05.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "سلّ السيف، speedbg، تلامس 1"
+    },
+    {
+      "id": "sh06",
+      "chapter": "التبادل",
+      "duration": 7.0,
+      "background": "media/sh06.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "4 تلامسات، قطع قريب يقص الوشاح"
+    },
+    {
+      "id": "sh07",
+      "chapter": "الهدوء",
+      "duration": 6.0,
+      "background": "media/sh07.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "لهاث، رين يغمض عينيه، برق"
+    },
+    {
+      "id": "sh08",
+      "chapter": "الحسم",
+      "duration": 7.0,
+      "background": "media/sh08.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "impact frame، سيف كاغي يطير، النصل عند الحلق"
+    },
+    {
+      "id": "sh09",
+      "chapter": "القطرة",
+      "duration": 5.0,
+      "background": "media/sh09.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "قطرة مطر تسقط على النصل وتنزلق"
+    },
+    {
+      "id": "sh10",
+      "chapter": "الرحيل",
+      "duration": 7.0,
+      "background": "media/sh10.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "",
+      "dim": 0,
+      "note": "الإغماد، كاغي يركع، رين يغادر"
+    },
+    {
+      "id": "sh11",
+      "chapter": "النهاية",
+      "duration": 5.0,
+      "background": "media/sh11.mp4",
+      "narration": "",
+      "title": "",
+      "text": "",
+      "card_text": "النهاية",
+      "dim": 0,
+      "note": "القمر، المطر يهدأ، النهاية"
+    }
+  ]
+}

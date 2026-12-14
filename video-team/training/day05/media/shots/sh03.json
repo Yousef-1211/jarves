@@ -1,0 +1,81 @@
+{
+ "duration": 4.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "camera": [
+  {
+   "t": 0,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.0,
+   "ease": "io"
+  },
+  {
+   "t": 2.6,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.12,
+   "ease": "linear"
+  },
+  {
+   "t": 2.7,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.22,
+   "ease": "out"
+  },
+  {
+   "t": 4.0,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.22,
+   "ease": "io"
+  }
+ ],
+ "actors": [
+  {
+   "t0": 1.2,
+   "z": 5,
+   "flip": false,
+   "keys": [
+    {
+     "t": 1.2,
+     "x": 700,
+     "y": 200,
+     "rot": 0.0,
+     "ease": "io"
+    },
+    {
+     "t": 2.6,
+     "x": 700,
+     "y": 900,
+     "rot": 0.0,
+     "ease": "linear"
+    }
+   ],
+   "osc": [],
+   "image": "media/props/drop14.png",
+   "t1": 2.7
+  }
+ ],
+ "fx": [
+  {
+   "type": "rain",
+   "density": 0.7,
+   "back": false,
+   "ground": false
+  },
+  {
+   "type": "glint",
+   "t": 2.6,
+   "x": 1180,
+   "y": 520,
+   "size": 90
+  }
+ ],
+ "bg_image": "media/closeups/rin_eyes.png"
+}

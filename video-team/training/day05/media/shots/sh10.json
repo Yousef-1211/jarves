@@ -1,0 +1,325 @@
+{
+ "duration": 7.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "camera": [
+  {
+   "t": 0,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.1,
+   "ease": "io"
+  },
+  {
+   "t": 5.0,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.1,
+   "ease": "io"
+  },
+  {
+   "t": 7.0,
+   "x": 340,
+   "y": 540,
+   "zoom": 1.1,
+   "ease": "io"
+  }
+ ],
+ "actors": [
+  {
+   "char": "rin",
+   "flip": false,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 1260.0,
+     "y": 650.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 5.0,
+      "head": 0.0,
+      "arm_upper_f": -88.0,
+      "arm_lower_f": -2.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 0.8,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": 5.0,
+      "head": 0.0,
+      "arm_upper_f": -88.0,
+      "arm_lower_f": -2.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 1.6,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": 0.0,
+      "head": 0.0,
+      "arm_upper_f": 15.0,
+      "arm_lower_f": -100.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 150.0
+     }
+    },
+    {
+     "t": 0.0,
+     "face": "calm"
+    }
+   ],
+   "osc": [],
+   "t1": 3.5
+  },
+  {
+   "char": "kage",
+   "flip": true,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 1620.0,
+     "y": 650.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 8.0,
+      "head": 15.0,
+      "arm_upper_f": 0.0,
+      "arm_lower_f": 0.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 1.0,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": 8.0,
+      "head": 15.0,
+      "arm_upper_f": 0.0,
+      "arm_lower_f": 0.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 1.8,
+     "ease": "io",
+     "y": 790.0,
+     "pose": {
+      "torso": 8.0,
+      "head": 15.0,
+      "arm_upper_f": 0.0,
+      "arm_lower_f": 0.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -80.0,
+      "leg_lower_f": 80.0,
+      "leg_upper_b": 10.0,
+      "leg_lower_b": 95.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 3.0,
+     "ease": "io",
+     "pose": {
+      "torso": 8.0,
+      "head": 15.0
+     }
+    },
+    {
+     "t": 3.6,
+     "ease": "io",
+     "pose": {
+      "torso": 35.0,
+      "head": 10.0
+     }
+    },
+    {
+     "t": 0.0,
+     "hide": [
+      "sword"
+     ]
+    },
+    {
+     "t": 0.0,
+     "face": "shock"
+    },
+    {
+     "t": 3.0,
+     "face": "calm"
+    }
+   ],
+   "osc": []
+  },
+  {
+   "char": "rin",
+   "flip": true,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 1260.0,
+     "y": 650.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 0.0,
+      "head": 0.0,
+      "arm_upper_f": 15.0,
+      "arm_lower_f": -100.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 150.0
+     }
+    },
+    {
+     "t": 3.6,
+     "ease": "io",
+     "x": 1260.0
+    },
+    {
+     "t": 7.0,
+     "ease": "linear",
+     "x": 800.0
+    },
+    {
+     "t": 0.0,
+     "face": "calm"
+    }
+   ],
+   "osc": [
+    {
+     "ch": "leg_upper_f",
+     "amp": 20,
+     "period": 0.8,
+     "t0": 3.6,
+     "t1": 7.0,
+     "phase": 0
+    },
+    {
+     "ch": "leg_upper_b",
+     "amp": 20,
+     "period": 0.8,
+     "t0": 3.6,
+     "t1": 7.0,
+     "phase": 0.5
+    },
+    {
+     "ch": "leg_lower_f",
+     "amp": 15,
+     "period": 0.8,
+     "t0": 3.6,
+     "t1": 7.0,
+     "phase": -0.25
+    },
+    {
+     "ch": "leg_lower_b",
+     "amp": 15,
+     "period": 0.8,
+     "t0": 3.6,
+     "t1": 7.0,
+     "phase": 0.25
+    },
+    {
+     "ch": "y",
+     "amp": 5,
+     "period": 0.4,
+     "t0": 3.6,
+     "t1": 7.0,
+     "phase": 0.0
+    }
+   ],
+   "t0": 3.5
+  },
+  {
+   "t0": 0.0,
+   "z": 6,
+   "flip": true,
+   "keys": [
+    {
+     "t": 0,
+     "x": 1900.0,
+     "y": 832.8,
+     "rot": 1182.5,
+     "ease": "io"
+    }
+   ],
+   "osc": [],
+   "prop_part": [
+    "kage",
+    "sword"
+   ],
+   "origin": "center"
+  }
+ ],
+ "fx": [
+  {
+   "type": "rain"
+  },
+  {
+   "type": "glint",
+   "t": 1.6,
+   "at": [
+    [
+     0,
+     "torso",
+     0.0
+    ]
+   ],
+   "size": 50
+  },
+  {
+   "type": "shake",
+   "t": 1.6,
+   "dur": 0.1,
+   "amp": 3
+  }
+ ],
+ "twos": true
+}

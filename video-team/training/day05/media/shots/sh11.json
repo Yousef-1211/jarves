@@ -1,0 +1,63 @@
+{
+ "duration": 5.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "camera": [
+  {
+   "t": 0,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.0,
+   "ease": "io"
+  },
+  {
+   "t": 3.0,
+   "x": 940,
+   "y": 540,
+   "zoom": 1.1,
+   "ease": "io"
+  }
+ ],
+ "actors": [],
+ "fx": [
+  {
+   "type": "rain",
+   "density": [
+    [
+     0,
+     1.0
+    ],
+    [
+     3.0,
+     0.2
+    ]
+   ]
+  },
+  {
+   "type": "text",
+   "text": "النهاية",
+   "t": 1.6,
+   "fade_in": 0.01,
+   "fade": 0.7,
+   "reveal": [
+    1.6,
+    2.4
+   ],
+   "x": 960,
+   "y": 500,
+   "size": 115,
+   "color": "#F4F6FF",
+   "stroke": "#7FA8FF",
+   "stroke_w": 3
+  },
+  {
+   "type": "fade_out",
+   "t": 4.2,
+   "dur": 0.8
+  }
+ ]
+}

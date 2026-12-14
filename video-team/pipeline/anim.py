@@ -18,6 +18,11 @@ Shot format (brief.md) + extensions:
                 origin pivot|center|tip, t0, t1, z, flip, keys[{t,x,y,rot}]
   fx          : fade_in, fade_out, flash, shake, spark, speedlines, slowmo, text
                 spark position x,y (world) or "at": [[actor_index, part, frac], ...] (averaged, evaluated at fx t)
+  day05 ext.  : key "face":"fierce" (head -> head_<face>.png), key "swap":{part:file}; prop channels sx, sy;
+                shot "twos": true (characters update every 2nd frame; camera/fx/props stay 30fps), shot "bg_image" (closeup = only layer);
+                fx rain{density,speed: number|[[t,v],..], back, front, ground}, speedbg{t,dur,mode horizontal|radial,cx,cy},
+                impact{t,line[x0,y0,x1,y1]} (frame 1 inverted, frame 2 black/white + red slash), glint{t,x,y|at|local,size,dur},
+                glow{t,x,y,rx,ry,color,rise}, bright{layer,keys[[t,v]]}; text: fade_in, reveal[t0,t1] (brush wipe right->left)
   key "ease"  : io (default cubic in-out) | in | out | linear | step  - applies to the segment ENDING at that key
 Coordinates are 1080p world units (background 2880x1080); the engine scales to "size".
 Angles in degrees, positive = clockwise (script convention; rig art drawn at rest: limbs down, sword forward);
@@ -26,7 +31,7 @@ flip mirrors the whole actor. Shot field world_dy shifts the script's y frame on
 import argparse, json, math, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 LAYERS = [("sky", 0.1), ("mountains", 0.4), ("ground", 1.0)]
@@ -56,7 +61,7 @@ class Track:
         return k[-1][1]
 
 
-def tracks(keys, top=("x", "y", "rot", "zoom")):
+def tracks(keys, top=("x", "y", "rot", "zoom", "sx", "sy")):
     tr = {}
     for kk in keys:
         e = kk.get("ease", "io")
@@ -125,6 +130,15 @@ class Char:
         s.root = next(n for n, p in s.parts.items() if not p.get("parent"))
         # legs hang from the torso: keep leg angles absolute (0 = vertical) whatever the torso lean
         s.counter = {n for n, p in s.parts.items() if p.get("parent") == s.root and n.startswith("leg")}
+        s.dir, s.k, s.alt = d, k, {}
+
+    def sprite(s, n, face=None, swap=None):
+        """part sprite with face (head_<face>.png) / swap {part: file} overrides, loaded lazily"""
+        f = swap.get(n) if swap else None
+        if not f and face and n == "head": f = f"head_{face}.png"
+        if not f: return s.parts[n]["sp"]
+        if f not in s.alt: s.alt[f] = Sprite(s.dir / f, s.k) if (s.dir / f).exists() else s.parts[n]["sp"]
+        return s.alt[f]
 
     def world(s, ang, x, y, rot, flip):
         Ms = {}
@@ -148,6 +162,9 @@ class Actor:
         s.tr, s.osc = tracks(keys), a.get("osc", [])
         s.hide0 = set(a.get("hide", []))
         s.hk = sorted([(kk["t"], set(kk["hide"])) for kk in keys if "hide" in kk], key=lambda q: q[0])
+        s.fk = sorted([(kk["t"], kk["face"]) for kk in keys if "face" in kk], key=lambda q: q[0])
+        s.sk = sorted([(kk["t"], kk["swap"]) for kk in keys if "swap" in kk], key=lambda q: q[0])
+        s.twos = 0
         s.t0, s.t1 = a.get("t0", -1e9), a.get("t1", 1e9)
         s.dy = 0.0
         if "char" in a:
@@ -181,17 +198,26 @@ class Actor:
     def world(s, t):
         x, y, rot = s.val("x", t), s.val("y", t, 650.0) + s.dy, s.val("rot", t)
         if s.char is None:
-            return {"prop": T(x, y) @ (FLIP if s.flip else I3) @ R(rot) @ T(-s.org[0], -s.org[1])}
+            return {"prop": T(x, y) @ (FLIP if s.flip else I3) @ R(rot) @ S(s.val("sx", t, 1.0), s.val("sy", t, 1.0)) @ T(-s.org[0], -s.org[1])}
         return s.char.world(lambda n: s.val(n, t), x, y, rot, s.flip)
 
     def draw(s, fr, t, scr):
         if not (s.t0 - 1e-9 <= t < s.t1): return
+        if s.twos and s.char is not None: t = math.floor(t * s.twos + 1e-6) / s.twos   # animate on twos
         Ms = s.world(t)
         if s.char is None:
             blit(fr, s.sp, scr @ Ms["prop"]); return
-        hid = s.hidden(t)
+        hid = s.hidden(t); fc, sw = s.look(t)
         for n in s.char.order:
-            if n not in hid: blit(fr, s.char.parts[n]["sp"], scr @ Ms[n])
+            if n not in hid: blit(fr, s.char.sprite(n, fc, sw), scr @ Ms[n])
+
+    def look(s, t):
+        fc, sw = None, {}
+        for tk, v in s.fk:
+            if t >= tk - 1e-9: fc = v
+        for tk, v in s.sk:
+            if t >= tk - 1e-9: sw = dict(sw, **v)
+        return fc, sw
 
     def point(s, t, part, frac):
         Ms = s.world(t)
@@ -233,13 +259,22 @@ class Shot:
         s.actors = [Actor(a, chars, root, s.k) for a in spec["actors"]]
         s.dy = float(spec.get("world_dy", 0))   # script y (hip 650) -> art y (hip 782): shifts actors, props, fx, camera y
         for a in s.actors: a.dy = s.dy
+        if spec.get("twos"):
+            for a in s.actors: a.twos = s.fps / 2
         s.draw_order = sorted(range(len(s.actors)), key=lambda i: s.actors[i].z)
-        s.layers = [(Sprite(bg_dir / f"{n}.png", s.k), f) for n, f in LAYERS if (bg_dir / f"{n}.png").exists()]
+        s.bg_image = spec.get("bg_image")
+        if s.bg_image:   # full closeup drawing as the only layer (world coords = its pixels)
+            s.layers = [(Sprite(root / s.bg_image, s.k), 1.0)]; s.bgw, s.bgh = s.layers[0][0].size
+        else:
+            s.layers = [(Sprite(bg_dir / f"{n}.png", s.k), f) for n, f in LAYERS if (bg_dir / f"{n}.png").exists()]
+            s.bgw, s.bgh = 2880, 1080
         s.cam = tracks(spec.get("camera", [{"t": 0, "x": 0, "zoom": 1.0}]))
         s.fx = spec.get("fx", [])
         for i, f in enumerate(s.fx):
             f["_i"] = i
             if f["type"] == "spark": s.prep_spark(f)
+            if f["type"] == "rain": s.prep_rain(f)
+            if f["type"] == "bright": f["_tr"] = s.ktrack(f.get("keys", [[0, 1.0]]))
             if f["type"] == "text":
                 f["_lay"] = text_layer(f["text"], max(8, round(f.get("size", 100) * s.k)), f.get("color", "#FFFFFF"),
                                        f.get("stroke", "#000000"), max(1, round(f.get("stroke_w", 6) * s.k)))
@@ -276,18 +311,33 @@ class Shot:
                     oy += amp * (math.cos(2 * math.pi * 19 * a + ph) + 0.5 * math.sin(2 * math.pi * 31 * a + 2 + ph)) / 1.5
         cx, cy = x + 960 + ox / z, cy + s.dy + oy / z
         if s.layers:   # never show past the 2880x1080 background
-            cx = min(max(cx, 960 / z), 2880 - 960 / z); cy = min(max(cy, 540 / z), 1080 - 540 / z)
+            cx = min(max(cx, 960 / z), s.bgw - 960 / z); cy = min(max(cy, 540 / z), s.bgh - 540 / z)
         return cx, cy, z
 
     def frame(s, t):
         W, H, k = s.W, s.H, s.k
         cx, cy, z = s.camera(t)
         fr = Image.new("RGBA", (W, H), (0, 0, 0, 255))
-        for sp, f in s.layers:
-            zl = 1 + (z - 1) * f
-            blit(fr, sp, T(W / 2, H / 2) @ S(zl * k) @ T(-(960 + (cx - 960) * f), -(540 + (cy - 540) * f)))
         scr = T(W / 2, H / 2) @ S(z * k) @ T(-cx, -cy)
+        fi, imp = round(t * s.fps), None
+        for f in s.fx:
+            if f["type"] == "impact" and 0 <= fi - round(f["t"] * s.fps) <= 1: imp, fimp = fi - round(f["t"] * s.fps), f
+        if imp == 1: return s.duo(t, scr, z, fimp)
+        sb = next((f for f in s.fx if f["type"] == "speedbg" and 0 <= t - f["t"] < f.get("dur", 1.0)), None)
+        if sb: s.speedbg(fr, sb, t)
+        else:
+            for li, (sp, f) in enumerate(s.layers):
+                zl = 1 + (z - 1) * f
+                blit(fr, sp, T(W / 2, H / 2) @ S(zl * k) @ T(-(960 + (cx - 960) * f), -(540 + (cy - 540) * f)))
+                for g in s.fx:
+                    if g["type"] == "bright" and g.get("layer", 0) == li and g["_tr"](t) < 0.999:
+                        fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * min(1.0, 1 - g["_tr"](t))))))
+            for g in s.fx:
+                if g["type"] == "rain" and g.get("back", True):
+                    ovr = Image.new("RGBA", (W, H), (0, 0, 0, 0)); s.rain(ImageDraw.Draw(ovr), g, t, "back", scr, z, cx); fr.alpha_composite(ovr)
         for i in s.draw_order: s.actors[i].draw(fr, t, scr)
+        def P(x, y):
+            q = scr @ np.array([x, y, 1.0]); return float(q[0]), float(q[1])
         ov, od = None, None
         def odraw():
             nonlocal ov, od
@@ -323,6 +373,8 @@ class Shot:
                     else:
                         x, y = rng.uniform(0, W), rng.uniform(-0.2 * H, H)
                         odraw().line([(x, y), (x, y + L)], fill=(255, 255, 255, al), width=wd)
+            elif ty == "glint" and 0 <= a <= f.get("dur", 0.25): s.glint(odraw(), f, t, a, P, z)
+            elif ty == "glow" and a >= 0: s.glow(odraw(), f, a, P, z)
         if ov is not None: fr.alpha_composite(ov)
         img = fr.convert("RGB")
         for f in s.fx:
@@ -343,14 +395,21 @@ class Shot:
                 img = Image.blend(img, Image.new("RGB", (W, H), (255, 255, 255)), f.get("amp", 0.35) * (1 - a / d))
         for f in s.fx:
             if f["type"] == "text":
-                a = t - f["t"]; fd = f.get("fade", 0.5)
-                al = ease(a / fd, "out") if a >= 0 else 0.0
+                a = t - f["t"]; fd = f.get("fade", 0.5); fdi = f.get("fade_in", fd)
+                al = ease(a / fdi, "out") if a >= 0 else 0.0
                 if "out" in f: al *= 1 - ease((t - f["out"]) / fd, "in")
                 if al > 0.004:
                     lay = f["_lay"].copy()
                     lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
-                    rise = (1 - ease(a / fd, "out")) * 18 * k
+                    if "reveal" in f:   # brush wipe from right to left (soft 8% edge)
+                        r0, r1 = f["reveal"]; p = ease((t - r0) / max(1e-6, r1 - r0), "out"); w = lay.width
+                        m = np.clip((np.arange(w) - (w * (1 - p) - 0.08 * w * p)) / (0.08 * w), 0, 1)
+                        lay.putalpha(Image.fromarray((np.asarray(lay.getchannel("A"), np.float32) * m[None, :]).astype(np.uint8)))
+                    rise = 0 if "reveal" in f else (1 - ease(a / fdi, "out")) * 18 * k
                     img.paste(lay, (round(f.get("x", 960) * k - lay.width / 2), round(f.get("y", 540) * k - lay.height / 2 + rise)), lay)
+        for g in s.fx:
+            if g["type"] == "rain" and g.get("front", True): s.rain(ImageDraw.Draw(img, "RGBA"), g, t, "front", scr, z, cx)
+        if imp == 0: img = ImageOps.invert(img)
         for f in s.fx:
             ty, a, d = f["type"], t - f.get("t", 0), f.get("dur", 0.6)
             blk = None
@@ -358,6 +417,102 @@ class Shot:
             if ty == "fade_out" and a > 0: blk = ease(min(a / d, 1), "linear")
             if blk: img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), blk)
         return img
+
+    # ---- day05 effects -------------------------------------------------
+    @staticmethod
+    def ktrack(v, e="linear"):
+        tk = Track()
+        for t, x in (v if isinstance(v, list) else [[0, v]]): tk.add(t, x, e)
+        tk.done(); return tk
+
+    def prep_rain(s, f):
+        rng = np.random.default_rng(f.get("seed", 5))
+        f["_dens"], f["_spd"] = s.ktrack(f.get("density", 1.0)), s.ktrack(f.get("speed", 1.0))
+        f["_L"] = {nm: (rng.uniform(0, 1, n), rng.uniform(0, 1, n), rng.uniform(0.6, 1.0, n))
+                   for nm, n in (("back", f.get("n_back", 220)), ("front", f.get("n_front", 60)))}
+        dt = 1 / (4 * s.fps); ts = np.arange(0, s.dur + 1, dt)      # phase = integral of speed: slow-mo never jumps
+        f["_ph"] = (ts, np.concatenate([[0.0], np.cumsum([f["_spd"](x) * dt for x in ts[:-1]])]))
+
+    def rain(s, d, f, t, layer, scr, z, cx):
+        """slanted streaks (15 deg, top-left -> bottom-right) in screen space; back layer adds ground splashes"""
+        k = s.k
+        dens = max(0.0, min(1.0, f["_dens"](t))); p = float(np.interp(t, *f["_ph"]))
+        V, L, wd, al = (1400, 40, 1.0, 0.35) if layer == "back" else (2200, 95, 3.0, 0.6)
+        u, v, c = f["_L"][layer]; n = int(len(u) * dens)
+        tn, sx, sy = math.tan(math.radians(15)), math.sin(math.radians(15)), math.cos(math.radians(15))
+        span = 1080 + L + 120; col = (205, 222, 255)
+        for i in range(n):
+            y = (v[i] * span + V * (0.8 + 0.2 * c[i]) * p) % span - L - 60
+            x = u[i] * (1920 + span * tn) - span * tn + (y + L + 60) * tn
+            d.line([(x * k, y * k), ((x + L * sx) * k, (y + L * sy) * k)], fill=col + (int(255 * al * c[i]),),
+                   width=max(1, round(wd * k * (1 if layer == "back" else c[i]))))
+        if layer == "back" and f.get("ground", True) and not s.bg_image:
+            fi = round(t * s.fps); g, age = fi // 3, fi % 3
+            rng = np.random.default_rng(g * 7919 + 13)
+            for _ in range(int(18 * dens)):
+                q = scr @ np.array([cx + rng.uniform(-1, 1) * 960 / z, rng.uniform(925, 990) + s.dy, 1.0])
+                r = (3 + 5 * age) * k * z
+                d.ellipse([q[0] - r, q[1] - r * 0.3, q[0] + r, q[1] + r * 0.3], outline=col + (int(170 * (1 - age / 3)),), width=1)
+
+    def speedbg(s, fr, f, t):
+        """replaces the background: #0E1430 base, #9FB8FF + white streaks, horizontal (3000 px/s) or radial"""
+        W, H, k = s.W, s.H, s.k; a = t - f["t"]
+        d = ImageDraw.Draw(fr); d.rectangle([0, 0, W, H], fill=(14, 20, 48, 255))
+        rng = np.random.default_rng(f.get("seed", 3)); base = np.array([14, 20, 48])
+        def col(i):
+            if i % 5 == 0: return (255, 255, 255, 255)
+            m = base + (np.array([159, 184, 255]) - base) * rng.uniform(0.35, 0.9); return tuple(int(q) for q in m) + (255,)
+        if f.get("mode", "horizontal") == "horizontal":
+            for i in range(90):
+                y = rng.uniform(0, H); L = rng.uniform(0.15, 0.6) * W; x0 = rng.uniform(0, W + L)
+                x = (x0 - 3000 * k * rng.uniform(0.7, 1.3) * a) % (W + L) - L; c = col(i)
+                d.line([(x, y), (x + L, y)], fill=c, width=max(1, round(rng.uniform(1, 5) * k)))
+        else:
+            ox, oy = f.get("cx", 960) * k, f.get("cy", 540) * k; Rr = math.hypot(W, H)
+            for i in range(120):
+                th = rng.uniform(0, 2 * math.pi); L = rng.uniform(0.1, 0.35) * Rr; r0 = rng.uniform(0, Rr)
+                r = (r0 + rng.uniform(1500, 3000) * k * a) % Rr + 0.08 * Rr; c = col(i)
+                cs, sn = math.cos(th), math.sin(th)
+                d.line([(ox + cs * r, oy + sn * r), (ox + cs * (r + L), oy + sn * (r + L))], fill=c,
+                       width=max(1, round(rng.uniform(1, 6) * k * (r / Rr + 0.3))))
+
+    def duo(s, t, scr, z, f):
+        """impact frame 2: characters/props solid black on white + red slash line"""
+        W, H, k = s.W, s.H, s.k
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        for i in s.draw_order: s.actors[i].draw(lay, t, scr)
+        img = Image.new("RGB", (W, H), (255, 255, 255))
+        img.paste((10, 10, 14), (0, 0, W, H), lay.getchannel("A").point(lambda v: 255 if v > 60 else 0))
+        if "line" in f:
+            x0, y0, x1, y1 = f["line"]; p0 = scr @ np.array([x0, y0 + s.dy, 1.0]); p1 = scr @ np.array([x1, y1 + s.dy, 1.0])
+            ImageDraw.Draw(img).line([(p0[0], p0[1]), (p1[0], p1[1])], fill=ImageColor.getrgb(f.get("color", "#E0303A")),
+                                     width=max(2, round(f.get("width", 14) * k * z)))
+        return img
+
+    def glint(s, d, f, t, a, P, z):
+        """white 4-point star that grows then vanishes"""
+        p = a / f.get("dur", 0.25)
+        if "local" in f:
+            ai, part, lx, ly = f["local"]; q = s.actors[ai].world(t)[part] @ np.array([lx, ly, 1.0]); x, y = q[0], q[1]
+        elif "at" in f:
+            ai, part, fr_ = f["at"][0]; x, y = s.actors[ai].point(t, part, fr_)
+        else: x, y = f["x"], f["y"] + s.dy
+        c0, c1 = P(x, y)
+        r = f.get("size", 60) * s.k * z * math.sin(math.pi * min(1.0, p)) ** 0.6
+        if r < 0.5: return
+        w = r * 0.13; al = int(255 * (1 - max(0.0, p - 0.6) / 0.4))
+        d.polygon([(c0, c1 - r), (c0 + w, c1 - w), (c0 + r, c1), (c0 + w, c1 + w), (c0, c1 + r), (c0 - w, c1 + w), (c0 - r, c1), (c0 - w, c1 - w)],
+                  fill=(255, 255, 255, al))
+        e = r * 0.22; d.ellipse([c0 - e, c1 - e, c0 + e, c1 + e], fill=(255, 255, 255, al))
+
+    def glow(s, d, f, a, P, z):
+        """soft coloured glow that rises in f.rise seconds and stays"""
+        al = ease(a / f.get("rise", 0.15), "out"); c0, c1 = P(f["x"], f["y"] + s.dy)
+        col = ImageColor.getrgb(f.get("color", "#E0303A")); rx, ry = f.get("rx", 40) * s.k * z, f.get("ry", 14) * s.k * z
+        for j in range(6, 0, -1):
+            m = 1 + j * 0.5
+            d.ellipse([c0 - rx * m, c1 - ry * m, c0 + rx * m, c1 + ry * m], fill=col + (int(al * (25 + (6 - j) * 28)),))
+        d.ellipse([c0 - rx * .7, c1 - ry * .45, c0 + rx * .7, c1 + ry * .45], fill=(255, 200, 200, int(al * 235)))
 
 
 def main():

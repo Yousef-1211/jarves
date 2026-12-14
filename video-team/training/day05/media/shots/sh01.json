@@ -1,0 +1,54 @@
+{
+ "duration": 5.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "camera": [
+  {
+   "t": 0,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.15,
+   "ease": "io"
+  },
+  {
+   "t": 5.0,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.0,
+   "ease": "out"
+  }
+ ],
+ "actors": [],
+ "fx": [
+  {
+   "type": "rain"
+  },
+  {
+   "type": "fade_in",
+   "t": 0,
+   "dur": 0.6
+  },
+  {
+   "type": "text",
+   "text": "مطر الخيزران",
+   "t": 0.8,
+   "fade_in": 0.01,
+   "fade": 0.7,
+   "reveal": [
+    0.8,
+    1.8
+   ],
+   "x": 960,
+   "y": 470,
+   "size": 140,
+   "color": "#F4F6FF",
+   "stroke": "#7FA8FF",
+   "stroke_w": 3,
+   "out": 3.8
+  }
+ ]
+}

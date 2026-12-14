@@ -1,0 +1,73 @@
+{
+ "duration": 3.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "camera": [
+  {
+   "t": 0,
+   "x": 60,
+   "zoom": 1.1
+  },
+  {
+   "t": 1.8,
+   "zoom": 1.1
+  },
+  {
+   "t": 1.9,
+   "zoom": 1.2,
+   "ease": "out"
+  },
+  {
+   "t": 3.0,
+   "x": -60,
+   "ease": "linear"
+  }
+ ],
+ "actors": [
+  {
+   "t0": 0.3,
+   "z": 5,
+   "flip": false,
+   "keys": [
+    {
+     "t": 0.3,
+     "x": 1100,
+     "y": 380,
+     "rot": 0.0,
+     "ease": "io"
+    },
+    {
+     "t": 2.0,
+     "x": 1080,
+     "y": 700,
+     "rot": 0.0,
+     "ease": "io"
+    }
+   ],
+   "osc": [],
+   "image": "media/props/drop14.png"
+  }
+ ],
+ "fx": [
+  {
+   "type": "rain",
+   "density": 0.7,
+   "back": false,
+   "ground": false
+  },
+  {
+   "type": "glow",
+   "t": 1.8,
+   "x": 1180,
+   "y": 500,
+   "rx": 55,
+   "ry": 11,
+   "rise": 0.15
+  }
+ ],
+ "bg_image": "media/closeups/kage_mask.png"
+}

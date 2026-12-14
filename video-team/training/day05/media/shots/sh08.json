@@ -1,0 +1,553 @@
+{
+ "duration": 7.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "camera": [
+  {
+   "t": 0,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.0,
+   "ease": "io"
+  },
+  {
+   "t": 1.2,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.06,
+   "ease": "linear"
+  },
+  {
+   "t": 1.9,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.25,
+   "ease": "out"
+  },
+  {
+   "t": 3.2,
+   "x": 480,
+   "y": 540,
+   "zoom": 1.25,
+   "ease": "io"
+  },
+  {
+   "t": 7.0,
+   "x": 560,
+   "y": 540,
+   "zoom": 1.4,
+   "ease": "io"
+  }
+ ],
+ "actors": [
+  {
+   "char": "rin",
+   "flip": false,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 1080.0,
+     "y": 690.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 25.0,
+      "head": 0.0,
+      "arm_upper_f": -45.0,
+      "arm_lower_f": -40.0,
+      "arm_upper_b": -35.0,
+      "arm_lower_b": -50.0,
+      "leg_upper_f": -45.0,
+      "leg_lower_f": 50.0,
+      "leg_upper_b": 35.0,
+      "leg_lower_b": 40.0,
+      "sword": -20.0
+     }
+    },
+    {
+     "t": 1.2,
+     "ease": "io",
+     "x": 1080.0,
+     "y": 690.0,
+     "pose": {
+      "torso": 25.0,
+      "head": 0.0,
+      "arm_upper_f": -45.0,
+      "arm_lower_f": -40.0,
+      "arm_upper_b": -35.0,
+      "arm_lower_b": -50.0,
+      "leg_upper_f": -45.0,
+      "leg_lower_f": 50.0,
+      "leg_upper_b": 35.0,
+      "leg_lower_b": 40.0,
+      "sword": -20.0
+     }
+    },
+    {
+     "t": 1.201,
+     "ease": "linear",
+     "y": 700.0,
+     "pose": {
+      "torso": 35.0,
+      "head": -15.0,
+      "arm_upper_f": 40.0,
+      "arm_lower_f": -15.0,
+      "arm_upper_b": 50.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -70.0,
+      "leg_lower_f": 60.0,
+      "leg_upper_b": 45.0,
+      "leg_lower_b": 35.0,
+      "sword": 165.0
+     }
+    },
+    {
+     "t": 1.75,
+     "ease": "in",
+     "x": 1260.0
+    },
+    {
+     "t": 1.75,
+     "ease": "io",
+     "y": 700.0,
+     "pose": {
+      "torso": 35.0,
+      "head": -15.0,
+      "arm_upper_f": 40.0,
+      "arm_lower_f": -15.0,
+      "arm_upper_b": 50.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -70.0,
+      "leg_lower_f": 60.0,
+      "leg_upper_b": 45.0,
+      "leg_lower_b": 35.0,
+      "sword": 165.0
+     }
+    },
+    {
+     "t": 1.85,
+     "ease": "out",
+     "y": 650.0,
+     "pose": {
+      "torso": 0.0,
+      "head": 0.0,
+      "arm_upper_f": -20.0,
+      "arm_lower_f": -30.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 20.0
+     }
+    },
+    {
+     "t": 2.0,
+     "ease": "in",
+     "y": 650.0,
+     "pose": {
+      "torso": -10.0,
+      "head": 0.0,
+      "arm_upper_f": -150.0,
+      "arm_lower_f": -15.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -20.0,
+      "leg_lower_f": 15.0,
+      "leg_upper_b": 20.0,
+      "leg_lower_b": 10.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 2.5,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": -10.0,
+      "head": 0.0,
+      "arm_upper_f": -150.0,
+      "arm_lower_f": -15.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -20.0,
+      "leg_lower_f": 15.0,
+      "leg_upper_b": 20.0,
+      "leg_lower_b": 10.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 3.1,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": 5.0,
+      "head": 0.0,
+      "arm_upper_f": -88.0,
+      "arm_lower_f": -2.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 0.0,
+     "face": "fierce"
+    },
+    {
+     "t": 5.5,
+     "face": "calm"
+    }
+   ],
+   "osc": []
+  },
+  {
+   "char": "kage",
+   "flip": true,
+   "z": 0,
+   "keys": [
+    {
+     "t": 0.0,
+     "ease": "io",
+     "x": 1800.0,
+     "y": 650.0,
+     "rot": 0.0,
+     "pose": {
+      "torso": 5.0,
+      "head": 0.0,
+      "arm_upper_f": -165.0,
+      "arm_lower_f": -20.0,
+      "arm_upper_b": -150.0,
+      "arm_lower_b": -30.0,
+      "leg_upper_f": -20.0,
+      "leg_lower_f": 15.0,
+      "leg_upper_b": 20.0,
+      "leg_lower_b": 10.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 1.2,
+     "ease": "io",
+     "x": 1800.0,
+     "y": 650.0,
+     "pose": {
+      "torso": 5.0,
+      "head": 0.0,
+      "arm_upper_f": -165.0,
+      "arm_lower_f": -20.0,
+      "arm_upper_b": -150.0,
+      "arm_lower_b": -30.0,
+      "leg_upper_f": -20.0,
+      "leg_lower_f": 15.0,
+      "leg_upper_b": 20.0,
+      "leg_lower_b": 10.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 1.201,
+     "ease": "linear",
+     "y": 700.0,
+     "pose": {
+      "torso": 35.0,
+      "head": -15.0,
+      "arm_upper_f": -165.0,
+      "arm_lower_f": -20.0,
+      "arm_upper_b": -150.0,
+      "arm_lower_b": -30.0,
+      "leg_upper_f": -70.0,
+      "leg_lower_f": 60.0,
+      "leg_upper_b": 45.0,
+      "leg_lower_b": 35.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 1.75,
+     "ease": "in",
+     "x": 1620.0
+    },
+    {
+     "t": 1.75,
+     "ease": "io",
+     "y": 700.0,
+     "pose": {
+      "torso": 35.0,
+      "head": -15.0,
+      "arm_upper_f": -165.0,
+      "arm_lower_f": -20.0,
+      "arm_upper_b": -150.0,
+      "arm_lower_b": -30.0,
+      "leg_upper_f": -70.0,
+      "leg_lower_f": 60.0,
+      "leg_upper_b": 45.0,
+      "leg_lower_b": 35.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 2.0,
+     "ease": "in",
+     "y": 650.0,
+     "pose": {
+      "torso": 15.0,
+      "head": 0.0,
+      "arm_upper_f": -70.0,
+      "arm_lower_f": 0.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -20.0,
+      "leg_lower_f": 15.0,
+      "leg_upper_b": 20.0,
+      "leg_lower_b": 10.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 2.5,
+     "ease": "io",
+     "x": 1620.0,
+     "y": 650.0,
+     "pose": {
+      "torso": 15.0,
+      "head": 0.0,
+      "arm_upper_f": -70.0,
+      "arm_lower_f": 0.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": -20.0,
+      "leg_lower_f": 15.0,
+      "leg_upper_b": 20.0,
+      "leg_lower_b": 10.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 3.0,
+     "ease": "out",
+     "x": 1620.0,
+     "y": 650.0,
+     "pose": {
+      "torso": -15.0,
+      "head": -10.0,
+      "arm_upper_f": -60.0,
+      "arm_lower_f": -70.0,
+      "arm_upper_b": -40.0,
+      "arm_lower_b": -60.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 4.0,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": -15.0,
+      "head": -10.0,
+      "arm_upper_f": -60.0,
+      "arm_lower_f": -70.0,
+      "arm_upper_b": -40.0,
+      "arm_lower_b": -60.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 4.6,
+     "ease": "io",
+     "y": 650.0,
+     "pose": {
+      "torso": 8.0,
+      "head": 15.0,
+      "arm_upper_f": 0.0,
+      "arm_lower_f": 0.0,
+      "arm_upper_b": 0.0,
+      "arm_lower_b": 0.0,
+      "leg_upper_f": 0.0,
+      "leg_lower_f": 0.0,
+      "leg_upper_b": 0.0,
+      "leg_lower_b": 0.0,
+      "sword": 0.0
+     }
+    },
+    {
+     "t": 2.067,
+     "hide": [
+      "sword"
+     ]
+    },
+    {
+     "t": 0.0,
+     "face": "fierce"
+    },
+    {
+     "t": 2.1,
+     "face": "shock"
+    }
+   ],
+   "osc": [
+    {
+     "ch": "y",
+     "amp": 3,
+     "period": 1.0,
+     "t0": 0,
+     "t1": 1.2,
+     "phase": 0.0
+    }
+   ]
+  },
+  {
+   "t0": 2.067,
+   "z": 6,
+   "flip": true,
+   "keys": [
+    {
+     "t": 2.067,
+     "x": 1302.7,
+     "y": 514.4,
+     "rot": 305.0,
+     "ease": "io"
+    },
+    {
+     "t": 2.4,
+     "x": 1520,
+     "y": 400,
+     "rot": 545.0,
+     "ease": "out"
+    },
+    {
+     "t": 2.9,
+     "x": 1640,
+     "y": 450,
+     "rot": 785.0,
+     "ease": "linear"
+    },
+    {
+     "t": 3.5,
+     "x": 1900.0,
+     "y": 832.8,
+     "rot": 1182.5,
+     "ease": "in"
+    }
+   ],
+   "osc": [],
+   "prop_part": [
+    "kage",
+    "sword"
+   ],
+   "origin": "center"
+  }
+ ],
+ "fx": [
+  {
+   "type": "rain"
+  },
+  {
+   "type": "speedbg",
+   "t": 1.2,
+   "dur": 0.65,
+   "mode": "radial",
+   "cx": 960,
+   "cy": 470
+  },
+  {
+   "type": "impact",
+   "t": 2.0,
+   "line": [
+    1300,
+    640,
+    1580,
+    300
+   ]
+  },
+  {
+   "type": "spark",
+   "t": 2.0,
+   "n": 26,
+   "size": 1.5,
+   "at": [
+    [
+     0,
+     "sword",
+     0.8
+    ],
+    [
+     1,
+     "sword",
+     0.8
+    ]
+   ]
+  },
+  {
+   "type": "spark",
+   "t": 2.0,
+   "n": 13,
+   "size": 1.0499999999999998,
+   "at": [
+    [
+     0,
+     "sword",
+     0.8
+    ],
+    [
+     1,
+     "sword",
+     0.8
+    ]
+   ],
+   "color": "#CFE8FF",
+   "core": false,
+   "seed": 203
+  },
+  {
+   "type": "flash",
+   "t": 2.067,
+   "dur": 0.13,
+   "amp": 0.35
+  },
+  {
+   "type": "shake",
+   "t": 2.0,
+   "dur": 0.35,
+   "amp": 18
+  },
+  {
+   "type": "spark",
+   "t": 3.5,
+   "x": 1928,
+   "y": 962,
+   "n": 12,
+   "size": 0.55,
+   "up": true,
+   "core": false,
+   "color": "#3A4A5A",
+   "seed": 361
+  },
+  {
+   "type": "shake",
+   "t": 3.5,
+   "dur": 0.1,
+   "amp": 4
+  }
+ ],
+ "twos": true
+}
