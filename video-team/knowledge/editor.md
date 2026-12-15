@@ -62,3 +62,7 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 ## 2026-12-14 - اليوم 5
 - نجح: `grade` عام (`GRADES` في vt.py؛ night_anime = colorbalance ظلال زرقاء + eq contrast/saturation 1.08) يُضاف أول `fparts` في render_scene قبل fade، فلا تمريرة ترميز إضافية (concat يبقى `-c copy`)؛ قيمة مجهولة توقف التصدير. day05: 720p في ~56.5 ث، qa = PASS؛ fade_in 0.3 لـ sh01 وfade_out 0.5 لـ sh11 والباقي cut؛ card_text لا يقرؤه vt.py. فشل: `"music": "audio/music.wav"` نصًّا = AttributeError؛ vt.py يريد `{"file": ...}`.
 - قاعدة جديدة: افحص شكل `music` في timeline قبل التصدير، وتحقق من التلوين بمقارنة متوسط RGB لإطار المصدر والناتج.
+
+## 2026-12-15 - اليوم 6
+- 4ب 3D toon: `python3 pipeline/toon3d.py --out X.mp4 --seconds 3 --size 1280x720 --engine auto`. الوضع auto يجرّب إطارًا بكل محرك: Eevee وWorkbench يفشلان بلا GPU، فيبقى Cycles CPU بنحو 2 ث للإطار في 720p. الـ cel فيه بـ dot(N,L) وColorRamp ثابت (Shader to RGB لا يعمل في Cycles)، وFreestyle يعمل، والسماء تُركَّب بـ ffmpeg فوق film_transparent. الأزمنة في `<stem>.timing.json`.
+- قاعدة: 3D toon للقطات الزوايا الحرة القصيرة فقط (تكلفة ثابتة نحو 2 ث للإطار)، والحوار والتعابير بالـ cut-out. سمك خط Freestyle المناسب بين 3 و4px في 720p (2px يبهت).

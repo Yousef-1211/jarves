@@ -1,0 +1,58 @@
+{
+ "duration": 3.0,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30,
+ "world_dy": 0,
+ "twos": false,
+ "layers": [
+  [
+   "wall",
+   1.0
+  ],
+  [
+   "board",
+   1.0
+  ]
+ ],
+ "fg": [],
+ "camera": [
+  {
+   "t": 0,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.0
+  },
+  {
+   "t": 3.0,
+   "x": 0,
+   "y": 540,
+   "zoom": 1.12
+  }
+ ],
+ "actors": [],
+ "fx": [
+  {
+   "type": "flash",
+   "t": 0,
+   "dur": 0.067,
+   "amp": 0.35
+  },
+  {
+   "type": "speedlines",
+   "dir": "radial",
+   "t": 0,
+   "dur": 1.0,
+   "n": 46
+  },
+  {
+   "type": "shake",
+   "t": 0.1,
+   "dur": 0.15,
+   "amp": 6
+  }
+ ],
+ "bg_image": "media/closeups/hana_eyes.png"
+}

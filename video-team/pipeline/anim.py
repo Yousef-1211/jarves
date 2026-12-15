@@ -24,6 +24,13 @@ Shot format (brief.md) + extensions:
                 impact{t,line[x0,y0,x1,y1]} (frame 1 inverted, frame 2 black/white + red slash), glint{t,x,y|at|local,size,dur},
                 camera key "rot" (dutch tilt, deg, auto-zoom to cover corners); actor key "scale" (depth, about the hip)
                 glow{t,x,y,rx,ry,color,rise}, bright{layer,keys[[t,v]]}; text: fade_in, reveal[t0,t1] (brush wipe right->left)
+  day06 ext.  : actor "view":"side|q34|front" (rig = chars/<char>/<view>/), key {"t","view","flip"} switches rig (hide it behind a smear);
+                actor "talk":[[t0,t1],..] mouth talk/calm every 0.12 s (starts open); actor "blur" px; channels sx/sy (squash about the feet),
+                pose channel "s:<part>" (part scale, e.g. foreshortened hand); shot "layers":[[name,parallax],..] (back),
+                "fg":[[name,parallax]] (drawn over the actors, e.g. desks), "bg_blur" px (set + board fx, not actors);
+                fx chart{base,charts[{title,tx,ty,x0,x1,axis_top,bars[{cx,v,h,col,t0,t1,ease back|out,label,dec}]}],source{text,x,y,size},
+                dashed[{t,y,x0,x1}]} in art/world px, values counted up in Arabic-Indic digits, bars grow (back = 3% overshoot);
+                smear{t,actor,parts|null,stretch 1.4,blur 12,dir} = one frame; leaves{clip[[x0,y0,x1,y1]],n}; speedlines dir "radial".
   key "ease"  : io (default cubic in-out) | in | out | linear | step  - applies to the segment ENDING at that key
 Coordinates are 1080p world units (background 2880x1080); the engine scales to "size".
 Angles in degrees, positive = clockwise (script convention; rig art drawn at rest: limbs down, sword forward);
@@ -32,7 +39,7 @@ flip mirrors the whole actor. Shot field world_dy shifts the script's y frame on
 import argparse, json, math, subprocess, sys, time
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 LAYERS = [("sky", 0.1), ("mountains", 0.4), ("ground", 1.0)]
@@ -132,6 +139,7 @@ class Char:
         # legs hang from the torso: keep leg angles absolute (0 = vertical) whatever the torso lean
         s.counter = {n for n, p in s.parts.items() if p.get("parent") == s.root and n.startswith("leg")}
         s.dir, s.k, s.alt = d, k, {}
+        s.hip_to_feet = rig.get("meta", {}).get("hip_to_feet", 376)
 
     def sprite(s, n, face=None, swap=None):
         """part sprite with face (head_<face>.png) / swap {part: file} overrides, loaded lazily"""
@@ -141,16 +149,16 @@ class Char:
         if f not in s.alt: s.alt[f] = Sprite(s.dir / f, s.k) if (s.dir / f).exists() else s.parts[n]["sp"]
         return s.alt[f]
 
-    def world(s, ang, x, y, rot, flip):
+    def world(s, ang, x, y, rot, flip, sc=lambda n: 1.0):
         Ms = {}
         def get(n):
             if n in Ms: return Ms[n]
             p = s.parts[n]; px, py = p["pivot"]
             if not p.get("parent"):
-                M = T(x, y) @ (FLIP if flip else I3) @ R(rot + ang(n)) @ T(-px, -py)
+                M = T(x, y) @ (FLIP if flip else I3) @ R(rot + ang(n)) @ S(sc(n)) @ T(-px, -py)
             else:
                 ax, ay = p["attach"]
-                M = get(p["parent"]) @ T(ax, ay) @ R(ang(n) - (ang(s.root) if n in s.counter else 0)) @ T(-px, -py)
+                M = get(p["parent"]) @ T(ax, ay) @ R(ang(n) - (ang(s.root) if n in s.counter else 0)) @ S(sc(n)) @ T(-px, -py)
             Ms[n] = M; return M
         for n in s.parts: get(n)
         return Ms
@@ -168,7 +176,13 @@ class Actor:
         s.twos = 0
         s.t0, s.t1 = a.get("t0", -1e9), a.get("t1", 1e9)
         s.dy = 0.0
-        if "char" in a:
+        s.talk, s.blur = a.get("talk", []), a.get("blur", 0)
+        s.vk, s._ch = [], {}
+        if "char" in a and a.get("view"):   # day06: one rig folder per view, switchable by key
+            s.vk = sorted([(kk["t"], kk.get("view"), kk.get("flip")) for kk in keys if "view" in kk or "flip" in kk], key=lambda q: q[0])
+            for v in [a["view"]] + [q[1] for q in s.vk if q[1]]: s._ch[v] = chars[f'{a["char"]}/{v}']
+            s.char, s.view0 = s._ch[a["view"]], a["view"]
+        elif "char" in a:
             s.char = chars[a["char"]]
         else:
             s.char = None
@@ -190,6 +204,16 @@ class Actor:
                     v += o["amp"] * env * math.sin(2 * math.pi * ((t - t0) / o["period"] + o.get("phase", 0)))
         return v
 
+    def cur(s, t):
+        """(rig, flip) at time t (day06 views)"""
+        if not s._ch: return s.char, s.flip
+        v, fl = s.view0, s.flip
+        for tk, vv, ff in s.vk:
+            if t >= tk - 1e-9:
+                if vv: v = vv
+                if ff is not None: fl = ff
+        return s._ch[v], fl
+
     def hidden(s, t):
         h = set(s.hide0)
         for tk, hs in s.hk:
@@ -200,21 +224,25 @@ class Actor:
         x, y, rot = s.val("x", t), s.val("y", t, 650.0) + s.dy, s.val("rot", t)
         if s.char is None:
             return {"prop": T(x, y) @ (FLIP if s.flip else I3) @ R(rot) @ S(s.val("sx", t, 1.0), s.val("sy", t, 1.0)) @ T(-s.org[0], -s.org[1])}
-        Ms = s.char.world(lambda n: s.val(n, t), x, y, rot, s.flip)
+        ch, fl = s.cur(t)
+        Ms = ch.world(lambda n: s.val(n, t), x, y, rot, fl, lambda n: s.val("s:" + n, t, 1.0))
         sc = s.val("scale", t, 1.0)
         if abs(sc - 1) > 1e-6:   # depth scale about the hip pivot (near = bigger)
             Ss = T(x, y) @ S(sc) @ T(-x, -y); Ms = {n: Ss @ M for n, M in Ms.items()}
+        qx, qy = s.val("sx", t, 1.0), s.val("sy", t, 1.0)
+        if abs(qx - 1) > 1e-6 or abs(qy - 1) > 1e-6:   # squash/stretch about the feet
+            fy = y + ch.hip_to_feet * sc; Q = T(x, fy) @ S(qx, qy) @ T(-x, -fy); Ms = {n: Q @ M for n, M in Ms.items()}
         return Ms
 
-    def draw(s, fr, t, scr):
+    def draw(s, fr, t, scr, sel=None):
         if not (s.t0 - 1e-9 <= t < s.t1): return
         if s.twos and s.char is not None: t = math.floor(t * s.twos + 1e-6) / s.twos   # animate on twos
         Ms = s.world(t)
         if s.char is None:
             blit(fr, s.sp, scr @ Ms["prop"]); return
-        hid = s.hidden(t); fc, sw = s.look(t)
-        for n in s.char.order:
-            if n not in hid: blit(fr, s.char.sprite(n, fc, sw), scr @ Ms[n])
+        hid = s.hidden(t); fc, sw = s.look(t); ch = s.cur(t)[0]
+        for n in ch.order:
+            if n not in hid and (sel is None or sel(n)): blit(fr, ch.sprite(n, fc, sw), scr @ Ms[n])
 
     def look(s, t):
         fc, sw = None, {}
@@ -222,13 +250,15 @@ class Actor:
             if t >= tk - 1e-9: fc = v
         for tk, v in s.sk:
             if t >= tk - 1e-9: sw = dict(sw, **v)
+        for t0, t1 in s.talk:   # day06: mouth flap every 0.12 s, starts open
+            if t0 - 1e-9 <= t < t1: fc = "talk" if int((t - t0) / 0.12 + 1e-6) % 2 == 0 else "calm"
         return fc, sw
 
     def point(s, t, part, frac):
         Ms = s.world(t)
         if s.char is None: M, piv, tip = Ms["prop"], s.org, s.org
         else:
-            p = s.char.parts[part]; M, piv, tip = Ms[part], p["pivot"], p["tip"]
+            p = s.cur(t)[0].parts[part]; M, piv, tip = Ms[part], p["pivot"], p["tip"]
         q = M @ np.array([piv[0] + frac * (tip[0] - piv[0]), piv[1] + frac * (tip[1] - piv[1]), 1.0])
         return float(q[0]), float(q[1])
 
@@ -254,12 +284,44 @@ def text_layer(txt, px, color, stroke, sw):
     return im
 
 
+AR_DIG = str.maketrans("0123456789.", "٠١٢٣٤٥٦٧٨٩.")
+def ar(x): return str(x).translate(AR_DIG)
+
+
+def _premul(im):
+    a = np.asarray(im, np.float32).copy(); a[..., :3] *= a[..., 3:4] / 255.0; return a
+
+
+def _unpremul(a):
+    o = a.copy(); al = np.maximum(a[..., 3:4], 1e-3); o[..., :3] = a[..., :3] * 255.0 / al
+    return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8), "RGBA")
+
+
+def _shift(a, dx, dy):
+    o = np.zeros_like(a); H, W = a.shape[:2]
+    xs0, xs1, ys0, ys1 = max(0, -dx), min(W, W - dx), max(0, -dy), min(H, H - dy)
+    if xs1 > xs0 and ys1 > ys0: o[ys0 + dy:ys1 + dy, xs0 + dx:xs1 + dx] = a[ys0:ys1, xs0:xs1]
+    return o
+
+
+def _chan(pm, fn):
+    """apply an L-image op to each premultiplied channel (no dark fringes)"""
+    return np.stack([np.asarray(fn(Image.fromarray(np.clip(pm[..., c], 0, 255).astype(np.uint8), "L")), np.float32) for c in range(4)], -1)
+
+
+def _blur(im, r): return _unpremul(_chan(_premul(im), lambda c: c.filter(ImageFilter.GaussianBlur(r))))
+
+
 class Shot:
     def __init__(s, spec, root, chars_dir, bg_dir):
         s.S = spec
         s.W, s.H = spec.get("size", [1280, 720]); s.fps = spec.get("fps", 30); s.dur = spec["duration"]
         s.k = s.W / 1920
         names = {a["char"] for a in spec["actors"] if "char" in a} | {a["prop_part"][0] for a in spec["actors"] if "prop_part" in a}
+        for a in spec["actors"]:
+            if "char" in a and a.get("view"):
+                names.discard(a["char"])
+                names |= {f'{a["char"]}/{v}' for v in [a["view"]] + [kk["view"] for kk in a.get("keys", []) if "view" in kk]}
         chars = {n: Char(chars_dir / n, s.k) for n in names}
         s.actors = [Actor(a, chars, root, s.k) for a in spec["actors"]]
         s.dy = float(spec.get("world_dy", 0))   # script y (hip 650) -> art y (hip 782): shifts actors, props, fx, camera y
@@ -267,11 +329,12 @@ class Shot:
         if spec.get("twos"):
             for a in s.actors: a.twos = s.fps / 2
         s.draw_order = sorted(range(len(s.actors)), key=lambda i: s.actors[i].z)
+        s.fg = [(Sprite(bg_dir / f"{n}.png", s.k), f) for n, f in spec.get("fg", []) if not spec.get("bg_image")]
         s.bg_image = spec.get("bg_image")
         if s.bg_image:   # full closeup drawing as the only layer (world coords = its pixels)
             s.layers = [(Sprite(root / s.bg_image, s.k), 1.0)]; s.bgw, s.bgh = s.layers[0][0].size
         else:
-            s.layers = [(Sprite(bg_dir / f"{n}.png", s.k), f) for n, f in LAYERS if (bg_dir / f"{n}.png").exists()]
+            s.layers = [(Sprite(bg_dir / f"{n}.png", s.k), f) for n, f in spec.get("layers", LAYERS) if (bg_dir / f"{n}.png").exists()]
             s.bgw, s.bgh = 2880, 1080
         s.cam = tracks(spec.get("camera", [{"t": 0, "x": 0, "zoom": 1.0}]))
         s.fx = spec.get("fx", [])
@@ -344,7 +407,12 @@ class Shot:
             for g in s.fx:
                 if g["type"] == "rain" and g.get("back", True):
                     ovr = Image.new("RGBA", (W, H), (0, 0, 0, 0)); s.rain(ImageDraw.Draw(ovr), g, t, "back", scr, z, cx); fr.alpha_composite(ovr)
-        for i in s.draw_order: s.actors[i].draw(fr, t, scr)
+        if not sb: s.back_fx(fr, t, scr, z)
+        if s.S.get("bg_blur") and not sb: fr = fr.filter(ImageFilter.GaussianBlur(s.S["bg_blur"] * k))
+        s.draw_actors(fr, t, scr, z)
+        for sp, f in s.fg:   # foreground layers (desks) over the actors
+            zl = 1 + (z - 1) * f
+            blit(fr, sp, Rs @ T(W / 2, H / 2) @ S(zl * k) @ T(-(960 + (cx - 960) * f), -(540 + (cy - 540) * f)))
         def P(x, y):
             q = scr @ np.array([x, y, 1.0]); return float(q[0]), float(q[1])
         ov, od = None, None
@@ -370,6 +438,14 @@ class Shot:
                     px, py = p0[0] + ux * v * a, p0[1] + uy * v * a + 0.5 * g * a * a
                     vx, vy = ux * v, uy * v + g * a
                     odraw().line([P(px - vx * 0.035, py - vy * 0.035), P(px, py)], fill=col + (int(255 * fade),), width=max(1, round(w * k * z)))
+            elif ty == "speedlines" and f.get("dir") == "radial" and 0 <= a <= f.get("dur", 0.4):
+                d = f.get("dur", 0.4); env = max(0.0, min(1.0, (a + 1 / s.fps) / 0.06, (d - a) / 0.15))
+                rng = np.random.default_rng(int(t * s.fps) * 31 + f["_i"]); Rr = math.hypot(W, H) / 2
+                for _ in range(int(f.get("n", 40))):
+                    th = rng.uniform(0, 2 * math.pi); r0 = rng.uniform(0.55, 0.85) * Rr; wd = rng.uniform(1.5, 5) * k
+                    c_, s_ = math.cos(th), math.sin(th); R1 = Rr * 1.1
+                    odraw().polygon([(W / 2 + c_ * r0, H / 2 + s_ * r0), (W / 2 + c_ * R1 - s_ * wd, H / 2 + s_ * R1 + c_ * wd),
+                                     (W / 2 + c_ * R1 + s_ * wd, H / 2 + s_ * R1 - c_ * wd)], fill=(255, 255, 255, int(rng.uniform(120, 230) * env)))
             elif ty == "speedlines" and 0 <= a <= f.get("dur", 0.4):
                 d = f.get("dur", 0.4); env = min(1.0, a / 0.08, (d - a) / 0.08)
                 rng = np.random.default_rng(int(t * s.fps) * 31 + f["_i"])
@@ -426,6 +502,104 @@ class Shot:
             if ty == "fade_out" and a > 0: blk = ease(min(a / d, 1), "linear")
             if blk: img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), blk)
         return img
+
+    # ---- day06 effects -------------------------------------------------
+    def font(s, px):
+        px = max(6, int(round(px))); fc = s.__dict__.setdefault("_fonts", {})
+        if px not in fc: fc[px] = get_font(px)
+        return fc[px]
+
+    def back_fx(s, fr, t, scr, z):
+        """world-space fx drawn on the set under the actors (chart on the board, leaves outside the window)"""
+        for f in s.fx:
+            if f["type"] == "chart": s.chart(fr, f, t, scr, z)
+            elif f["type"] == "leaves": s.leaves(fr, f, t, scr, z)
+
+    def chart(s, fr, f, t, scr, z):
+        """chalk bar charts, RTL (first bar on the right); bars grow t0->t1, numbers count up from 0"""
+        W, H, m = s.W, s.H, s.k * z
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        def P(x, y):
+            q = scr @ np.array([x, y, 1.0]); return float(q[0]), float(q[1])
+        ink = ImageColor.getrgb(f.get("ink", "#F2F2EA")); base = f.get("base", 500); lw = max(1, round(3 * m))
+        tx = dict(direction="rtl", language="ar", anchor="mm")
+        for c in f["charts"]:
+            d.line([P(c["x0"], base), P(c["x1"], base)], fill=ink + (235,), width=lw)
+            d.line([P(c["x1"], base), P(c["x1"], c.get("axis_top", 250))], fill=ink + (235,), width=lw)
+            d.text(P(c["tx"], c["ty"]), c["title"], font=s.font(c.get("size", 26) * m), fill=ink + (255,), **tx)
+            for b in c["bars"]:
+                d.text(P(b["cx"], base + 22), b["label"], font=s.font(20 * m), fill=ink + (230,), **tx)
+                if t < b["t0"]: continue
+                p = min(1.0, max(0.0, (t - b["t0"]) / max(1e-6, b["t1"] - b["t0"])))
+                g = ease(p, "out") if b.get("ease") == "out" else 1 + 1.9 * (p - 1) ** 3 + 0.9 * (p - 1) ** 2   # back, c1=0.9 -> 3% overshoot
+                hn = b["h"] * g
+                if hn < 0.5: continue
+                col = ImageColor.getrgb(b["col"]); (ax, ay), (bx, by) = P(b["cx"] - 28, base - hn), P(b["cx"] + 28, base)
+                d.rectangle([ax, ay, bx, by], fill=col + (235,), outline=tuple(min(255, v + 70) for v in col) + (255,), width=max(1, round(2 * m)))
+                val = b["v"] * min(1.0, ease(p, "out"))
+                d.text(P(b["cx"], base - hn - 24), ar(f"{val:.{b.get('dec', 1)}f}"), font=s.font(24 * m), fill=ink + (255,), **tx)
+        for dl in f.get("dashed", []):
+            al = ease((t - dl["t"]) / 0.2, "out") if t >= dl["t"] else 0.0
+            x = dl["x0"]
+            while al > 0 and x < dl["x1"]:
+                d.line([P(x, dl["y"]), P(min(x + 14, dl["x1"]), dl["y"])], fill=ink + (int(230 * al),), width=lw); x += 24
+        if "source" in f:
+            so = f["source"]; d.text(P(so["x"], so["y"]), so["text"], font=s.font(so.get("size", 16) * m), fill=ink + (205,), **tx)
+        fr.alpha_composite(ov)
+
+    def leaves(s, fr, f, t, scr, z):
+        """small leaves drifting down-right, clipped to the window rects (world px)"""
+        W, H = s.W, s.H
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        mk = Image.new("L", (W, H), 0); dm = ImageDraw.Draw(mk)
+        rng = np.random.default_rng(f.get("seed", 4)); base = np.array(ImageColor.getrgb(f.get("color", "#6E9C4A")), float)
+        def P(x, y):
+            q = scr @ np.array([x, y, 1.0]); return float(q[0]), float(q[1])
+        for x0, y0, x1, y1 in f["clip"]:
+            dm.rectangle([*P(x0, y0), *P(x1, y1)], fill=255); w, h = x1 - x0, y1 - y0
+            for _ in range(int(f.get("n", 12))):
+                u, v, sp, ph, sz, sh = rng.uniform(), rng.uniform(), rng.uniform(0.6, 1.3), rng.uniform(), rng.uniform(8, 15), rng.uniform(0.7, 1.2)
+                x = x0 - 60 + (u * (w + 120) + 70 * sp * t + 18 * math.sin(2 * math.pi * (0.8 * t + ph))) % (w + 120)
+                y = y0 - 30 + (v * (h + 60) + 110 * sp * t) % (h + 60)
+                an = 2 * math.pi * (0.6 * sp * t + ph); ca, sa = math.cos(an), math.sin(an)
+                pts = [P(x + sz * math.cos(th) * ca - 0.4 * sz * math.sin(th) * sa, y + sz * math.cos(th) * sa + 0.4 * sz * math.sin(th) * ca)
+                       for th in np.linspace(0, 2 * math.pi, 9)[:-1]]
+                d.polygon(pts, fill=tuple(int(c) for c in np.clip(base * sh, 0, 255)) + (235,))
+        ov.putalpha(ImageChops.multiply(ov.getchannel("A"), mk)); fr.alpha_composite(ov)
+
+    def draw_actors(s, fr, t, scr, z):
+        fi = round(t * s.fps)
+        for i in s.draw_order:
+            a = s.actors[i]
+            sm = next((f for f in s.fx if f["type"] == "smear" and f.get("actor", 0) == i and fi == round(f["t"] * s.fps)), None)
+            if sm is not None and a.char is not None: s.smear(fr, a, sm, t, scr, z)
+            elif a.blur and a.char is not None:
+                lay = Image.new("RGBA", (s.W, s.H), (0, 0, 0, 0)); a.draw(lay, t, scr); fr.alpha_composite(_blur(lay, a.blur * s.k))
+            else: a.draw(fr, t, scr)
+
+    def smear(s, fr, a, f, t, scr, z):
+        """one-frame smear: parts (null = whole actor) stretched x1.4 along their screen motion about the first part's pivot
+        + 12 px directional blur; z-order kept (parts below/above the smeared ones drawn around it)"""
+        ta = math.floor(t * a.twos + 1e-6) / a.twos if a.twos else t
+        ch = a.cur(ta)[0]; parts = f.get("parts")
+        sel = (lambda n: True) if not parts else (lambda n: n in parts)
+        first = next((j for j, n in enumerate(ch.order) if sel(n)), 0); below = set(ch.order[:first])
+        a.draw(fr, t, scr, lambda n: not sel(n) and n in below)
+        lay = Image.new("RGBA", (s.W, s.H), (0, 0, 0, 0)); a.draw(lay, t, scr, sel)
+        part, dt = f.get("part") or (parts[-1] if parts else ch.root), 1.0 / s.fps
+        v = scr[:2, :2] @ (np.array(a.point(t + dt, part, 1.0)) - np.array(a.point(t - dt, part, 1.0)))
+        if math.hypot(*v) < 2: v = np.array(f.get("dir", [1.0, 0.0]), float)
+        u = v / math.hypot(*v)
+        q = scr @ np.array([*a.point(ta, f.get("anchor") or (parts[0] if parts else ch.root), 0.0), 1.0])
+        st = f.get("stretch", 1.4) - 1
+        Mst = T(q[0], q[1]) @ np.array([[1 + st * u[0] * u[0], st * u[0] * u[1], 0], [st * u[0] * u[1], 1 + st * u[1] * u[1], 0], [0, 0, 1.0]]) @ T(-q[0], -q[1])
+        Ai = tuple(np.linalg.inv(Mst)[:2].ravel())
+        arr = _chan(_premul(lay), lambda c: c.transform(lay.size, Image.AFFINE, Ai, resample=Image.BILINEAR))
+        L = f.get("blur", 12) * s.k * z; n = max(3, int(L / 1.5)); acc = np.zeros_like(arr)
+        for j in range(n):
+            dd = (j / (n - 1) - 0.5) * L; acc += _shift(arr, int(round(u[0] * dd)), int(round(u[1] * dd)))
+        fr.alpha_composite(_unpremul(acc / n))
+        a.draw(fr, t, scr, lambda n: not sel(n) and n not in below)
 
     # ---- day05 effects -------------------------------------------------
     @staticmethod
