@@ -66,3 +66,7 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 ## 2026-12-15 - اليوم 6
 - 4ب 3D toon: `python3 pipeline/toon3d.py --out X.mp4 --seconds 3 --size 1280x720 --engine auto`. الوضع auto يجرّب إطارًا بكل محرك: Eevee وWorkbench يفشلان بلا GPU، فيبقى Cycles CPU بنحو 2 ث للإطار في 720p. الـ cel فيه بـ dot(N,L) وColorRamp ثابت (Shader to RGB لا يعمل في Cycles)، وFreestyle يعمل، والسماء تُركَّب بـ ffmpeg فوق film_transparent. الأزمنة في `<stem>.timing.json`.
 - قاعدة: 3D toon للقطات الزوايا الحرة القصيرة فقط (تكلفة ثابتة نحو 2 ث للإطار)، والحوار والتعابير بالـ cut-out. سمك خط Freestyle المناسب بين 3 و4px في 720p (2px يبهت).
+
+## 2026-12-16 - اليوم 7 (أ)
+- نجح: `pipeline/city3d.py --out media/plates --sheet X.png` يبني شارع أنمي إجرائيًا (1579 كائنًا في ~0.5 ث) ويصيّر 7 لوحات 1080p + dolly؛ Freestyle أحادي الخيط فالأسرع 4 عمّال × خيط واحد (`--jobs 4 --threads 1`): لقطة ثابتة ~27.6 ث/عامل (16 عينة)، إطار dolly ~22.2 ث (10 عينات)، الإجمالي 484.6 ث (15fps rendered, each frame doubled to 30fps (est. second pass 437s over deadline)). `--test` بدقة 33٪ في 12 ث يكشف الأخطاء قبل التصيير الطويل. الخط العربي: assets/fonts/Tajawal-Bold.ttf مع arabic_reshaper+bidi.
+- قاعدة: احسب floor_y/char_h بإسقاط القدم والرأس (world_to_camera_view) لا بالتقدير؛ char_h ≥ 540 يتطلب الوقوف على 3-4 م من الكاميرا بإمالة خفيفة، والكاميرا العالية تعطي شخصية صغيرة (street_high = 89px) فهي لقطة تأسيس لا لقطة تمثيل.

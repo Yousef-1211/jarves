@@ -1,0 +1,26 @@
+{
+ "stills_s": {
+  "street_wide": 29.42,
+  "station": 25.92,
+  "street_eye": 29.1,
+  "street_high": 30.7,
+  "street_low": 28.55
+ },
+ "still_mean_s": 28.7,
+ "dolly_frames_rendered": 0,
+ "dolly_mean_s": 0.0,
+ "dolly_mode": "none",
+ "phaseA_wall_s": 56.4,
+ "phaseB_wall_s": 0.0,
+ "total_wall_s": 56.4,
+ "jobs": 4,
+ "samples": 16,
+ "dolly_samples": 10,
+ "size": [
+  1920,
+  1080
+ ],
+ "line_px": 3.5,
+ "objects": 1579,
+ "font": "/home/user/jarves/video-team/assets/fonts/Tajawal-Bold.ttf"
+}

@@ -1,0 +1,372 @@
+{
+ "title": "سبت هانا",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "output": "day07",
+ "target_seconds": 300,
+ "captions": false,
+ "dim": 0,
+ "music": {
+  "file": "audio/music.wav"
+ },
+ "grade": "none",
+ "scenes": [
+  {
+   "id": "sh01",
+   "chapter": "افتتاح",
+   "background": "media/sh01.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "note": "لقطة عالية تأسيسية: الشارع صباحًا، لافتات المحلات، أسلاك الكهرباء تقطع السماء. العنوان يظهر بعد 2 ث ويختفي عند 7 ث.",
+   "title": "سبت في الحيّ"
+  },
+  {
+   "id": "sh02",
+   "chapter": "افتتاح",
+   "background": "media/sh02.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "هانا تخرج من باب المحطة وتمشي نحو اليسار. دورة مشي كاملة، اليدان مفتوحتان تتأرجحان، الشعر يتأخر عن الرأس بإطارين."
+  },
+  {
+   "id": "sh03",
+   "chapter": "افتتاح",
+   "background": "media/sh03.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "قريبة على العينين: ترفع نظرها إلى السماء الصافية، الحاجبان يرتفعان قليلًا ثم تبتسم. ظل الجفن خفيف."
+  },
+  {
+   "id": "sh04",
+   "chapter": "افتتاح",
+   "background": "media/sh04.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "واسعة: هانا صغيرة في الشارع تعبر من اليمين وتخرج يسارًا. الشارع كله أمامها."
+  },
+  {
+   "id": "sh05",
+   "chapter": "تجوّل",
+   "background": "media/sh05.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "حركة الكاميرا الوحيدة: الكاميرا تنزلق مع هانا وهي تمشي في مكانها، المحلات تمر خلفها."
+  },
+  {
+   "id": "sh06",
+   "chapter": "تجوّل",
+   "background": "media/sh06.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "منظر خلفي بمستوى العين: خصلات الشعر وذيل الحصان يتمايلان مع كل خطوة. الكاميرا تنحرف ببطء 150 بكسل."
+  },
+  {
+   "id": "sh07",
+   "chapter": "تجوّل",
+   "background": "media/sh07.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "note": "منخفضة تنظر للأعلى: هانا تتوقف، ترفع رأسها، ثم تشير بإصبعها (يد point) إلى لافتة \"زهور\". الحاجبان مرفوعان بفضول."
+  },
+  {
+   "id": "sh08",
+   "chapter": "تجوّل",
+   "background": "media/sh08.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "قريبة: بتلة تسقط على أنفها. مفاجأة سريعة (حاجبان للأعلى، 0.5 ث) ثم ضحكة تهز الكتفين."
+  },
+  {
+   "id": "sh09",
+   "chapter": "تجوّل",
+   "background": "media/sh09.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "عالية: البتلات تتطاير فوق الرصيف وهانا تعبرها، ظلها قصير تحتها."
+  },
+  {
+   "id": "sh10",
+   "chapter": "تجوّل",
+   "background": "media/sh10.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "note": "هانا تقف أمام واجهة \"مقهى\" تقرأ اللافتة، تميل برأسها، ثم تكمل. وقوف حيّ: تنقل وزنها من قدم لأخرى."
+  },
+  {
+   "id": "sh11",
+   "chapter": "تجوّل",
+   "background": "media/sh11.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "هانا ترى انعكاسها في زجاج المحل والبتلة ما زالت في شعرها. تضحك ويدها قبضة عند فمها (يد fist)."
+  },
+  {
+   "id": "sh12",
+   "chapter": "تجوّل",
+   "background": "media/sh12.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "قريبة على واجهة المخبز: أرغفة وكعك على رفوف خشبية، بخار يصعد. لا أشخاص."
+  },
+  {
+   "id": "sh13",
+   "chapter": "تجوّل",
+   "background": "media/sh13.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "منظر خلفي ثانٍ: هانا تلتفت نحو المخبز وتمشي إليه، الخصلات تتطاير مع الالتفات."
+  },
+  {
+   "id": "sh14",
+   "chapter": "المخبز",
+   "background": "media/sh14.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "واجهة المخبز: كايتو بمريلته الخضراء وعصابته البيضاء يلوّح بيد مفتوحة كبيرة قبل أن تصل هانا."
+  },
+  {
+   "id": "sh15",
+   "chapter": "المخبز",
+   "background": "media/sh15.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "كايتو قريب: يتكلم بحماس ثم يضحك، يده المفتوحة على صدره، حاجباه يقفزان مع الكلام."
+  },
+  {
+   "id": "sh16",
+   "chapter": "المخبز",
+   "background": "media/sh16.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "قريبة على وجه كايتو: ضحكة بعينين مغمضتين، رأسه يرجع للخلف."
+  },
+  {
+   "id": "sh17",
+   "chapter": "المخبز",
+   "background": "media/sh17.mp4",
+   "duration": 6.5,
+   "narration": "",
+   "note": "فوق كتف هانا (منظر خلفي كبير بخصلات واضحة): كايتو يعرض عليها الخبز ويتكلم."
+  },
+  {
+   "id": "sh18",
+   "chapter": "المخبز",
+   "background": "media/sh18.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "قريبة على يد هانا: إصبعها يشير إلى كعكة الكرواسون على الرف (يد point)."
+  },
+  {
+   "id": "sh19",
+   "chapter": "المخبز",
+   "background": "media/sh19.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "كايتو يمد الكيس الورقي بيدين، هانا تأخذه وتضمه. تبادل النظرات والابتسام."
+  },
+  {
+   "id": "sh20",
+   "chapter": "المخبز",
+   "background": "media/sh20.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "هانا تنحني شكرًا نحو 30 درجة، كايتو يضحك ويده قبضة صغيرة مرفوعة (يد fist)."
+  },
+  {
+   "id": "sh21",
+   "chapter": "المخبز",
+   "background": "media/sh21.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "note": "منخفضة: هانا خارج المخبز تحضن الكيس وتضحك، السماء خلفها تبدأ بالغيوم."
+  },
+  {
+   "id": "sh22",
+   "chapter": "المخبز",
+   "background": "media/sh22.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "note": "قريبة: مظلة هانا المغلقة مسنودة على واجهة المخبز. نسيتها. لقطة صامتة يلاحظها المشاهد وحده."
+  },
+  {
+   "id": "sh23",
+   "chapter": "المخبز",
+   "background": "media/sh23.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "هانا تمشي مسرورة بالكيس، لا تعرف شيئًا عن المظلة."
+  },
+  {
+   "id": "sh24",
+   "chapter": "المخبز",
+   "background": "media/sh24.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "واسعة: ظل سحابة رمادية يعبر الرصيف (طبقة شفافة يحركها الموشن من اليمين لليسار)."
+  },
+  {
+   "id": "sh25",
+   "chapter": "المطر",
+   "background": "media/sh25.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "عالية: أولى القطرات. هانا صغيرة تتوقف وترفع رأسها."
+  },
+  {
+   "id": "sh26",
+   "chapter": "المطر",
+   "background": "media/sh26.mp4",
+   "duration": 5.5,
+   "narration": "",
+   "note": "منخفضة: المطر يشتد. هانا ترفع يديها المفتوحتين فوق رأسها (يد open)، فمها مفتوح وحاجباها للأعلى."
+  },
+  {
+   "id": "sh27",
+   "chapter": "المطر",
+   "background": "media/sh27.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "هانا تحت مظلة قماش لمحل مغلق، تحمي الكيس بذراعيها وتنظر إلى المطر."
+  },
+  {
+   "id": "sh28",
+   "chapter": "المطر",
+   "background": "media/sh28.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "كايتو يلمح المظلة على الواجهة، يتفاجأ ويخطفها."
+  },
+  {
+   "id": "sh29",
+   "chapter": "المطر",
+   "background": "media/sh29.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "كايتو يركض تحت المطر بالمظلة المغلقة في يده، خطوط سرعة. (التسلسل نفسه، بمشية أسرع.)"
+  },
+  {
+   "id": "sh30",
+   "chapter": "المطر",
+   "background": "media/sh30.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "note": "كايتو يصل لاهثًا من اليسار، هانا تلتفت نحوه مندهشة."
+  },
+  {
+   "id": "sh31",
+   "chapter": "المطر",
+   "background": "media/sh31.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "منخفضة: كايتو المبلل يقدم المظلة ويضحك، هانا تأخذها."
+  },
+  {
+   "id": "sh32",
+   "chapter": "المطر",
+   "background": "media/sh32.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "note": "قريبة: هانا تضحك من شعر كايتو الملتصق بجبينه، حاجباها لينان."
+  },
+  {
+   "id": "sh33",
+   "chapter": "المطر",
+   "background": "media/sh33.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "منخفضة: هانا تفتح المظلة وترفعها فوق رأسيهما معًا."
+  },
+  {
+   "id": "sh34",
+   "chapter": "المطر",
+   "background": "media/sh34.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "note": "عالية: دائرة المظلة تتحرك فوق الرصيف المبلل، برك صغيرة تلمع."
+  },
+  {
+   "id": "sh35",
+   "chapter": "المطر",
+   "background": "media/sh35.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "note": "منظر خلفي: الاثنان تحت المظلة، خصلات هانا تحت حافتها. المطر يخف تدريجيًا حتى يتوقف عند 6 ث."
+  },
+  {
+   "id": "sh36",
+   "chapter": "المقهى",
+   "background": "media/sh36.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "note": "داخل المقهى غروبًا: يجلسان قرب النافذة، المظلة المغلقة مسنودة على الكرسي."
+  },
+  {
+   "id": "sh37",
+   "chapter": "المقهى",
+   "background": "media/sh37.mp4",
+   "duration": 6.0,
+   "narration": "",
+   "note": "قريبة: كوبان يتصاعد منهما البخار على طاولة خشبية، ضوء برتقالي."
+  },
+  {
+   "id": "sh38",
+   "chapter": "المقهى",
+   "background": "media/sh38.mp4",
+   "duration": 7.5,
+   "narration": "",
+   "note": "هانا تحمل الكوب بيدين وتحكي، تومئ مع كل جملة."
+  },
+  {
+   "id": "sh39",
+   "chapter": "المقهى",
+   "background": "media/sh39.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "note": "كايتو يضحك ويضرب الطاولة بقبضة خفيفة (يد fist)."
+  },
+  {
+   "id": "sh40",
+   "chapter": "المقهى",
+   "background": "media/sh40.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "note": "هانا تشير إلى النافذة (يد point): المطر توقف. كايتو يلتفت ويرفع حاجبيه."
+  },
+  {
+   "id": "sh41",
+   "chapter": "المقهى",
+   "background": "media/sh41.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "note": "الشارع بعد المطر بلا أحد: الرصيف مبلل والضوء يلمع في البرك. لقطة تنفّس."
+  },
+  {
+   "id": "sh42",
+   "chapter": "المقهى",
+   "background": "media/sh42.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "note": "يضحكان معًا، يتمايلان على الكرسيين."
+  },
+  {
+   "id": "sh43",
+   "chapter": "خاتمة",
+   "background": "media/sh43.mp4",
+   "duration": 5.0,
+   "narration": "",
+   "note": "قريبة: هانا تنظر من النافذة مبتسمة، الضوء البرتقالي على وجهها."
+  },
+  {
+   "id": "sh44",
+   "chapter": "خاتمة",
+   "background": "media/sh44.mp4",
+   "duration": 10.0,
+   "narration": "",
+   "note": "عالية: الشارع وقت الغروب كما بدأ الفيلم، أضواء المحلات تشتعل. \"النهاية\" عند 4 ث ثم إظلام.",
+   "title": "النهاية"
+  }
+ ]
+}

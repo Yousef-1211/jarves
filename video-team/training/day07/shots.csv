@@ -1,0 +1,45 @@
+id,dur,plate,camera,actors,action,face,fx,text,note
+sh01,9.0,street_high,zoom=1.0;pan=0;rot=0,,,,fade_in,سبت في الحيّ,لقطة عالية تأسيسية: الشارع صباحًا، لافتات المحلات، أسلاك الكهرباء تقطع السماء. العنوان يظهر بعد 2 ث ويختفي عند 7 ث.
+sh02,8.0,station,zoom=1.0;pan=0;rot=0,hana@q34:x=1300:scale=0.7,walk_in_r,calm,,,هانا تخرج من باب المحطة وتمشي نحو اليسار. دورة مشي كاملة، اليدان مفتوحتان تتأرجحان، الشعر يتأخر عن الرأس بإطارين.
+sh03,5.0,closeup:hana_eyes,zoom=1.0;pan=0;rot=0,hana@front:x=960:scale=1.0,look_up,smile,glow,,قريبة على العينين: ترفع نظرها إلى السماء الصافية، الحاجبان يرتفعان قليلًا ثم تبتسم. ظل الجفن خفيف.
+sh04,8.0,street_wide,zoom=1.0;pan=0;rot=0,hana@side:x=1600:scale=0.45,walk_out_l,calm,,,واسعة: هانا صغيرة في الشارع تعبر من اليمين وتخرج يسارًا. الشارع كله أمامها.
+sh05,5.0,street_dolly,zoom=1.0;pan=0;rot=0,hana@side:x=960:scale=0.8,walk_place,calm,,,حركة الكاميرا الوحيدة: الكاميرا تنزلق مع هانا وهي تمشي في مكانها، المحلات تمر خلفها.
+sh06,8.0,street_eye,zoom=1.0;pan=-150;rot=0,hana@back:x=960:scale=0.9,walk_place,,,,منظر خلفي بمستوى العين: خصلات الشعر وذيل الحصان يتمايلان مع كل خطوة. الكاميرا تنحرف ببطء 150 بكسل.
+sh07,7.0,street_low,zoom=1.0;pan=0;rot=0,hana@q34:x=800:scale=1.0,look_up+point,smile,,,"منخفضة تنظر للأعلى: هانا تتوقف، ترفع رأسها، ثم تشير بإصبعها (يد point) إلى لافتة ""زهور"". الحاجبان مرفوعان بفضول."
+sh08,6.0,closeup:hana_eyes,zoom=1.2;pan=0;rot=0,hana@front:x=960:scale=1.0,shock+laugh,laugh,petals,,قريبة: بتلة تسقط على أنفها. مفاجأة سريعة (حاجبان للأعلى، 0.5 ث) ثم ضحكة تهز الكتفين.
+sh09,8.0,street_high,zoom=1.3;pan=-250;rot=0,hana@side:x=1200:scale=0.35,walk_in_r,calm,petals,,عالية: البتلات تتطاير فوق الرصيف وهانا تعبرها، ظلها قصير تحتها.
+sh10,9.0,street_wide,zoom=1.2;pan=300;rot=0,hana@q34:x=1100:scale=0.5,idle+look_up,smile,,,"هانا تقف أمام واجهة ""مقهى"" تقرأ اللافتة، تميل برأسها، ثم تكمل. وقوف حيّ: تنقل وزنها من قدم لأخرى."
+sh11,8.0,street_eye,zoom=1.5;pan=0;rot=0,hana@front:x=960:scale=0.9,laugh,laugh,,,هانا ترى انعكاسها في زجاج المحل والبتلة ما زالت في شعرها. تضحك ويدها قبضة عند فمها (يد fist).
+sh12,6.0,closeup:bakery_window,zoom=1.0;pan=0;rot=0,,,,steam,,قريبة على واجهة المخبز: أرغفة وكعك على رفوف خشبية، بخار يصعد. لا أشخاص.
+sh13,8.0,street_eye,zoom=1.0;pan=200;rot=0,hana@back:x=1000:scale=0.9,turn_to:back+walk_place,,,,منظر خلفي ثانٍ: هانا تلتفت نحو المخبز وتمشي إليه، الخصلات تتطاير مع الالتفات.
+sh14,8.0,bakery,zoom=1.0;pan=0;rot=0,hana@side:x=1500:scale=0.9|kaito@front:x=700:scale=1.0,walk_in_r|wave,calm|smile,,,واجهة المخبز: كايتو بمريلته الخضراء وعصابته البيضاء يلوّح بيد مفتوحة كبيرة قبل أن تصل هانا.
+sh15,6.0,bakery,zoom=1.6;pan=-400;rot=0,kaito@front:x=700:scale=1.0,talk+laugh,laugh,,,كايتو قريب: يتكلم بحماس ثم يضحك، يده المفتوحة على صدره، حاجباه يقفزان مع الكلام.
+sh16,5.0,closeup:kaito_face,zoom=1.0;pan=0;rot=0,kaito@front:x=960:scale=1.0,laugh,laugh,,,قريبة على وجه كايتو: ضحكة بعينين مغمضتين، رأسه يرجع للخلف.
+sh17,6.5,bakery,zoom=1.3;pan=300;rot=0,hana@back:x=1300:scale=1.1|kaito@front:x=700:scale=1.0,idle|talk,|talk,,,فوق كتف هانا (منظر خلفي كبير بخصلات واضحة): كايتو يعرض عليها الخبز ويتكلم.
+sh18,5.0,closeup:hana_hand,zoom=1.0;pan=0;rot=0,hana@q34:x=960:scale=1.0,point,,,,قريبة على يد هانا: إصبعها يشير إلى كعكة الكرواسون على الرف (يد point).
+sh19,8.0,bakery,zoom=1.0;pan=0;rot=0,hana@q34:x=1250:scale=1.0|kaito@front:x=750:scale=1.0,take:bread_bag|give:bread_bag,smile|smile,,,كايتو يمد الكيس الورقي بيدين، هانا تأخذه وتضمه. تبادل النظرات والابتسام.
+sh20,6.0,bakery,zoom=1.2;pan=200;rot=0,hana@side:x=1250:scale=1.0|kaito@front:x=750:scale=1.0,bow|laugh,smile|laugh,,,هانا تنحني شكرًا نحو 30 درجة، كايتو يضحك ويده قبضة صغيرة مرفوعة (يد fist).
+sh21,7.0,street_low,zoom=1.0;pan=0;rot=0,hana@q34:x=960:scale=1.1,hold:bread_bag+laugh,laugh,,,منخفضة: هانا خارج المخبز تحضن الكيس وتضحك، السماء خلفها تبدأ بالغيوم.
+sh22,4.5,closeup:umbrella_closed,zoom=1.0;pan=0;rot=0,,,,,,قريبة: مظلة هانا المغلقة مسنودة على واجهة المخبز. نسيتها. لقطة صامتة يلاحظها المشاهد وحده.
+sh23,8.0,street_eye,zoom=1.0;pan=-200;rot=0,hana@q34:x=1100:scale=0.8,walk_in_r+hold:bread_bag,smile,,,هانا تمشي مسرورة بالكيس، لا تعرف شيئًا عن المظلة.
+sh24,6.0,street_wide,zoom=1.0;pan=0;rot=0,hana@side:x=1300:scale=0.45,walk_out_l,calm,,,واسعة: ظل سحابة رمادية يعبر الرصيف (طبقة شفافة يحركها الموشن من اليمين لليسار).
+sh25,6.0,street_high,zoom=1.0;pan=0;rot=0,hana@side:x=1000:scale=0.35,walk_place+look_up,calm,rain,,عالية: أولى القطرات. هانا صغيرة تتوقف وترفع رأسها.
+sh26,5.5,street_low,zoom=1.0;pan=0;rot=0,hana@q34:x=960:scale=1.1,look_up+shock,shock,rain,,منخفضة: المطر يشتد. هانا ترفع يديها المفتوحتين فوق رأسها (يد open)، فمها مفتوح وحاجباها للأعلى.
+sh27,6.0,street_eye,zoom=1.0;pan=0;rot=0,hana@front:x=1100:scale=0.8,hold:bread_bag,calm,rain,,هانا تحت مظلة قماش لمحل مغلق، تحمي الكيس بذراعيها وتنظر إلى المطر.
+sh28,5.0,bakery,zoom=1.4;pan=-300;rot=0,kaito@q34:x=700:scale=1.0,look_up+take:umbrella_closed,shock,rain,,كايتو يلمح المظلة على الواجهة، يتفاجأ ويخطفها.
+sh29,5.0,street_dolly,zoom=1.0;pan=0;rot=0,kaito@side:x=960:scale=0.8,walk_place,shock,rain+speedlines,,كايتو يركض تحت المطر بالمظلة المغلقة في يده، خطوط سرعة. (التسلسل نفسه، بمشية أسرع.)
+sh30,7.0,street_eye,zoom=1.2;pan=-150;rot=0,hana@q34:x=1200:scale=0.8|kaito@side:x=500:scale=0.8,turn_to:side|walk_in_l,shock|talk,rain,,كايتو يصل لاهثًا من اليسار، هانا تلتفت نحوه مندهشة.
+sh31,6.0,street_low,zoom=1.2;pan=0;rot=0,hana@q34:x=1150:scale=1.0|kaito@q34:x=750:scale=1.0,take:umbrella_closed|give:umbrella_closed,smile|laugh,rain,,منخفضة: كايتو المبلل يقدم المظلة ويضحك، هانا تأخذها.
+sh32,4.5,closeup:hana_eyes,zoom=1.0;pan=0;rot=0,hana@front:x=960:scale=1.0,laugh,laugh,rain,,قريبة: هانا تضحك من شعر كايتو الملتصق بجبينه، حاجباها لينان.
+sh33,6.0,street_low,zoom=1.0;pan=0;rot=0,hana@q34:x=1100:scale=1.0|kaito@q34:x=800:scale=1.0,umbrella_open|laugh,smile|laugh,rain,,منخفضة: هانا تفتح المظلة وترفعها فوق رأسيهما معًا.
+sh34,7.0,street_high,zoom=1.2;pan=0;rot=0,hana@side:x=1100:scale=0.35|kaito@side:x=950:scale=0.35,walk_in_r+hold:umbrella_open|walk_in_r,smile|smile,rain,,عالية: دائرة المظلة تتحرك فوق الرصيف المبلل، برك صغيرة تلمع.
+sh35,7.0,street_eye,zoom=1.0;pan=-200;rot=0,hana@back:x=1050:scale=0.9|kaito@back:x=850:scale=0.9,walk_place|walk_place,|,rain,,منظر خلفي: الاثنان تحت المظلة، خصلات هانا تحت حافتها. المطر يخف تدريجيًا حتى يتوقف عند 6 ث.
+sh36,9.0,cafe,zoom=1.0;pan=0;rot=0,hana@q34:x=1200:scale=1.0|kaito@q34:x=700:scale=1.0,sit|sit,smile|talk,glow+steam,,داخل المقهى غروبًا: يجلسان قرب النافذة، المظلة المغلقة مسنودة على الكرسي.
+sh37,6.0,closeup:coffee_cup,zoom=1.0;pan=0;rot=0,,,,steam,,قريبة: كوبان يتصاعد منهما البخار على طاولة خشبية، ضوء برتقالي.
+sh38,7.5,cafe,zoom=1.5;pan=250;rot=0,hana@front:x=1200:scale=1.0,hold:coffee_cup+talk,talk,steam,,هانا تحمل الكوب بيدين وتحكي، تومئ مع كل جملة.
+sh39,7.0,cafe,zoom=1.4;pan=-300;rot=0,kaito@q34:x=700:scale=1.0,laugh,laugh,,,كايتو يضحك ويضرب الطاولة بقبضة خفيفة (يد fist).
+sh40,8.0,cafe,zoom=1.0;pan=0;rot=0,hana@q34:x=1200:scale=1.0|kaito@q34:x=700:scale=1.0,point|turn_to:side+look_up,smile|shock,glow,,هانا تشير إلى النافذة (يد point): المطر توقف. كايتو يلتفت ويرفع حاجبيه.
+sh41,9.0,street_wide,zoom=1.0;pan=0;rot=0,,,,glow,,الشارع بعد المطر بلا أحد: الرصيف مبلل والضوء يلمع في البرك. لقطة تنفّس.
+sh42,8.5,cafe,zoom=1.2;pan=150;rot=0,hana@q34:x=1200:scale=1.0|kaito@q34:x=700:scale=1.0,laugh|laugh,laugh|laugh,glow,,يضحكان معًا، يتمايلان على الكرسيين.
+sh43,5.0,closeup:hana_eyes,zoom=1.0;pan=0;rot=0,hana@front:x=960:scale=1.0,idle,smile,glow,,قريبة: هانا تنظر من النافذة مبتسمة، الضوء البرتقالي على وجهها.
+sh44,10.0,street_high,zoom=1.0;pan=0;rot=0,,,,fade_out,النهاية,"عالية: الشارع وقت الغروب كما بدأ الفيلم، أضواء المحلات تشتعل. ""النهاية"" عند 4 ث ثم إظلام."

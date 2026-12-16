@@ -1,0 +1,93 @@
+{
+ "bakery": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1003,
+  "char_h": 563,
+  "x_range": [
+   17,
+   1902
+  ],
+  "note": "stand (4.3,14.0) ground_z 0.15 dist 4.0m; floor_y shifts a little between road (z0) and sidewalk (z0.15); bakery facade, display table and A-board"
+ },
+ "cafe": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 985,
+  "char_h": 567,
+  "x_range": [
+   4,
+   1915
+  ],
+  "note": "stand (201.7,3.5) ground_z 0.00 dist 3.6m; floor_y shifts a little between road (z0) and sidewalk (z0.15); cafe interior at sunset, warm light"
+ },
+ "street_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1067,
+  "char_h": 225,
+  "x_range": [
+   6,
+   1799
+  ],
+  "note": "stand (0.5,-8.2) ground_z 0.00 dist 7.4m; floor_y shifts a little between road (z0) and sidewalk (z0.15); wide establishing, camera 4m"
+ },
+ "street_eye": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 981,
+  "char_h": 423,
+  "x_range": [
+   9,
+   1911
+  ],
+  "note": "stand (-0.6,4.8) ground_z 0.00 dist 6.1m; floor_y shifts a little between road (z0) and sidewalk (z0.15); eye level 1.5m toward bakery side"
+ },
+ "street_high": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1065,
+  "char_h": 89,
+  "x_range": [
+   537,
+   1683
+  ],
+  "note": "stand (-1.7,9.0) ground_z 0.00 dist 8.3m; floor_y shifts a little between road (z0) and sidewalk (z0.15); high angle looking down"
+ },
+ "street_low": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 844,
+  "char_h": 563,
+  "x_range": [
+   16,
+   1903
+  ],
+  "note": "stand (-0.6,6.6) ground_z 0.00 dist 2.7m; floor_y shifts a little between road (z0) and sidewalk (z0.15); low angle looking up, wires and sky"
+ },
+ "station": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1066,
+  "char_h": 360,
+  "x_range": [
+   4,
+   1918
+  ],
+  "note": "stand (1.2,-14.4) ground_z 0.00 dist 6.0m; floor_y shifts a little between road (z0) and sidewalk (z0.15); station exit plaza"
+ }
+}
