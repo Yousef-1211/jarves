@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":9.0,"actors":[],"fx":[],"post_fx":[{"type":"text","text":"سبت في الحيّ","t0":2.0,"t1":7.0,"y":250,"size":120},{"type":"fade_in","dur":1.2}],"bg_image":"media/plates/street_high.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0},{"t":9.0,"x":0.0,"y":540.0,"zoom":1.06,"ease":"io"}]}

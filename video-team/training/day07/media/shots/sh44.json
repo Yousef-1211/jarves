@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":10.0,"actors":[],"fx":[],"post_fx":[{"type":"text","text":"النهاية","t0":4.0,"t1":1000000000.0,"y":540,"size":120},{"type":"fade_out","dur":2.2}],"bg_image":"media/plates/street_high.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0},{"t":10.0,"x":0.0,"y":540.0,"zoom":1.06,"ease":"io"}]}
