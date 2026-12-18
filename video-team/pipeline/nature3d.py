@@ -261,7 +261,7 @@ def paint_beach(path):
     shm = shm.filter(ImageFilter.GaussianBlur(2))
     sand = Image.composite(ImageChops.multiply(sand, Image.new("RGB", (w, h), (190, 160, 205))), sand, shm)
     water = Image.new("RGB", (w, h), "#9A96CC")
-    rgb = Image.composite(water, sand, sm); dr = ImageDraw.Draw(rgb)
+    rgb = Image.composite(sand, water, sm); dr = ImageDraw.Draw(rgb)
 
     def wline(fn, width, col, a, gaps=0.0, seed=1):
         r2 = random.Random(seed); x = X0; chunk = []
@@ -496,6 +496,9 @@ def rock(c, r, scl, seed, m):
         top = r * scl[2]
         if v.co.z > top * 0.75:
             v.co.z = top * 0.75 + (v.co.z - top * 0.75) * 0.3
+    # cut everything under the ground plane so Freestyle draws no buried outline
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, -c[2] + 0.01), plane_no=(0, 0, 1), clear_inner=True)
     for f in bm.faces:
         f.smooth = True
     return _obj("rock", _me("rock", bm), m, c)
@@ -542,7 +545,7 @@ def build_beach():
         bush(b, bm)
     rm = toon("#A08C98")
     for i, (rx, ry, rr, scl) in enumerate(ROCKS):
-        rock((rx, ry, rr * scl[2] * 0.35), rr, scl, i + 1, rm)
+        rock((rx, ry, rr * scl[2] * 0.55), rr, scl, i + 1, rm)
     hm = toon(None, stops=[(0, (0.36, 0.30, 0.50)), (0.1, (0.50, 0.40, 0.58))])
     for c, r, s in (((-1500, 2200, -60), 380, (1.6, 1, 0.28)), ((-900, 2600, -40), 260, (1.4, 1, 0.3)), ((1700, 3000, -30), 200, (2, 1, 0.18))):
         ball(c, r, hm, scale=s, sub=3, col=NOFS)

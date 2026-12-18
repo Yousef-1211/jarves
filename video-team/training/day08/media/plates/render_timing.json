@@ -1,0 +1,32 @@
+{
+ "stills_1080_s": {
+  "forest_eye": 43.19,
+  "forest_low": 40.55,
+  "beach_eye": 62.41,
+  "forest_wide": 44.3,
+  "beach_wide": 37.69,
+  "beach_low": 28.59,
+  "rock": 43.27,
+  "forest_dusk": 42.63
+ },
+ "stills_4k_s": {
+  "rock_4k": 173.39,
+  "beach_wide_4k": 151.27
+ },
+ "still_1080_mean_s": 42.8,
+ "dolly_frames_rendered": 75,
+ "dolly_mean_s": 44.0,
+ "dolly_mode": "15fps rendered (odd frames), each doubled to 30fps",
+ "dolly_samples": 10,
+ "last_run": {
+  "tasks": 81,
+  "workers": 4,
+  "threads_per_worker": 1,
+  "wall_s": 967.0,
+  "total_s": 972.6
+ },
+ "samples": 16,
+ "line_px_1080": 1.7,
+ "engine": "Cycles CPU, emission toon, 0 bounces, OIDN",
+ "note": "per-task seconds exclude scene build; 4K = 3840x2160 with doubled line width"
+}

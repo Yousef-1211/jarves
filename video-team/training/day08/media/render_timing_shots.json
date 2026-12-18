@@ -1,0 +1,84 @@
+{
+ "1080p_1920x1080": {
+  "shots": {
+   "sh01": {
+    "frames": 225,
+    "render_s": 56.75,
+    "ms_per_frame": 252.2
+   },
+   "sh02": {
+    "frames": 240,
+    "render_s": 58.24,
+    "ms_per_frame": 242.7
+   },
+   "sh04": {
+    "frames": 210,
+    "render_s": 56.98,
+    "ms_per_frame": 271.3
+   },
+   "sh06": {
+    "frames": 210,
+    "render_s": 59.85,
+    "ms_per_frame": 285.0
+   },
+   "sh24": {
+    "frames": 240,
+    "render_s": 123.1,
+    "ms_per_frame": 512.9
+   },
+   "sh05": {
+    "frames": 180,
+    "render_s": 47.47,
+    "ms_per_frame": 263.7
+   },
+   "sh07": {
+    "frames": 210,
+    "render_s": 63.51,
+    "ms_per_frame": 302.4
+   },
+   "sh26": {
+    "frames": 210,
+    "render_s": 67.91,
+    "ms_per_frame": 323.4
+   },
+   "sh28": {
+    "frames": 360,
+    "render_s": 202.53,
+    "ms_per_frame": 562.6
+   },
+   "sh03": {
+    "frames": 150,
+    "render_s": 54.63,
+    "ms_per_frame": 364.2
+   },
+   "sh17": {
+    "frames": 165,
+    "render_s": 69.63,
+    "ms_per_frame": 422.0
+   },
+   "sh25": {
+    "frames": 150,
+    "render_s": 78.19,
+    "ms_per_frame": 521.3
+   },
+   "sh11": {
+    "frames": 105,
+    "render_s": 24.58,
+    "ms_per_frame": 234.1
+   },
+   "sh27": {
+    "frames": 150,
+    "render_s": 65.79,
+    "ms_per_frame": 438.6
+   },
+   "sh08": {
+    "frames": 120,
+    "render_s": 36.39,
+    "ms_per_frame": 303.2
+   }
+  },
+  "avg_ms_per_frame_per_core": 364.3,
+  "parallel_jobs": 4,
+  "cpu": 4
+ }
+}

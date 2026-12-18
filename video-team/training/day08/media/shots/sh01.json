@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":7.5,"actors":[],"fx":[],"post_fx":[{"type":"leaves","n":7,"sc":1.0,"seed":11,"wind":null},{"type":"text","text":"يوم عطلة","t0":1.5,"t1":6.0,"y":250,"size":120},{"type":"fade_in","dur":1.2}],"bg_image":"media/plates/forest_wide.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0},{"t":7.5,"x":0.0,"y":540.0,"zoom":1.06,"ease":"io"}]}
