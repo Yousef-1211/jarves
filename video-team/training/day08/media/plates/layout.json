@@ -1,0 +1,145 @@
+{
+ "forest_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 976,
+  "char_h": 403,
+  "x_range": [
+   89,
+   1590
+  ],
+  "note": "stand (0.3,-1.8) dist 4.2m; wide establishing on the path, slanted sun rays from the left"
+ },
+ "forest_eye": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 984,
+  "char_h": 461,
+  "x_range": [
+   354,
+   1910
+  ],
+  "note": "stand (-0.3,7.5) dist 5.6m; eye level on the path"
+ },
+ "forest_low": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 950,
+  "char_h": 611,
+  "x_range": [
+   8,
+   1911
+  ],
+  "note": "stand (0.2,6.4) dist 2.5m; low angle looking up into the branches"
+ },
+ "forest_dusk": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 948,
+  "char_h": 421,
+  "x_range": [
+   525,
+   1907
+  ],
+  "note": "stand (-0.3,16.8) dist 4.9m; same path at dusk, blue-violet"
+ },
+ "beach_wide_4k": {
+  "size": [
+   3840,
+   2160
+  ],
+  "floor_y": 1928,
+  "char_h": 808,
+  "x_range": [
+   0,
+   3838
+  ],
+  "note": "stand (-2.5,-10.4) dist 4.6m; sea, horizon, setting sun, sand; sitting rock at right; 4K, same camera"
+ },
+ "rock_4k": {
+  "size": [
+   3840,
+   2160
+  ],
+  "floor_y": 1744,
+  "char_h": 1162,
+  "x_range": [
+   2,
+   3836
+  ],
+  "note": "stand (1.5,-2.7) dist 5.9m; sitting rock in front of the sea, medium shot; rock seat top at x=1018 y=607 (1080p px; double for 4K); 4K, same camera"
+ },
+ "beach_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 964,
+  "char_h": 404,
+  "x_range": [
+   0,
+   1919
+  ],
+  "note": "stand (-2.5,-10.4) dist 4.6m; sea, horizon, setting sun, sand; sitting rock at right"
+ },
+ "beach_eye": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 965,
+  "char_h": 461,
+  "x_range": [
+   8,
+   1796
+  ],
+  "note": "stand (1.1,-1.1) dist 5.9m; eye level toward the shore"
+ },
+ "beach_low": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 800,
+  "char_h": 605,
+  "x_range": [
+   13,
+   1362
+  ],
+  "note": "stand (0.5,-3.6) dist 2.5m; low angle, sun and sky"
+ },
+ "rock": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 872,
+  "char_h": 581,
+  "x_range": [
+   1,
+   1918
+  ],
+  "note": "stand (1.5,-2.7) dist 5.9m; sitting rock in front of the sea, medium shot; rock seat top at x=1018 y=607 (1080p px)"
+ },
+ "beach_dolly": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 947,
+  "char_h": 422,
+  "x_range": [
+   11,
+   1908
+  ],
+  "note": "stand (-4.9,-3.9) dist 5.7m; frame 1 only; camera trucks 6m to the right along the beach over 5s"
+ }
+}

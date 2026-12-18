@@ -1,0 +1,182 @@
+{
+ "root": "torso",
+ "parts": {
+  "torso": {
+   "file": "torso.png",
+   "pivot": [
+    256.0,
+    420.0
+   ],
+   "parent": null,
+   "attach": [
+    0.0,
+    0.0
+   ],
+   "z": 5
+  },
+  "head": {
+   "file": "head.png",
+   "pivot": [
+    338.0,
+    420.0
+   ],
+   "parent": "torso",
+   "attach": [
+    258.0,
+    44.0
+   ],
+   "z": 8
+  },
+  "arm_upper_f": {
+   "file": "arm_upper_f.png",
+   "pivot": [
+    56.0,
+    52.0
+   ],
+   "parent": "torso",
+   "attach": [
+    252.0,
+    120.0
+   ],
+   "z": 10
+  },
+  "arm_lower_f": {
+   "file": "arm_lower_f.png",
+   "pivot": [
+    54.0,
+    42.0
+   ],
+   "parent": "arm_upper_f",
+   "attach": [
+    56.0,
+    284.0
+   ],
+   "z": 11
+  },
+  "hand_f": {
+   "file": "hand_f_open.png",
+   "pivot": [
+    64.0,
+    24.0
+   ],
+   "parent": "arm_lower_f",
+   "attach": [
+    54.0,
+    242.0
+   ],
+   "z": 10.5
+  },
+  "leg_upper_f": {
+   "file": "leg_upper_f.png",
+   "pivot": [
+    72.0,
+    64.0
+   ],
+   "parent": "torso",
+   "attach": [
+    264.0,
+    472.0
+   ],
+   "z": 4
+  },
+  "leg_lower_f": {
+   "file": "leg_lower_f.png",
+   "pivot": [
+    82.0,
+    46.0
+   ],
+   "parent": "leg_upper_f",
+   "attach": [
+    72.0,
+    414.0
+   ],
+   "z": 3
+  },
+  "arm_upper_b": {
+   "file": "arm_upper_b.png",
+   "pivot": [
+    56.0,
+    52.0
+   ],
+   "parent": "torso",
+   "attach": [
+    256.0,
+    116.0
+   ],
+   "z": 1
+  },
+  "arm_lower_b": {
+   "file": "arm_lower_b.png",
+   "pivot": [
+    54.0,
+    42.0
+   ],
+   "parent": "arm_upper_b",
+   "attach": [
+    56.0,
+    284.0
+   ],
+   "z": 0
+  },
+  "hand_b": {
+   "file": "hand_b_open.png",
+   "pivot": [
+    64.0,
+    24.0
+   ],
+   "parent": "arm_lower_b",
+   "attach": [
+    54.0,
+    242.0
+   ],
+   "z": -0.5
+  },
+  "leg_upper_b": {
+   "file": "leg_upper_b.png",
+   "pivot": [
+    72.0,
+    64.0
+   ],
+   "parent": "torso",
+   "attach": [
+    248.0,
+    468.0
+   ],
+   "z": 2
+  },
+  "leg_lower_b": {
+   "file": "leg_lower_b.png",
+   "pivot": [
+    82.0,
+    46.0
+   ],
+   "parent": "leg_upper_b",
+   "attach": [
+    72.0,
+    414.0
+   ],
+   "z": 1
+  }
+ },
+ "meta": {
+  "char": "hana",
+  "view": "side",
+  "lr": null,
+  "faces": [
+   "calm",
+   "talk",
+   "smile",
+   "shock",
+   "laugh"
+  ],
+  "hands": [
+   "open",
+   "fist",
+   "point"
+  ],
+  "hand_file": "hand_<side>_<shape>.png",
+  "hip_to_feet": 376,
+  "floor_y": 720,
+  "scale": 2.0
+ }
+}
