@@ -1,0 +1,28 @@
+{
+ "stills_1080_s": {
+  "kitchen_eye": 96.23,
+  "kitchen_low": 92.44,
+  "kitchen_eye_mess": 103.58,
+  "kitchen_wide": 98.75,
+  "oven": 89.74,
+  "kitchen_wide_mess": 98.32,
+  "door_out": 98.17,
+  "kitchen_high": 95.0,
+  "counter_mess": 104.22,
+  "balcony": 104.71,
+  "counter": 95.76,
+  "living": 96.99
+ },
+ "still_1080_mean_s": 97.8,
+ "last_run": {
+  "plates": 12,
+  "workers": 4,
+  "threads_per_worker": 1,
+  "wall_s": 298.9,
+  "total_s": 300.0
+ },
+ "samples": 16,
+ "line_px_1080": 1.8,
+ "engine": "Cycles CPU, emission toon (2 steps + highlight), 0 bounces, OIDN, Freestyle",
+ "note": "per-plate seconds exclude scene build; 1920x1080 only (4K deferred)"
+}

@@ -1,0 +1,158 @@
+{
+ "kitchen_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 831,
+  "char_h": 431,
+  "x_range": [
+   505,
+   1494
+  ],
+  "note": "stand (1.96,1.67) dist 4.22m; full kitchen: counter, oven, fridge, window (left)"
+ },
+ "kitchen_eye": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 901,
+  "char_h": 614,
+  "x_range": [
+   959,
+   1582
+  ],
+  "note": "stand (2.56,2.34) dist 4.36m; eye level toward counter/oven/fridge"
+ },
+ "kitchen_low": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1042,
+  "char_h": 603,
+  "x_range": [
+   281,
+   1037
+  ],
+  "note": "stand (2.03,2.29) dist 2.92m; low from counter height looking up to the face"
+ },
+ "kitchen_high": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 658,
+  "char_h": 431,
+  "x_range": [
+   479,
+   1473
+  ],
+  "note": "stand (1.91,1.37) dist 4.14m; high from the ceiling corner looking down"
+ },
+ "oven": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1080,
+  "char_h": 2340,
+  "x_range": [
+   0,
+   1920
+  ],
+  "note": "oven front close-up; no full actor; scale at (2.0,2.45): 1 m = 1462px; char_h = 1.6 m figure at that depth, upper body only, enters from bottom edge"
+ },
+ "counter": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1080,
+  "char_h": 2551,
+  "x_range": [
+   0,
+   1920
+  ],
+  "note": "counter top close-up: bowl, flour, mixer; no full actor; scale at (1.15,2.85): 1 m = 1594px; char_h = 1.6 m figure at that depth, upper body only, enters from bottom edge"
+ },
+ "kitchen_wide_mess": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 831,
+  "char_h": 431,
+  "x_range": [
+   505,
+   1494
+  ],
+  "note": "same camera as kitchen_wide (mess version: flour, batter splats, oven smoke); stand (1.96,1.67) dist 4.22m; full kitchen: counter, oven, fridge, window (left)"
+ },
+ "kitchen_eye_mess": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 901,
+  "char_h": 614,
+  "x_range": [
+   959,
+   1582
+  ],
+  "note": "same camera as kitchen_eye (mess version: flour, batter splats, oven smoke); stand (2.56,2.34) dist 4.36m; eye level toward counter/oven/fridge"
+ },
+ "counter_mess": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1080,
+  "char_h": 2551,
+  "x_range": [
+   0,
+   1920
+  ],
+  "note": "same camera as counter (mess version: flour, batter splats, oven smoke); counter top close-up: bowl, flour, mixer; no full actor; scale at (1.15,2.85): 1 m = 1594px; char_h = 1.6 m figure at that depth, upper body only, enters from bottom edge"
+ },
+ "living": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 880,
+  "char_h": 489,
+  "x_range": [
+   171,
+   1511
+  ],
+  "note": "stand (2.69,1.08) dist 3.74m; sofa, coffee table, apartment door on the right wall"
+ },
+ "door_out": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 877,
+  "char_h": 421,
+  "x_range": [
+   713,
+   1106
+  ],
+  "note": "stand (0.19,5.83) dist 5.24m; corridor outside; Kaito's door on the left near camera; Hana walks toward camera"
+ },
+ "balcony": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1000,
+  "char_h": 600,
+  "x_range": [
+   705,
+   1543
+  ],
+  "note": "stand (-0.03,1.85) dist 2.82m; sunset balcony over the city; table+chairs on the left"
+ }
+}
