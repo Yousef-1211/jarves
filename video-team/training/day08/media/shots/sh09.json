@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":6.0,"actors":[],"fx":[],"post_fx":[{"type":"sunglare","sun":[1074.0,414.0],"screen":false,"strength":0.6,"fade":null},{"type":"waves","y":654.0,"seed":17}],"bg_image":"media/plates/beach_wide.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0},{"t":6.0,"x":0.0,"y":540.0,"zoom":1.035,"ease":"io"}]}

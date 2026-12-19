@@ -35,7 +35,7 @@ ROWS = {r["id"]: r for r in csv.DictReader(open(DAY / "shots.csv", encoding="utf
 IDS = list(ROWS)
 DOLLY = sorted((MED / "plates/beach_dolly").glob("*.png"))
 TEXT_T = {"sh01": (1.5, 6.0), "sh28": (5.0, 1e9)}
-FADE = {"sh28": 3.0}
+FADE = {"sh28": 1.6}  # 3.0 made >1 s of black on the dark dusk plate (qa fail)
 GUST = {"sh07": [3.0, 0.15], "sh10": [1.5, 0.2], "sh08": [None, 0.9], "sh11": [None, 0.8], "sh12": [None, 0.6], "sh13": [None, 0.5]}
 FF_T = {"sh24": 4.0, "sh26": 1.0}
 GLARE_FADE = {"sh22": [5.0, 8.0]}

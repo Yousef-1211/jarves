@@ -43,8 +43,8 @@
    },
    "sh28": {
     "frames": 360,
-    "render_s": 202.53,
-    "ms_per_frame": 562.6
+    "render_s": 59.42,
+    "ms_per_frame": 165.1
    },
    "sh03": {
     "frames": 150,
@@ -75,10 +75,92 @@
     "frames": 120,
     "render_s": 36.39,
     "ms_per_frame": 303.2
+   },
+   "sh16": {
+    "frames": 225,
+    "render_s": 28.15,
+    "ms_per_frame": 125.1
+   },
+   "sh23": {
+    "frames": 225,
+    "render_s": 48.71,
+    "ms_per_frame": 216.5
+   },
+   "sh10": {
+    "frames": 195,
+    "render_s": 32.16,
+    "ms_per_frame": 164.9
+   },
+   "sh19": {
+    "frames": 240,
+    "render_s": 62.06,
+    "ms_per_frame": 258.6
+   },
+   "sh22": {
+    "frames": 255,
+    "render_s": 64.25,
+    "ms_per_frame": 251.9
+   },
+   "sh15": {
+    "frames": 195,
+    "render_s": 29.45,
+    "ms_per_frame": 151.0
+   },
+   "sh18": {
+    "frames": 180,
+    "render_s": 26.34,
+    "ms_per_frame": 146.3
+   },
+   "sh20": {
+    "frames": 195,
+    "render_s": 46.42,
+    "ms_per_frame": 238.1
+   },
+   "sh09": {
+    "frames": 180,
+    "render_s": 47.1,
+    "ms_per_frame": 261.7
+   },
+   "sh12": {
+    "frames": 150,
+    "render_s": 31.17,
+    "ms_per_frame": 207.8
+   },
+   "sh13": {
+    "frames": 165,
+    "render_s": 44.2,
+    "ms_per_frame": 267.9
+   },
+   "sh14": {
+    "frames": 135,
+    "render_s": 21.8,
+    "ms_per_frame": 161.5
+   },
+   "sh21": {
+    "frames": 135,
+    "render_s": 28.02,
+    "ms_per_frame": 207.5
    }
   },
-  "avg_ms_per_frame_per_core": 364.3,
-  "parallel_jobs": 4,
+  "avg_ms_per_frame_per_core": 265.2,
+  "parallel_jobs": 1,
+  "cpu": 4
+ },
+ "4k_3840x2160": {
+  "shots": {
+   "sh16": {
+    "frames": 150,
+    "render_s": 66.65,
+    "ms_per_frame": 444.4
+   },
+   "sh23": {
+    "frames": 150,
+    "render_s": 105.92,
+    "ms_per_frame": 706.1
+   }
+  },
+  "avg_ms_per_frame_per_core": 575.2,
+  "parallel_jobs": 2,
   "cpu": 4
  }
 }
