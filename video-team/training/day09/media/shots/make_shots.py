@@ -36,11 +36,11 @@ IDS = list(ROWS)
 DOLLY = sorted((MED / "plates/beach_dolly").glob("*.png"))
 TEXT_T = {"sh01": (1.5, 6.0), "sh28": (5.0, 1e9)}
 FADE = {"sh28": 1.6}  # 3.0 made >1 s of black on the dark dusk plate (qa fail)
-GUST = {"sh07": [3.0, 0.15], "sh10": [1.5, 0.2], "sh08": [None, 0.9], "sh11": [None, 0.8], "sh12": [None, 0.6], "sh13": [None, 0.5]}
+GUST = {}
 FF_T = {"sh24": 4.0, "sh26": 1.0}
 GLARE_FADE = {"sh22": [5.0, 8.0]}
-SCARF_FLY = {"sh10": (1.5, 3.5, 0)}     # scarf leaves the neck of actor 0 at 1.5 s, off frame upper-left at 3.5 s
-SCARF_FAR = {"sh12"}
+SCARF_FLY = {}   # day08 leftovers cleared for day09
+SCARF_FAR = set()
 MIN_PX, MIN_H = 80.0, 378.0
 _m = re.search(r"seat top at x=(\d+) y=(\d+)", LAYOUT.get("rock", {}).get("note", ""))
 ROCK_SEAT = (float(_m.group(1)), float(_m.group(2))) if _m else (1018.0, 607.0)
@@ -97,13 +97,101 @@ def parse_actor(s):
     return d
 
 
+NUM = r"([0-9]+(?:\.[0-9]+)?)"
+COMIC_POST = ("sweat", "tears", "anger_vein", "sparkle", "stars", "dust", "flour_cloud", "splat", "smoke", "confetti")
+ANTV = ("jump", "run", "fall", "slip", "recoil", "facepalm", "shake_head", "sneak", "stir", "sit")
+
+
 def check_framing():
-    rows, errs = list(ROWS.values()), set()
+    """day09: repetition is counted by closeup TYPE (eyes / face / hand), max 2 per chapter; plate+zoom repeats only noted"""
+    rows, errs, ch, cnt = list(ROWS.values()), [], 0, {}
     for r in rows:
-        z = parse_cam(r["camera"])["zoom"]
-        same = [q["id"] for q in rows if q["plate"] == r["plate"] and abs(parse_cam(q["camera"])["zoom"] - z) <= 0.15 + 1e-9]
-        if len(same) > 3: errs.add(f"{r['plate']} zoom~{z:g}: {','.join(same)}")
-    if errs: sys.exit("FRAMING ERROR (more than 3 shots with the same plate and zoom within 0.15): " + "; ".join(sorted(errs)))
+        if (r.get("text") or "").strip() and r["id"] != IDS[0] and r["text"].strip() != "النهاية": ch += 1
+        if r["plate"].startswith("closeup:"):
+            nm = r["plate"].split(":", 1)[1]; ty = "eyes" if "eyes" in nm else "hand" if "hand" in nm else "face"
+            cnt.setdefault((ch, ty), []).append(r["id"])
+    errs = [f"chapter {c} {ty}: {','.join(v)}" for (c, ty), v in sorted(cnt.items()) if len(v) > 2]
+    if errs: sys.exit("FRAMING ERROR (more than 2 closeups of one type in a chapter): " + "; ".join(errs))
+
+
+def fx_time(note, name, d0, d1):
+    """(t0, t1) of an fx from the note: '<fx> ... A-B', '<fx> ... عند/من X', 'عند X ث ... <fx>', end by '<fx> ... حتى Y'"""
+    m = re.search(name + r"[^.،]{0,40}?" + NUM + r"\s*-\s*" + NUM, note)
+    if m: return float(m.group(1)), float(m.group(2))
+    t0, t1 = d0, d1
+    m = re.search(name + r"[^.،]{0,30}?(?:عند|من)\s*" + NUM, note) or re.search(r"عند\s*" + NUM + r"\s*ث[^.،]{0,40}?" + name, note)
+    if m: t0 = float(m.group(1))
+    m = re.search(name + r"[^.،]{0,25}?حتى\s*" + NUM, note)
+    if m: t1 = float(m.group(1))
+    return t0, t1
+
+
+def face_time(note, face):
+    if not face or face == "calm": return 0.0
+    m = re.search(r"عند\s*" + NUM + r"\s*ث[^.،]{0,40}?" + face, note) or re.search(face + r"[^.،]{0,25}?عند\s*" + NUM, note)
+    return float(m.group(1)) if m else 0.0
+
+
+def text_time(note, dur):
+    m = re.search(r"عنوان[^.]{0,25}?(?:من|عند)\s*" + NUM + r"[^.]{0,30}?(?:إلى|عند)\s*" + NUM, note)
+    return (float(m.group(1)), float(m.group(2))) if m else (0.8, dur - 0.8)
+
+
+def anchors_for(seq, note):
+    """note timings -> {action index: (start, anticipation)}: 'anticipation A-B' (in order), '<verb> عند/من X', 'impact عند X' for recoil"""
+    out, sdur, k = {}, None, 0
+    ants = [(float(x), float(y)) for x, y in re.findall(r"anticipation\s*" + NUM + r"\s*-\s*" + NUM, note)]
+    for i, q in enumerate(seq):
+        nm = q.split(":")[0]
+        if nm not in ANTV: continue
+        if nm == "sit":
+            mm = re.search(r"الجلوس يبدأ عند\s*" + NUM, note)
+            if mm: out[i] = (float(mm.group(1)), None)
+            mm = re.search(r"يستغرق\s*" + NUM, note)
+            if mm: sdur = float(mm.group(1))
+            continue
+        mm = re.search(r"\b" + nm + r"\b[^.،]{0,12}?(?:عند|من)\s*" + NUM, note)
+        if k < len(ants) and (not mm or abs(ants[k][1] - float(mm.group(1))) < 0.6):
+            out[i] = (ants[k][0], max(0.05, ants[k][1] - ants[k][0])); k += 1
+        elif mm: out[i] = (max(0.0, float(mm.group(1)) - anim.ANT.get(nm, 0.2)), None)
+        elif nm == "recoil":
+            mm = re.search(r"impact عند\s*" + NUM, note)
+            if mm: out[i] = (max(0.0, float(mm.group(1)) - 0.1), None)
+    return out, sdur
+
+
+def seat_kind(plate): return "chair" if plate in ("balcony", "living") else "floor"
+
+
+def act_extra(sid, plate, act_s, bf, note):
+    seq = [q for q in act_s.split("+") if q and not q.startswith("hold:")] or ["idle"]
+    anc, sdur = anchors_for(seq, note); seated = None
+    if "sit" not in [q.split(":")[0] for q in seq] and not any(q.startswith("walk_in") for q in seq):
+        if re.search(r"جالس|جاث|متربع", note[:90]) or (plate == "balcony" and int(sid[2:]) >= 72): seated = seat_kind(plate)
+    return dict(anchors=anc, seated=seated, seat=seat_kind(plate), face_t0=face_time(note, bf), sit_dur=sdur)
+
+
+def apron_on(sid, plate):   # the apron is put on in sh05 (script) and worn in the kitchen only
+    return int(sid[2:]) >= 5 and plate.startswith(("kitchen", "counter", "oven"))
+
+
+def face_switch(sid, name, face, dur, note):
+    """drawn face closeup <name>_<face>.png (switch time from the note, calm before), blinks on calm/smile"""
+    ex = lambda f: (MED / "closeups" / f"{name}_{f}.png").exists()
+    if not ex("calm"): return [[0.0, f"media/closeups/{name}.png"]]   # hand inserts: one drawn image
+    face = face if face and ex(face) else "calm"; ft = face_time(note, face)
+    rng = np.random.default_rng(int(sid[2:])); blinks, tb = [], rng.uniform(0.8, 1.6)
+    while tb < dur - 0.3: blinks.append(tb); tb += rng.uniform(2.0, 3.5)
+    blinks += [float(x) for x in re.findall(r"رمشة?\s*(?:ثانية\s*)?عند\s*" + NUM, note)]
+    sw, last = [], None
+    for k in range(int(round(dur * FPS))):
+        t = k / FPS; img = face if t >= ft - 1e-6 else "calm"
+        if img in ("calm", "smile") and ex("blink") and any(b - 1e-6 <= t < b + 2 / FPS for b in blinks): img = "blink"
+        if img != last: sw.append([round(t, 4), f"media/closeups/{name}_{img}.png"]); last = img
+    return sw
+
+
+def _star4(x, y, q): return [(x, y - q), (x + .22 * q, y - .22 * q), (x + q, y), (x + .22 * q, y + .22 * q), (x, y + q), (x - .22 * q, y + .22 * q), (x - q, y), (x - .22 * q, y - .22 * q)]
 
 
 def wind_str(g, t):
@@ -181,7 +269,8 @@ def close_img(name, face, act, note):
 
 def eyes_switch(sid, face, dur, note):
     """hana_eyes_<face> + blink (2 frames, 3 if the note says so) + look_l/look_r windows parsed from the note"""
-    fc = face if face in ("calm", "smile", "laugh", "shock") else "calm"
+    fc = {"wide_shock": "shock", "big_laugh": "laugh", "embarrassed": "smile"}.get(face, face) if face else "calm"
+    fc = fc if fc in ("calm", "smile", "laugh", "shock") else "calm"
     nf = 3 if "ثلاثة إطارات" in note else 2
     if "بلا رمش" in note: blinks = []
     else:
@@ -341,13 +430,13 @@ def build(row, scale=1):
     spec = {"size": [W * scale, H * scale], "fps": FPS, "duration": dur, "actors": [], "fx": [], "post_fx": []}
     post, close = spec["post_fx"], plate.startswith("closeup:")
     name = plate.split(":", 1)[1] if close else None
-    rig_close = close and name != "hana_eyes" and not (MED / "closeups" / f"{name}.png").exists()
+    rig_close = close and name != "hana_eyes" and not (MED / "closeups" / f"{name}.png").exists() and not (MED / "closeups" / f"{name}_calm.png").exists()
     Ss, results, img_wh, floor, info, stage = [], [], (W, H), H, None, (0.0, float(W))
     if close and not rig_close:
         seq = [q for q in (actions[0] if actions else "").split("+") if q and not q.startswith("hold:")] or ["idle"]
         win = anim.act_windows(seq, dur); face = faces[0].strip() if faces else ""
         if name == "hana_eyes": sw = eyes_switch(sid, face, dur, note)
-        else: sw = [[round(t0, 4), close_img(name, face, q.split(":")[0], note)] for q, t0, t1 in win]
+        else: sw = face_switch(sid, name, face, dur, note)
         spec["bg_image"] = sw[0][1]
         if len({p for _, p in sw}) > 1: spec["bg_switch"] = sw
         img_wh = Image.open(DAY / sw[0][1]).size
@@ -406,8 +495,11 @@ def build(row, scale=1):
             if plate == "rock" and "sit" in act_s.split("+"): fl = ROCK_SEAT[1] + (H2F[nm] - 26 - THIGH[nm] - 15) * Ss[i]
             r = anim.act(act_s, dur, char=nm, view=a["view"], x=a["x"], floor_y=fl, S=Ss[i], h2f=H2F[nm], thigh=THIGH[nm],
                          stage=stage, partner_x=other[0] if other else None, base_face=bf, hand=hand,
-                         gait=1.9 if ("يركض" in note or "run" in note) else 1.0, z=round(10 + 10 * Ss[i] + i, 3), views=views, place_dir=pdir)
+                         gait=1.9 if ("يركض" in note or "run" in note) else 1.0, z=round(10 + 10 * Ss[i] + i, 3), views=views, place_dir=pdir, **act_extra(sid, plate, act_s, bf, note))
             if a["view"] not in views: print(f"{sid}: {nm} has no {a['view']} view -> {r['actor']['view']}")
+            if nm == "kaito" and apron_on(sid, plate):
+                r["actor"]["show"] = ["apron"]
+                if sid == "sh05": r["actor"]["keys"] += [{"t": 0.0, "hide": ["apron"]}, {"t": 1.2, "hide": []}]
             results.append(r); spec["actors"].append(r["actor"])
             for q, t0, t1 in r["windows"]:
                 if q.startswith("shock"): spec["fx"].append({"type": "shake", "t": round(t0 + 0.4, 3), "dur": 0.35, "amp": 6})
@@ -435,7 +527,7 @@ def build(row, scale=1):
             pa = prop_actor(tmp, i, q, Ss[i], results[i]["actor"]["z"], dur, floor, frm)
             if wind and pa["prop"].startswith("scarf"): flutter(pa, dur)
             spec["actors"].append(pa)
-        for i, st in sits:
+        for i, st in []:   # day09: no chair sprite (floor / sofa / bench in the plate)
             if plate == "rock": continue   # they sit on the rock itself (floor moved to the seat)
             nm = acts[i]["char"]; ratio = (H2F[nm] - 26 - THIGH[nm] - 15) / 163.0
             spec["actors"].append({"image": "media/shots/chair.png", "pivot": [80, 430], "origin": "pivot", "z": results[i]["actor"]["z"] - 5,
@@ -450,6 +542,15 @@ def build(row, scale=1):
             pts = [(k / 15, 1380 + 22 * k / 15, 185 + 14 * math.sin(2.1 * k / 15)) for k in range(int(dur * 15) + 1)]
             spec["actors"].append(scarf_path(2, Ss[0] * 0.45 if Ss else 0.3, pts, 0, 1e9))
     gst = (GUST.get(sid) or [None, 0.35]) if wind else None
+    beats = [(nm_, i, tb) for i, r in enumerate(results) for nm_, tb in r.get("beats", [])]
+    hits = sorted(h for r in results for h in r.get("hits", []))
+    imp_t = [float(x) for x in re.findall(r"impact\s*عند\s*" + NUM, note)]
+    mk_ = re.search(r"طرقات عند\s*([0-9.\sو]+)", note)
+    if mk_: imp_t += [float(x) for x in re.findall(NUM, mk_.group(1))]
+    imp_t = imp_t or hits[:1] or [round(0.3 * dur, 2)]
+    cdef = {"sweat": (0.3 * dur, dur), "tears": (0.25 * dur, dur), "anger_vein": (0.2 * dur, dur), "sparkle": (0.15 * dur, dur),
+            "stars": (0.0, dur), "dust": (imp_t[0] if "impact" in fxs or hits else 0.0, dur), "flour_cloud": (imp_t[0], dur),
+            "splat": (imp_t[0], dur), "smoke": (0.0, dur), "confetti": (0.3 * dur, dur)}
     for f in fxs:
         if f == "glow": post.append(glow_fx(plate, close, info))
         elif f == "petals": post.append({"type": "petals", "n": 22 if close else 60, "sc": 3.0 if close else 1.0, "seed": 5})
@@ -467,13 +568,25 @@ def build(row, scale=1):
         elif f in ("fade_in", "fade_out"): post.append({"type": f, "dur": FADE.get(sid, 1.2 if f == "fade_in" else 2.2)})
         elif f == "flash": post.append({"type": "flash", "t": 0.0})
         elif f == "shake": spec["fx"].append({"type": "shake", "t": 0.2, "dur": 0.6, "amp": 12})
+        elif f == "smear":
+            for nm_, i_, tb in beats[:3]: spec["fx"].append({"type": "smear", "actor": i_, "t": tb})
+        elif f == "speedlines":
+            sl = [(nm_, tb) for nm_, i_, tb in beats if nm_ in ("run", "jump", "slip", "fall", "recoil")]
+            for nm_, tb in sl[:3]: spec["fx"].append({"type": "speedlines", "t": tb, "dur": 2.0 if nm_ == "run" else 0.5, "dir": "h", "n": 30})
+            if not sl: spec["fx"].append({"type": "speedlines", "t": fx_time(note, "speedlines", round(0.25 * dur, 2), dur)[0], "dur": 0.8, "dir": "radial", "n": 40})
+        elif f == "impact":
+            for ti in imp_t: spec["fx"] += [{"type": "impact", "t": ti}, {"type": "shake", "t": ti, "dur": 0.3, "amp": 10}]
+        elif f in COMIC_POST:
+            t0_, t1_ = fx_time(note, f, *cdef[f])
+            post.append({"type": f, "t0": round(t0_, 3), "t1": round(min(t1_, dur), 3), "seed": 23 + len(post), "close": close})
+            if f == "flour_cloud": post.append({"type": "flash", "t": t0_})
         else: print(f"{sid}: unknown fx {f}")
     for a in spec["actors"]:
         if a.get("prop") == "lantern":
             off = (PROPS["lantern"]["size"][1] * 0.5 - PROPS["lantern"]["grip"][1])
             post.append({"type": "lamp", "t0": a["t0"], "strength": 0.32, "track": [[k["t"], k["x"], k["y"] + off * k["sx"]] for k in a["keys"]]})
     if (row.get("text") or "").strip():
-        t0, t1 = TEXT_T.get(sid, (0.8, dur - 0.8))
+        t0, t1 = text_time(note, dur)
         post.append({"type": "text", "text": row["text"].strip(), "t0": t0, "t1": t1, "y": 250 if sid == "sh01" else 540, "size": 120})
     post.sort(key=lambda f: ORDER.get(f["type"], 5))
     return spec
@@ -569,6 +682,109 @@ class Shot7(anim.Shot):
         elif s._pbase is not None: s._waves_bg(t)
         return s._post(super().frame(t).convert("RGB"), t)
 
+    # ---- day09 comic overlays (anchored to actor 0's head / feet; image closeups: face centre) ----
+    def _anc(s, t, P):
+        chs = [a for a in s.actors if a.char is not None and a.t0 - 1e-9 <= t < a.t1]
+        if not chs: return s.W * 0.5, s.H * 0.42, 0.26 * s.H, s.W * 0.5, s.H * 0.95
+        a = chs[0]; ch = a.cur(t)[0]; Sc = a.val("scale", t, 1.0); p1 = a.point(t, "head", 0.5)
+        hx, hy = P(*p1); qx, qy = P(p1[0], p1[1] + 55 * Sc); fx_, fy_ = P(a.val("x", t), a.val("y", t, 650.0) + ch.hip_to_feet * Sc)
+        return hx, hy, max(12.0, math.hypot(qx - hx, qy - hy)), fx_, fy_
+
+    def _comic(s, d, t, P):
+        used = False
+        for f in s.post:
+            if f["type"] not in COMIC_POST or t < f["t0"]: continue
+            fd = 1.0 if t <= f["t1"] else 1 - (t - f["t1"]) / 0.4
+            if fd <= 0: continue
+            hx, hy, r, fx_, fy_ = s._anc(t, P)
+            getattr(s, "_c_" + f["type"])(d, f, t - f["t0"], hx, hy, r, fx_, fy_, fd, np.random.default_rng(f["seed"])); used = True
+        return used
+
+    def _c_sweat(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        u = anim.ease(min(1.0, a / max(0.5, f["t1"] - f["t0"])), "in"); x, y, q = hx + 0.8 * r, hy - 0.45 * r + 1.1 * r * u, 0.2 * r
+        al = int(235 * fd * min(1.0, a / 0.2))
+        d.polygon([(x, y - 2.0 * q), (x - 0.9 * q, y - 0.1 * q), (x + 0.9 * q, y - 0.1 * q)], fill=(175, 225, 255, al))
+        d.ellipse([x - q, y - q, x + q, y + q], fill=(175, 225, 255, al), outline=(50, 110, 190, al), width=max(2, int(q * 0.12)))
+        d.ellipse([x - 0.45 * q, y - 0.55 * q, x - 0.1 * q, y - 0.1 * q], fill=(255, 255, 255, al))
+
+    def _c_tears(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        al = int(210 * fd * min(1.0, a / 0.25)); g = min(1.0, a / 0.4); w = 0.09 * r
+        for sg in (-1, 1):
+            ex, ey = hx + sg * 0.36 * r, hy + 0.05 * r; L = r * (0.5 + 0.9 * g) * (1 + 0.08 * math.sin(2 * math.pi * a / 0.3 + sg))
+            d.polygon([(ex - w, ey), (ex + w, ey), (ex + sg * 0.25 * r + 1.6 * w, ey + L), (ex + sg * 0.25 * r - 1.6 * w, ey + L)], fill=(120, 195, 255, al))
+            for j in range(3):
+                ph = (a / 0.5 + j / 3) % 1.0; x, y = ex + sg * (0.25 * r + 0.5 * r * ph), ey + L + 1.2 * r * ph * ph
+                d.ellipse([x - w, y - w, x + w, y + w], fill=(120, 195, 255, int(al * (1 - ph))))
+
+    def _c_anger_vein(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        cx, cy = hx + 0.62 * r, hy - 0.72 * r; q = 0.3 * r * (1 + 0.18 * abs(math.sin(2 * math.pi * a / 0.32))); wd = max(3, int(0.16 * q))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                ox, oy = cx + sx * 0.25 * q, cy + sy * 0.25 * q
+                d.line([(ox + sx * 0.9 * q, oy), (ox + sx * 0.25 * q, oy), (ox, oy + sy * 0.25 * q), (ox, oy + sy * 0.9 * q)], fill=(225, 35, 45, int(255 * fd)), width=wd, joint="curve")
+
+    def _c_sparkle(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        for j in range(7):
+            if f["close"]: x, y = rng.uniform(0.1, 0.9) * s.W, rng.uniform(0.08, 0.7) * s.H
+            else: an, rr = rng.uniform(0, 2 * math.pi), rng.uniform(1.2, 2.4) * r; x, y = hx + rr * math.cos(an), hy + 0.6 * rr * math.sin(an) - 0.3 * r
+            tw = max(0.0, math.sin(2 * math.pi * (a / 0.9 + rng.uniform(0, 1)))); q = (0.05 * s.H if f["close"] else 0.18 * r) * (0.4 + 0.6 * tw)
+            if tw * fd > 0.03: d.polygon(_star4(x, y, q), fill=(255, 250, 215, int(240 * tw * fd)))
+
+    def _c_stars(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        for j in range(3):
+            th = 2 * math.pi * (a / 0.9 + j / 3); x, y, q = hx + 1.05 * r * math.cos(th), hy - 1.05 * r + 0.28 * r * math.sin(th), 0.22 * r
+            pts = [(x + q * (1 if i % 2 == 0 else 0.45) * math.sin(math.pi * i / 5), y - q * (1 if i % 2 == 0 else 0.45) * math.cos(math.pi * i / 5)) for i in range(10)]
+            d.polygon(pts, fill=(255, 222, 70, int(255 * fd)), outline=(140, 90, 0, int(255 * fd)))
+
+    def _c_dust(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        if f["close"]:
+            for j in range(40):
+                x0, y0, v, sz = rng.uniform(0, s.W), rng.uniform(0, s.H), rng.uniform(15, 50), rng.uniform(3, 9)
+                y, x = (y0 + v * a) % s.H, x0 + 12 * math.sin(a * 1.3 + j)
+                d.ellipse([x - sz, y - sz, x + sz, y + sz], fill=(250, 248, 240, int(170 * fd)))
+            return
+        g = min(1.0, a / 1.6)
+        for j in range(10):
+            sg, sp = (-1 if j % 2 else 1), rng.uniform(0.5, 1.4)
+            x, y = fx_ + sg * r * (0.4 + 1.8 * sp * anim.ease(g, "out")), fy_ - 0.2 * r - 0.5 * r * sp * g; rad = r * (0.25 + 0.6 * g) * sp
+            if g < 1: d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(235, 228, 215, int(170 * (1 - g) * fd)))
+
+    def _c_flour_cloud(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        g = anim.ease(min(1.0, a / 0.6), "out"); al = int(245 * fd * (1 - _cl((a - 0.9) / 2.2)))
+        for j in range(16):
+            an, di, sz = rng.uniform(0, 2 * math.pi), rng.uniform(0.2, 1.0), rng.uniform(0.5, 1.1)
+            x, y = hx + math.cos(an) * di * 2.6 * r * g, hy + math.sin(an) * di * 1.8 * r * g + 0.3 * r * a; rad = r * sz * (0.4 + 1.3 * g)
+            if al > 4: d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(252, 250, 244, al))
+
+    def _c_splat(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        pop = anim.ease(min(1.0, a / 0.12), "out"); col, ol = (238, 212, 158, int(240 * fd)), (150, 105, 55, int(240 * fd))
+        for j in range(9):
+            if f["close"]: x, y = hx + rng.uniform(-1.3, 1.3) * r, hy + rng.uniform(-1.0, 1.1) * r
+            else: x, y = rng.uniform(0.08, 0.92) * s.W, rng.uniform(0.06, 0.45) * s.H
+            sz = rng.uniform(0.25, 0.6) * (r if f["close"] else 0.11 * s.H) * pop; dr = rng.uniform(0.5, 2.0) * sz * min(1.0, a / 2.5)
+            d.rectangle([x - 0.18 * sz, y, x + 0.18 * sz, y + sz + dr], fill=col)
+            d.ellipse([x - 0.2 * sz, y + 0.8 * sz + dr, x + 0.2 * sz, y + 1.2 * sz + dr], fill=col)
+            d.ellipse([x - sz, y - 0.8 * sz, x + sz, y + 0.8 * sz], fill=col, outline=ol, width=3)
+            for m_ in range(4):
+                an, dd = rng.uniform(0, 2 * math.pi), rng.uniform(1.2, 1.8) * sz; q = 0.15 * sz
+                d.ellipse([x + dd * math.cos(an) - q, y + dd * math.sin(an) - q, x + dd * math.cos(an) + q, y + dd * math.sin(an) + q], fill=col)
+
+    def _c_smoke(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        for j in range(18):
+            ph, ox = (a / 2.4 + j / 18) % 1.0, rng.uniform(-0.8, 0.8)
+            if a < ph * 2.4: continue
+            x, y = hx + ox * r + 0.4 * r * math.sin(2 * math.pi * (ph + j * 0.13)), hy - 0.2 * r - 3.0 * r * ph; rad = r * (0.35 + 1.1 * ph)
+            d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(62, 60, 64, int(150 * fd * math.sin(math.pi * ph))))
+
+    def _c_confetti(s, d, f, a, hx, hy, r, fx_, fy_, fd, rng):
+        cols = [(255, 90, 110), (255, 205, 60), (90, 200, 255), (130, 230, 120), (220, 130, 255)]
+        for j in range(90):
+            x0, v, sp, ph, c, off = rng.uniform(0, s.W), rng.uniform(160, 320), rng.uniform(2, 6), rng.uniform(0, 1), int(rng.integers(0, 5)), rng.uniform(0, 300)
+            y = -40 + v * a - off; x = x0 + 30 * math.sin(sp * a + ph * 6); an = sp * a + ph * 6
+            if -20 < y < s.H + 20:
+                ca, sa = math.cos(an) * 9, math.sin(an) * 9
+                d.polygon([(x - ca + 0.5 * sa, y - sa - 0.5 * ca), (x + ca + 0.5 * sa, y + sa - 0.5 * ca), (x + ca - 0.5 * sa, y + sa + 0.5 * ca), (x - ca - 0.5 * sa, y - sa + 0.5 * ca)], fill=cols[c] + (int(255 * fd),))
+
     def _post(s, im, t):
         if not s.post: return im
         scr, z = s._scr(t); k = s.k
@@ -656,6 +872,7 @@ class Shot7(anim.Shot):
             elif ty == "flash":
                 a = 1 - (t - f.get("t", 0)) / 0.25
                 if 0 < a <= 1: ov.alpha_composite(Image.new("RGBA", (s.W, s.H), (255, 255, 255, int(220 * a)))); used = True
+        used = s._comic(d, t, P) or used
         if used: im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
         fade = 1.0
         for f in s.post:
@@ -679,7 +896,7 @@ def job(a):
             st.save(DAY / "build/_check" / f"{sid}.png"); return sid, time.time() - t0, 3, 0.0
         n = round(dur * FPS)
         if maxdur: n = min(n, round(maxdur * FPS))
-        Wo, Ho = spec["size"]; outp = Path(out) if out else MED / f"{sid}.mp4"
+        Wo, Ho = spec["size"]; outp = Path(out) if out else HERE / f"{sid}.mp4"
         ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{Wo}x{Ho}", "-r", str(FPS),
                                "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "18" if scale >= 2 else "19", "-pix_fmt", "yuv420p",
                                "-movflags", "+faststart", str(outp)], stdin=subprocess.PIPE)
@@ -707,7 +924,7 @@ def sheet_from_video(ids, out):
     items = []
     for sid in ids:
         mid = float(ROWS[sid]["dur"]) / 2
-        png = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{mid:.3f}", "-i", str(MED / f"{sid}.mp4"), "-frames:v", "1",
+        png = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{mid:.3f}", "-i", str(HERE / f"{sid}.mp4"), "-frames:v", "1",
                               "-vf", "scale=320:180", "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True).stdout
         if png: items.append((sid, Image.open(io.BytesIO(png))))
     cols = 8; rows = math.ceil(len(items) / cols); S_ = Image.new("RGB", (cols * 320, rows * 180)); d = ImageDraw.Draw(S_)

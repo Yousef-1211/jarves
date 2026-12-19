@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":4.0,"actors":[],"fx":[],"post_fx":[{"type":"smoke","t0":0.0,"t1":4.0,"seed":23,"close":false}],"bg_image":"media/plates/oven.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0,"rot":6.0},{"t":4.0,"x":0.0,"y":540.0,"zoom":1.015,"ease":"io","rot":6.0}]}

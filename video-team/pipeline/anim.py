@@ -143,6 +143,7 @@ class Char:
         s.counter = {n for n, p in s.parts.items() if p.get("parent") == s.root and n.startswith("leg")}
         s.dir, s.k, s.alt = d, k, {}
         s.hip_to_feet = rig.get("meta", {}).get("hip_to_feet", 376)
+        s.sec = [n for n, p in s.parts.items() if p.get("secondary")]   # day09: hair with secondary motion
 
     def sprite(s, n, face=None, swap=None):
         """part sprite with face (head_<face>.png) / swap {part: file} overrides, loaded lazily"""
@@ -196,6 +197,9 @@ class Actor:
                 s.sp = Sprite(root / a["image"], k); piv = a.get("pivot", [s.sp.size[0] / 2, s.sp.size[1] / 2]); tip = s.sp.tip(piv)
             o = a.get("origin", "pivot")
             s.org = tip if o == "tip" else [(piv[0] + tip[0]) / 2, (piv[1] + tip[1]) / 2] if o == "center" else piv
+        if s.char is not None:   # day09: optional parts (apron) stay hidden unless the actor lists them in "show"
+            s.hide0 |= {n for ch in (list(s._ch.values()) or [s.char]) for n, p in ch.parts.items() if p.get("optional")} - set(a.get("show", []))
+        s._secc = (None, {})
 
     def val(s, c, t, dflt=0.0):
         v = s.tr[c](t) if c in s.tr else dflt
@@ -227,8 +231,8 @@ class Actor:
         x, y, rot = s.val("x", t), s.val("y", t, 650.0) + s.dy, s.val("rot", t)
         if s.char is None:
             return {"prop": T(x, y) @ (FLIP if s.flip else I3) @ R(rot) @ S(s.val("sx", t, 1.0), s.val("sy", t, 1.0)) @ T(-s.org[0], -s.org[1])}
-        ch, fl = s.cur(t)
-        Ms = ch.world(lambda n: s.val(n, t), x, y, rot, fl, lambda n: s.val("s:" + n, t, 1.0))
+        ch, fl = s.cur(t); sec = s.secondary(t, ch, fl)
+        Ms = ch.world(lambda n: s.val(n, t) + sec.get(n, 0.0), x, y, rot, fl, lambda n: s.val("s:" + n, t, 1.0))
         sc = s.val("scale", t, 1.0)
         if abs(sc - 1) > 1e-6:   # depth scale about the hip pivot (near = bigger)
             Ss = T(x, y) @ S(sc) @ T(-x, -y); Ms = {n: Ss @ M for n, M in Ms.items()}
@@ -236,6 +240,24 @@ class Actor:
         if abs(qx - 1) > 1e-6 or abs(qy - 1) > 1e-6:   # squash/stretch about the feet
             fy = y + ch.hip_to_feet * sc; Q = T(x, fy) @ S(qx, qy) @ T(-x, -fy); Ms = {n: Q @ M for n, M in Ms.items()}
         return Ms
+
+    def secondary(s, t, ch, fl):
+        """day09: parts flagged "secondary" (hair_back / ponytail) follow the head through a damped spring:
+        they lag 2-3 frames behind head turns and body moves, then overshoot and settle"""
+        if not getattr(ch, "sec", None): return {}
+        if s._secc[0] == (t, id(ch)): return s._secc[1]
+        dt, n = 1.0 / 60, 45; sg = -1.0 if fl else 1.0; t0 = t - n * dt
+        X = [s.val("x", t0 + j * dt) for j in range(n + 2)]; Y = [s.val("y", t0 + j * dt, 650.0) for j in range(n + 2)]
+        U = []
+        for j in range(n + 2):
+            tt, jj = t0 + j * dt, min(max(j, 1), n)
+            vx, vy = (X[jj + 1] - X[jj - 1]) / (2 * dt), (Y[jj + 1] - Y[jj - 1]) / (2 * dt)
+            U.append(s.val("rot", tt) + s.val(ch.root, tt) + s.val("head", tt) + 0.012 * sg * vx + 0.01 * vy)
+        w, zt, x, v = 2 * math.pi * 2.1, 0.32, 0.0, 0.0
+        for j in range(1, n + 1):
+            acc = (U[j + 1] - 2 * U[j] + U[j - 1]) / (dt * dt); v += (-w * w * x - 2 * zt * w * v - acc) * dt; x += v * dt
+        x -= 0.01 * sg * (X[n + 1] - X[n - 1]) / (2 * dt)
+        out = {nm: max(-30.0, min(30.0, x)) for nm in ch.sec}; s._secc = ((t, id(ch)), out); return out
 
     def draw(s, fr, t, scr, sel=None):
         if not (s.t0 - 1e-9 <= t < s.t1): return
@@ -720,10 +742,19 @@ def DES(d):
 
 
 SIDE_VIEWS = ("side", "q34")
-ACT_W = {"shock": 0.5, "turn_to": 0.45, "look_up": 0.8, "bow": 0.8}
+ACT_W = {"shock": 0.5, "turn_to": 0.45, "look_up": 0.8, "bow": 0.8, "jump": 0.7, "recoil": 0.5, "facepalm": 0.7,
+         "shake_head": 0.6, "slip": 0.8, "sit": 0.6}
+# day09 comic verbs: default anticipation (s) and its cap as a fraction of the action window
+ANT = dict(jump=0.4, run=0.4, fall=0.5, slip=0.25, recoil=0.1, facepalm=0.25, shake_head=0.2, sneak=0.3, stir=0.2)
+ANT_F = dict(jump=0.3, run=0.25, fall=0.3, slip=0.2, recoil=0.2, facepalm=0.2, shake_head=0.15, sneak=0.2, stir=0.15)
+COMIC_FACES = {"wide_shock", "angry", "cry", "big_laugh", "embarrassed"}
 HOLD_POSE = {"bread_bag": (20, 95, "fist", 0.0), "umbrella_open": (165, -15, "fist", 0.0),   # (upper, lower, hand, prop rot)
              "umbrella_closed": (8, 5, "fist", 180.0), "coffee_cup": (15, 100, "fist", 0.0)}
 REACH = (80, 12)
+HOLD_POSE.update({"flour_bag": (20, 95, "fist", 0.0), "bowl": (10, 100, "fist", 0.0), "mixer": (25, 80, "fist", 0.0),
+                  "whisk": (25, 95, "fist", 160.0), "cake_tray": (20, 90, "fist", 0.0), "cake_flat": (20, 95, "open", 0.0),
+                  "oven_mitt": (15, 90, "open", 0.0), "gift_box": (20, 95, "open", 0.0), "candle": (20, 95, "fist", 0.0)})
+TWO_HANDS = ("coffee_cup", "bread_bag", "bowl", "cake_flat", "cake_tray", "gift_box", "flour_bag")
 
 
 def _bump(p, c, w):
@@ -736,11 +767,18 @@ def _rp(t, a, b):
     return ease((t - a) / (b - a))
 
 
-def act_windows(seq, dur):
-    """[(action, t0, t1)]: chained actions share the shot by weight (shock / turn are short)"""
-    w = [ACT_W.get(a.split(":")[0], 1.0) for a in seq]; tot = sum(w) or 1.0; out, t = [], 0.0
-    for a, wi in zip(seq, w):
-        d = dur * wi / tot; out.append((a, t, t + d)); t += d
+def act_windows(seq, dur, anchors=None):
+    """[(action, t0, t1)]: chained actions share the shot by weight (shock / turn are short).
+    day09: anchors {index: start s} pin an action's start to the note timing; the others share the gaps by weight"""
+    w = [ACT_W.get(a.split(":")[0], 1.0) for a in seq]; fix = {0: 0.0}
+    for i in sorted(anchors or {}):
+        if 0 < i < len(seq):
+            k = max(fix); fix[i] = max(fix[k] + 0.15 * (i - k), min(dur - 0.2, float(anchors[i])))
+    ks = sorted(fix) + [len(seq)]; st = dict(fix); st[len(seq)] = dur; out = []
+    for i0, i1 in zip(ks[:-1], ks[1:]):
+        tot, t, span = sum(w[i0:i1]) or 1.0, st[i0], max(0.0, st[i1] - st[i0])
+        for j in range(i0, i1):
+            d = span * w[j] / tot; out.append((seq[j], t, t + d)); t += d
     return out
 
 
@@ -881,14 +919,168 @@ def p_turn(c, t, T, arg=None):
     p = p_idle(c, t, T); p["sx"] = 1 - 0.22 * math.exp(-((t - T / 2) / 0.07) ** 2); return p   # view swaps at T/2
 
 
-def p_sit(c, t, T, arg=None):
-    p = p_idle(c, t, T); e = _rp(t, 0, min(1.2, 0.5 * T)); p.pop("dx", None)
-    for s_ in (c["A"], c["B"]):
-        if c["sv"]: p["leg_upper_" + s_] = 85 * e; p["leg_lower_" + s_] = -85 * e
+def _seat(c, p, kind, e):
+    """seated legs/hips blended by e: 'chair' (sofa/bench height) or 'floor' (cross-legged / kneeling on the floor)"""
+    p.pop("dx", None)
+    for s_, o in ((c["A"], c["oA"]), (c["B"], c["oB"])):
+        if kind == "floor":
+            if c["sv"]: p["leg_upper_" + s_] = 82 * e; p["leg_lower_" + s_] = -15 * e
+            else:
+                p["leg_upper_" + s_] = o * 4 * e; p["s:leg_upper_" + s_] = 1 - 0.55 * e; p["s:leg_lower_" + s_] = 1 - 0.85 * e   # kneel (seiza) seen from the front
+        elif c["sv"]: p["leg_upper_" + s_] = 85 * e; p["leg_lower_" + s_] = -85 * e
         else: p["s:leg_upper_" + s_] = 1 - 0.6 * e
-    p["dy"] = c["thigh"] * e * (1.0 if c["sv"] else 0.6); p["torso"] -= 4 * e
-    f = 1 - e
+    drop = ((c["L"] - 45) if c["sv"] else 0.68 * c["L"]) if kind == "floor" else c["thigh"] * (1.0 if c["sv"] else 0.6)
+    p["dy"] = p.get("dy", 0.0) * (1 - e) + drop * e; p["torso"] = p.get("torso", 0.0) - 4 * e
+    return p
+
+
+def p_sit(c, t, T, arg=None):
+    """sit down over >= 12 frames (0.4 s; note timing via sit_dur), then a small settle bounce"""
+    p = p_idle(c, t, T); d = max(0.4, c.get("sit_dur") or min(1.2, 0.5 * T)); e = _rp(t, 0, d)
+    p = _seat(c, p, c.get("seat", "chair"), e); f = 1 - e
+    if t > d: p["dy"] += 6 * math.exp(-(t - d) / 0.15) * math.sin(2 * math.pi * (t - d) / 0.3)
     p.update(_arms(c, 25 * e + 3 * f, 55 * e + 6 * f, 20 * e + 3 * f, 50 * e + 6 * f)); return p
+
+
+# ---- day09 comic verbs: anticipation -> action -> follow-through -------------------------------
+def _a0(c, nm, T): return c.get("ant") or min(ANT[nm], ANT_F[nm] * T)
+def _spr(tau, per, dec): return math.exp(-max(0.0, tau) / dec) * math.cos(2 * math.pi * max(0.0, tau) / per)
+
+
+def _bend(c, p, e):
+    """knee bend by e (0..1); hips drop with it"""
+    if c["sv"]:
+        for s_ in ("f", "b"):
+            p["leg_upper_" + s_] = p.get("leg_upper_" + s_, 0.0) + 40 * e; p["leg_lower_" + s_] = p.get("leg_lower_" + s_, 0.0) - 75 * e
+        p["dy"] = p.get("dy", 0.0) + 0.2 * c["L"] * e
+    else:
+        for s_ in ("l", "r"):
+            p["s:leg_upper_" + s_] = p.get("s:leg_upper_" + s_, 1.0) * (1 - 0.12 * e); p["s:leg_lower_" + s_] = p.get("s:leg_lower_" + s_, 1.0) * (1 - 0.08 * e)
+        p["dy"] = p.get("dy", 0.0) + 0.1 * c["L"] * e
+
+
+def p_jump(c, t, T, arg=None):
+    p = p_idle(c, t, T); p.pop("dx", None); a0 = _a0(c, "jump", T); air = min(0.5, 0.35 * T); t1 = a0 + air; sv = c["sv"]
+    if t < a0:   # crouch, squash, arms swing back
+        e = _rp(t, 0, a0); _bend(c, p, 0.9 * e); p["sy"] = 1 - 0.08 * e; p["sx"] = 1 + 0.04 * e
+        p.update(_arms(c, (-35 if sv else 12) * e, 30 * e, (-35 if sv else 12) * e, 30 * e)); p["torso"] -= (6 if sv else 0) * e
+    elif t < t1:   # airborne parabola, stretch at take-off, arms up
+        u = (t - a0) / air; p["dy"] = -0.38 * c["L"] * 4 * u * (1 - u); st = math.exp(-((u - 0.12) / 0.18) ** 2)
+        p["sy"] = 1 + 0.12 * st; p["sx"] = 1 - 0.06 * st; p.update(_arms(c, 155, 15, 150, 15)); _bend(c, p, 0.5 * math.sin(math.pi * u) ** 2)
+    else:   # landing squash, knees give, arms and head settle late
+        tau = t - t1; e = max(0.0, _spr(tau, 0.5, 0.18)); _bend(c, p, 0.8 * e); p["sy"] = 1 - 0.1 * e; p["sx"] = 1 + 0.05 * e
+        r = _rp(tau, 0.05, 0.45); p.update(_arms(c, 155 * (1 - r) + 3 * r, 15 * (1 - r) + 6 * r, 150 * (1 - r) + 3 * r, 15 * (1 - r) + 6 * r))
+        p["head"] = p.get("head", 0.0) - 5 * _spr(tau - 0.07, 0.5, 0.2)
+    p["blink"] = False; return p
+
+
+def p_run(c, t, T, arg=None):
+    """lean back (anticipation), run cycle that arrives at the csv x, brake with a 40 px slide + forward lean that springs back"""
+    fd, sv = c.get("fd", 1), c["sv"]; k = 1.0 if sv else 0.3; a0 = _a0(c, "run", T)
+    rd = max(0.4, min(2.0, T - a0 - 1.0)); D = 220.0 * rd
+    if t < a0:
+        e = _rp(t, 0, a0); p = p_idle(c, t, T); p["torso"] = p.get("torso", 0.0) + 10 * k * e; p["sy"] = 1 - 0.07 * e
+        p.update(_arms(c, -30 * e, 60 * e, 30 * e, 60 * e)); _bend(c, p, 0.6 * e); p["dx"] = -fd * (D + 18 * e)
+    elif t < a0 + rd:
+        tau = t - a0; P = 0.4; p = _walk_pose(c, tau / P, 30.0, True, (2.0 / 30) / P); p["dx"] = -fd * D * (1 - tau / rd)
+    else:
+        tau = t - a0 - rd; p = p_idle(c, t, T); sp = _spr(tau, 0.7, 0.3)
+        p["torso"] = p.get("torso", 0.0) - 15 * k * sp; p["head"] = p.get("head", 0.0) - 8 * k * _spr(tau - 0.07, 0.7, 0.3)
+        p["dx"] = fd * (40.0 / max(c["S"], 1e-3)) * ease(min(1.0, tau / 0.25), "out")
+        p["sy"] = 1 + 0.012 * math.sin(2 * math.pi * tau / 0.6) * min(1.0, tau); _bend(c, p, 0.4 * max(0.0, sp))
+    p["blink"] = False; return p
+
+
+def _fallen(c, p, u):
+    if c["sv"]:
+        p["rot"] = 72 * u; p["dy"] = (c["L"] - 20) * u; p["leg_upper_f"] = p.get("leg_upper_f", 0.0) + 20 * u
+    else:
+        p["dy"] = (c["L"] - 45) * u; p["rot"] = 8 * u
+        for s_, o in ((c["A"], c["oA"]), (c["B"], c["oB"])):
+            p["leg_upper_" + s_] = o * 55 * u; p["s:leg_upper_" + s_] = 1 - 0.35 * u; p["s:leg_lower_" + s_] = 1 - 0.2 * u
+    return p
+
+
+def p_fall(c, t, T, arg=None):
+    p = p_idle(c, t, T); p.pop("dx", None); a0 = _a0(c, "fall", T); fdur = min(0.35, 0.25 * T); t1 = a0 + fdur
+    if t < a0:   # windmill arms, teeter on the heels
+        e = _rp(t, 0, a0); w = 2 * math.pi * t / 0.3
+        p.update(_arms(c, (120 + 50 * math.sin(w)) * e, 20 * e, (120 + 50 * math.sin(w + 2)) * e, 20 * e))
+        p["torso"] += (8 if c["sv"] else 3) * e; p["rot"] = 6 * e * math.sin(2 * math.pi * t / 0.25)
+    elif t < t1:
+        _fallen(c, p, ease((t - a0) / fdur, "in")); p.update(_arms(c, 150, 30, 150, 30))
+    else:   # bounce on the floor, arms flop down late
+        tau = t - t1; sp = _spr(tau, 0.35, 0.15); _fallen(c, p, 1.0); p["dy"] -= 18 * max(0.0, sp); p["rot"] += 6 * sp
+        r = _rp(tau, 0.1, 0.6); p.update(_arms(c, 150 * (1 - r) + 60 * r, 30 * (1 - r) + 20 * r, 150 * (1 - r) + 60 * r, 30 * (1 - r) + 20 * r))
+    p["blink"] = False; return p
+
+
+def p_slip(c, t, T, arg=None):
+    p = p_idle(c, t, T); p.pop("dx", None); a0 = _a0(c, "slip", T); air = min(0.4, 0.3 * T); t1 = a0 + air; sv = c["sv"]
+    if t < a0:   # the front foot shoots forward, arms fly up
+        e = _rp(t, 0, a0); p["leg_upper_" + c["A"]] = (35 if sv else c["oA"] * 18) * e
+        p["torso"] += (10 if sv else 4) * e; p.update(_arms(c, 90 * e, 20 * e, 70 * e, 20 * e))
+    elif t < t1:   # legs up, body tips back, lands sitting
+        u = (t - a0) / air; h = math.sin(math.pi * u)
+        if sv:
+            p["rot"] = 50 * h
+            for s_ in ("f", "b"): p["leg_upper_" + s_] = 70 * h
+        else:
+            for s_, o in ((c["A"], c["oA"]), (c["B"], c["oB"])): p["leg_upper_" + s_] = o * 35 * h
+        p["dy"] = -0.18 * c["L"] * h; p.update(_arms(c, 160, 30, 150, 30)); q = ease(max(0.0, (u - 0.45) / 0.55), "in")
+        if q > 0: p = _mix(p, _seat(c, dict(p), "floor", 1.0), q)
+    else:
+        tau = t - t1; sp = _spr(tau, 0.35, 0.15); p = _seat(c, p, "floor", 1.0); p["dy"] -= 15 * max(0.0, sp); p["rot"] = 6 * sp
+        r = _rp(tau, 0.1, 0.7); p.update(_arms(c, 160 * (1 - r) + 20 * r, 30 * (1 - r) + 40 * r, 150 * (1 - r) + 20 * r, 30 * (1 - r) + 40 * r))
+    p["blink"] = False; return p
+
+
+def p_recoil(c, t, T, arg=None):
+    p = p_idle(c, t, T); a0 = _a0(c, "recoil", T); fd = c.get("fd", 1); k = 1.0 if c["sv"] else 0.35
+    if t < a0:
+        e = _rp(t, 0, a0); p["torso"] -= 3 * k * e; p["sy"] = 1 - 0.03 * e
+    else:   # snap back, arms up as a shield, head lags 2 frames, settles with overshoot
+        tau = t - a0; m = (1 - math.exp(-tau / 0.04)) * (0.45 + 0.55 * _spr(tau, 0.6, 0.25))
+        mh = (1 - math.exp(-max(0.0, tau - 0.07) / 0.04)) * (0.45 + 0.55 * _spr(tau - 0.07, 0.6, 0.25))
+        p["torso"] += 16 * k * m; p["head"] = p.get("head", 0.0) + 12 * k * mh; p["dx"] = -fd * 14 * m; p["sy"] = 1 - 0.05 * m
+        p.update(_arms(c, 110 * m, 70 * m, 95 * m, 80 * m)); _bend(c, p, 0.3 * m); p["hands"] = {c["A"]: "open", c["B"]: "open"}
+    p["blink"] = False; return p
+
+
+def p_facepalm(c, t, T, arg=None):
+    p = p_idle(c, t, T); a0 = _a0(c, "facepalm", T); a1 = a0 + 0.3
+    if t < a0: p["head"] += (4 if c["sv"] else 1.5) * _rp(t, 0, a0); return p
+    e = _rp(t, a0, a1); tau = t - a1; sl = 0.0 if tau < 0 else min(1.0, tau / 1.5); hit = _spr(tau, 0.4, 0.15) if tau >= 0 else 0.0
+    if c["sv"]: p.update(_arms(c, 40 * e, 125 * e - 15 * sl, 3, 6)); p["head"] -= 10 * e + 4 * hit
+    else: p.update(_arms(c, -30 * e, -150 * e + 12 * sl, 3, 6)); p["sy"] -= 0.015 * e; p["head"] += 2 * hit
+    p["hands"] = {c["A"]: "open"}; return p
+
+
+def p_shake_head(c, t, T, arg=None):
+    p = p_idle(c, t, T); a0 = _a0(c, "shake_head", T); amp = 7 if c["sv"] else 9
+    if t < a0: p["head"] -= 4 * _rp(t, 0, a0); return p
+    tau = t - a0; env = min(1.0, tau / 0.08) * math.exp(-max(0.0, tau - 0.9) / 0.35)
+    p["head"] += amp * env * math.sin(2 * math.pi * tau / 0.32); p["torso"] -= 1.5 * env * math.sin(2 * math.pi * (tau - 0.07) / 0.32)
+    return p
+
+
+def p_sneak(c, t, T, arg=None):
+    """tiptoe: crouched, hands up in front, slow small steps that arrive at the csv x"""
+    fd = c.get("fd", 1); a0 = _a0(c, "sneak", T); P = 0.9; e = _rp(t, 0, a0); tau = max(0.0, t - a0); span = max(1e-6, T - a0)
+    p = _walk_pose(c, tau / P, 14.0, False, (2.0 / 30) / P) if t >= a0 else p_idle(c, t, T)
+    if c["sv"]: p["torso"] = p.get("torso", 0.0) - 12 * e; p.update(_arms(c, 55 * e, 85 * e, 40 * e, 95 * e))
+    else: p.update(_arms(c, 20 * e, -100 * e, 20 * e, -100 * e))
+    _bend(c, p, 0.35 * e); p["dx"] = -fd * 60.0 * span * (1 - tau / span); p["hands"] = {c["A"]: "open", c["B"]: "open"}
+    return p
+
+
+def p_stir(c, t, T, arg=None):
+    """whisk in hand A beating on the music pulse (0.54 s, 0.27 s in short windows), other arm hugs the bowl"""
+    p = p_idle(c, t, T); a0 = _a0(c, "stir", T); P = 0.54 if T >= 4 else 0.27
+    env = _rp(t, 0, a0) * (1 - _rp(t, T - 0.3, T)); tau = max(0.0, t - a0); w = math.sin(2 * math.pi * tau / P)
+    if c["sv"]: p.update(_arms(c, (25 + 8 * w) * env + 3 * (1 - env), (95 + 28 * w) * env + 6 * (1 - env), 15 * env + 3, 90 * env + 6))
+    else: p.update(_arms(c, (-15 + 6 * w) * env, (-100 + 30 * w) * env, -10 * env, -60 * env))
+    p["head"] += 2 * env * math.sin(2 * math.pi * (tau - 0.07) / P); p["hands"] = {c["A"]: "fist", c["B"]: "fist"}; return p
 
 
 def p_give(c, t, T, prop):
@@ -919,6 +1111,10 @@ _POSES = dict(idle=p_idle, talk=p_talk, point=p_point, wave=p_wave, bow=p_bow, l
               look_up=p_look_up, turn_to=p_turn, sit=p_sit, give=p_give, take=p_take, umbrella_open=p_umb)
 
 
+_POSES.update(jump=p_jump, run=p_run, fall=p_fall, slip=p_slip, recoil=p_recoil, facepalm=p_facepalm,
+              shake_head=p_shake_head, sneak=p_sneak, stir=p_stir)
+
+
 def _pose(nm, arg, c, tau, T, plan):
     if nm.startswith("walk_"): return p_walk(c, tau, T, plan)
     return _POSES.get(nm, p_idle)(c, tau, T, arg)
@@ -927,7 +1123,7 @@ def _pose(nm, arg, c, tau, T, plan):
 def _hold(c, p, prop):
     h = HOLD_POSE.get(prop)
     if not h: return p
-    if not c["sv"] and prop in ("coffee_cup", "bread_bag"):   # front/back: both hands in front of the waist
+    if not c["sv"] and prop in TWO_HANDS:   # front/back: both hands in front of the waist
         p.update(_arms(c, -10, -55, -10, -55)); p["hands"] = dict(p.get("hands") or {}, **{c["A"]: h[2], c["B"]: h[2]})
     else:
         p["arm_upper_" + c["A"]] = c["oA"] * h[0]; p["arm_lower_" + c["A"]] = c["oA"] * h[1]
@@ -937,13 +1133,23 @@ def _hold(c, p, prop):
 
 def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, stage=(0.0, 1920.0), partner_x=None,
         base_face="calm", hand="open", gait=1.0, z=0, kfps=15, views=("side", "q34", "front", "back"),
-        place_dir=-1, flip=None):
+        place_dir=-1, flip=None, anchors=None, seated=None, seat="chair", face_t0=0.0, sit_dur=None):
     """actions 'a+b' (hold:<prop> = held for the whole shot). x = csv x (arrival for walk_in, start for walk_out),
     feet on floor_y, S = absolute scale, h2f = hip pivot -> sole at scale 1, stage = visible world x range."""
     toks = [a.strip() for a in (actions.split("+") if isinstance(actions, str) else actions) if a and a.strip()]
     holds = [a.split(":", 1)[1] for a in toks if a.startswith("hold:")]
     seq = [a for a in toks if not a.startswith("hold:")] or ["idle"]
-    W = act_windows(seq, dur); L = h2f - 26.0
+    anchors = dict(anchors or {})   # day09: {index: (start, anticipation s or None)} from the note
+    if 0 in anchors and anchors[0][0] > 0.25: seq = ["idle"] + seq; anchors = {i + 1: v for i, v in anchors.items()}
+    W = act_windows(seq, dur, {i: v[0] for i, v in anchors.items()}); L = h2f - 26.0
+    antd = [anchors.get(i, (0, None))[1] for i in range(len(seq))]
+    seat_at, cur_seat = [], seated
+    for a_, _, _ in W:
+        nm_ = a_.split(":")[0]
+        if nm_ in ("jump", "run", "sneak") or nm_.startswith("walk_"): cur_seat = None
+        seat_at.append(None if nm_ in ("sit", "fall", "slip", "jump", "run", "sneak") else cur_seat)
+        if nm_ == "sit": cur_seat = seat
+        if nm_ in ("fall", "slip"): cur_seat = "floor"
     ps = 0 if partner_x is None else (1 if partner_x > x else -1)
     fixv = lambda v: v if v in views else ("q34" if "q34" in views else views[0])
     view = fixv(view)
@@ -990,9 +1196,15 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
         if nm == "give": hev += [(t0, arg), (t0 + 0.5 * T, None)]
         elif nm == "take": hev += [(t0 + 0.5 * T, arg)]
         elif nm == "umbrella_open": hev += [(t0, "umbrella_closed"), (t0 + 0.55 * T, "umbrella_open")]
+        elif nm == "stir": hev += [(t0, "whisk"), (t1, holds[0] if holds else None)]
     hold_at = lambda t: [h for tt, h in hev if tt <= t + 1e-9][-1]
     def ctx_at(t):
-        v, f = state(t); return _ctx(v, ps, L=L, S=S, thigh=thigh, hand=hand, gait=gait)
+        v, f = state(t); return _ctx(v, ps, L=L, S=S, thigh=thigh, hand=hand, gait=gait, fd=-1 if f else 1, seat=seat, sit_dur=sit_dur)
+    def posef(j, c, tau, T):
+        nm_, _, arg_ = W[j][0].partition(":")
+        if antd[j]: c = dict(c, ant=antd[j])
+        p_ = _pose(nm_, arg_, c, tau, T, plans[j])
+        return _seat(c, p_, seat_at[j], 1.0) if seat_at[j] else p_
     keys, tk, talk, last_face, last_sw, ton = [], [], [], None, None, None
     blinks = [1.2 + 3.3 * i + 0.6 * math.sin(2.1 * i) for i in range(int(dur / 3.3) + 2)]
     N = max(1, int(round(dur * kfps)))
@@ -1000,14 +1212,14 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
         t = min(dur, k / kfps)
         i = next((j for j, w in enumerate(W) if t < w[2]), len(W) - 1)
         a, t0, t1 = W[i]; nm, _, arg = a.partition(":"); T, tau = t1 - t0, t - t0
-        c = ctx_at(t); p = _pose(nm, arg, c, tau, T, plans[i])
+        c = ctx_at(t); p = posef(i, c, tau, T)
         if i > 0 and tau < 0.35:   # cross-fade from the previous action's last pose
-            a2, s0, s1 = W[i - 1]; n2, _, g2 = a2.partition(":"); c2 = ctx_at(max(0.0, t0 - 1e-4))
+            a2, s0, s1 = W[i - 1]; c2 = ctx_at(max(0.0, t0 - 1e-4))
             if c2["view"] == c["view"]:
-                xx = p.get("x"); p = _mix(_pose(n2, g2, c2, s1 - s0, s1 - s0, plans[i - 1]), p, _rp(tau, 0, 0.35))
+                xx = p.get("x"); p = _mix(posef(i - 1, c2, s1 - s0, s1 - s0), p, _rp(tau, 0, 0.35))
                 if xx is None: p.pop("x", None)
         hp = hold_at(t)
-        if hp and nm not in ("give", "take", "umbrella_open"): p = _hold(c, p, hp)
+        if hp and nm not in ("give", "take", "umbrella_open", "stir"): p = _hold(c, p, hp)
         xa = p["x"] if "x" in p else xs[i]
         parts = ["torso", "head"] + [f"{n}_{s}" for n in ("arm_upper", "arm_lower", "hand", "leg_upper", "leg_lower") for s in (c["A"], c["B"])]
         pose = {n: round(DES(p.get(n, 0.0)), 2) for n in parts}
@@ -1015,8 +1227,10 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
             if not n.startswith("hand"): pose["s:" + n] = round(p.get("s:" + n, 1.0), 4)
         keys.append({"t": round(t, 4), "ease": "linear", "x": round(xa + p.get("dx", 0.0) * S, 2),
                      "y": round(floor_y - h2f * S + p.get("dy", 0.0) * S, 2), "scale": round(S, 5),
-                     "sx": round(p.get("sx", 1.0), 4), "sy": round(p.get("sy", 1.0), 4), "pose": pose})
-        fc = p.get("face") or base_face or "calm"
+                     "sx": round(p.get("sx", 1.0), 4), "sy": round(p.get("sy", 1.0), 4), "rot": round(p.get("rot", 0.0), 3), "pose": pose})
+        comic = base_face in COMIC_FACES   # day09: a comic face from the csv wins over pose faces from face_t0 on
+        if t >= face_t0 - 1e-9: fc = base_face if comic else (p.get("face") or base_face or "calm")
+        else: fc = "calm" if comic and p.get("face") == "shock" else (p.get("face") or "calm")
         if p.get("blink") and fc in ("calm", "smile") and any(0 <= t - b < 0.1 for b in blinks): fc = "blink"
         if fc != last_face: tk.append({"t": round(t, 4), "face": fc}); last_face = fc
         hs = p.get("hands") or {}
@@ -1044,7 +1258,16 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
             v, f = state(t0); sit = {"t": t0, "x": xs[i], "flip": f, "view": v}
     actor = {"char": char, "view": view0, "flip": flip0, "z": z, "keys": keys + tk}
     if talk: actor["talk"] = talk
-    return {"actor": actor, "attach": att, "sit": sit, "windows": W}
+    beats, hits = [], []   # take-off / impact moments of comic verbs (for smear, speedlines, impact fx)
+    for j, (a_, t0, t1) in enumerate(W):
+        nm_ = a_.split(":")[0]; T_ = t1 - t0
+        if nm_ not in ANT: continue
+        a0 = antd[j] or min(ANT[nm_], ANT_F[nm_] * T_); beats.append((nm_, round(t0 + a0, 3)))
+        if nm_ == "jump": hits.append(round(t0 + a0 + min(0.5, 0.35 * T_), 3))
+        elif nm_ == "fall": hits.append(round(t0 + a0 + min(0.35, 0.25 * T_), 3))
+        elif nm_ == "slip": hits.append(round(t0 + a0 + min(0.4, 0.3 * T_), 3))
+        elif nm_ == "recoil": hits.append(round(t0 + a0, 3))
+    return {"actor": actor, "attach": att, "sit": sit, "windows": W, "beats": beats, "hits": hits}
 
 
 def main():

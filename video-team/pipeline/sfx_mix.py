@@ -7,6 +7,7 @@ The video stream is copied; the audio is music + cues, normalised to -14 LUFS.
 usage: sfx_mix.py VIDEO CUES.csv SFX_DIR OUT.mp4
 """
 import csv
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -46,10 +47,18 @@ def main():
             graph.append(f"[s{i}_{k}]volume={g}dB,adelay={ms}|{ms}[c{n}]")
             labels.append(f"[c{n}]")
             n += 1
-    graph.append(f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo[m]")
-    graph.append(f"[m]{''.join(labels)}amix=inputs={n + 1}:duration=first:normalize=0,"
-                 f"loudnorm=I=-14:TP=-1.5:LRA=11[a]")
-    cmd += ["-filter_complex", ";".join(graph), "-map", "0:v", "-map", "[a]",
+    graph.append(f"[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-16dB[m]")  # music bed sits under the cues
+    mix = f"[m]{''.join(labels)}amix=inputs={n + 1}:duration=first:normalize=0"
+    # pass 1: measure. Dynamic loudnorm squashes short hits back into the music,
+    # so pass 2 applies one linear gain with the measured values.
+    probe = cmd + ["-filter_complex", ";".join(graph + [mix + ",loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[a]"]),
+                   "-map", "[a]", "-f", "null", "-"]
+    probe[probe.index("-v") + 1] = "info"
+    err = subprocess.run(probe, capture_output=True, text=True, check=True).stderr
+    m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
+    ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+          f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}")
+    cmd += ["-filter_complex", ";".join(graph + [mix + f",{ln},aresample=48000[a]"]), "-map", "0:v", "-map", "[a]",
             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", out]
     subprocess.run(cmd, check=True)
     print(f"mixed {n} cues from {len(files)} sounds -> {out}")

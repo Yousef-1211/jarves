@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":5.0,"actors":[],"fx":[],"post_fx":[{"type":"glow","c":[0.85,0.1],"rad":1.0,"col":[255,200,130],"strength":0.26},{"type":"sparkle","t0":1.0,"t1":5.0,"seed":24,"close":false}],"bg_image":"media/plates/counter_mess.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.4},{"t":5.0,"x":0.0,"y":540.0,"zoom":1.449,"ease":"io"}]}
