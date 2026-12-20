@@ -198,7 +198,9 @@ class Actor:
             o = a.get("origin", "pivot")
             s.org = tip if o == "tip" else [(piv[0] + tip[0]) / 2, (piv[1] + tip[1]) / 2] if o == "center" else piv
         if s.char is not None:   # day09: optional parts (apron) stay hidden unless the actor lists them in "show"
-            s.hide0 |= {n for ch in (list(s._ch.values()) or [s.char]) for n, p in ch.parts.items() if p.get("optional")} - set(a.get("show", []))
+            shw = set(a.get("show", [])); chs_ = list(s._ch.values()) or [s.char]   # day10: "default": "hidden" parts (helmet, pack)
+            s.hide0 |= {n for ch in chs_ for n, p in ch.parts.items() if p.get("optional") or p.get("default") == "hidden"} - shw
+            s.hmap = {n: set(p["hides"]) for ch in chs_ for n, p in ch.parts.items() if n in shw and p.get("hides")}
         s._secc = (None, {})
 
     def val(s, c, t, dflt=0.0):
@@ -225,6 +227,8 @@ class Actor:
         h = set(s.hide0)
         for tk, hs in s.hk:
             if t >= tk - 1e-9: h = set(s.hide0) | hs
+        for n, hs in getattr(s, "hmap", {}).items():   # day10: a shown helmet hides the ponytail / nape hair
+            if n not in h: h |= hs
         return h
 
     def world(s, t):
@@ -747,6 +751,7 @@ ACT_W = {"shock": 0.5, "turn_to": 0.45, "look_up": 0.8, "bow": 0.8, "jump": 0.7,
 # day09 comic verbs: default anticipation (s) and its cap as a fraction of the action window
 ANT = dict(jump=0.4, run=0.4, fall=0.5, slip=0.25, recoil=0.1, facepalm=0.25, shake_head=0.2, sneak=0.3, stir=0.2)
 ANT_F = dict(jump=0.3, run=0.25, fall=0.3, slip=0.2, recoil=0.2, facepalm=0.2, shake_head=0.15, sneak=0.2, stir=0.15)
+ANT.update(moon_jump=0.45, trip=0.15, kneel=0.3); ANT_F.update(moon_jump=0.25, trip=0.15, kneel=0.35)   # day10
 COMIC_FACES = {"wide_shock", "angry", "cry", "big_laugh", "embarrassed"}
 HOLD_POSE = {"bread_bag": (20, 95, "fist", 0.0), "umbrella_open": (165, -15, "fist", 0.0),   # (upper, lower, hand, prop rot)
              "umbrella_closed": (8, 5, "fist", 180.0), "coffee_cup": (15, 100, "fist", 0.0)}
@@ -817,6 +822,8 @@ def p_idle(c, t, T, arg=None):
     p = _arms(c, 3 + 1.5 * w, 6 + 2 * w, 3 - 1.5 * w, 6)
     p.update(torso=0.7 * w, head=-0.5 * math.sin(2 * math.pi * (t - 0.07) / 4.6) + 0.7 * math.sin(2 * math.pi * t / 6.1),
              sy=1 + 0.006 * math.sin(2 * math.pi * t / 3.4), dx=3 * w, blink=True)
+    if c["sv"]: p["leg_upper_" + c["B"]] = 7.0; p["leg_lower_" + c["B"]] = -13.0   # day10: weight on one leg, the other knee relaxed
+    else: p["leg_upper_" + c["B"]] = c["oB"] * 4.0; p["s:leg_upper_" + c["B"]] = 0.97; p["torso"] = p["torso"] + 1.2 * c["oA"]
     return p
 
 
@@ -930,6 +937,7 @@ def _seat(c, p, kind, e):
         elif c["sv"]: p["leg_upper_" + s_] = 85 * e; p["leg_lower_" + s_] = -85 * e
         else: p["s:leg_upper_" + s_] = 1 - 0.6 * e
     drop = ((c["L"] - 45) if c["sv"] else 0.68 * c["L"]) if kind == "floor" else c["thigh"] * (1.0 if c["sv"] else 0.6)
+    if kind == "chair" and c.get("seat_drop") is not None: drop = c["seat_drop"]   # day10: hip lands on the layout seat
     p["dy"] = p.get("dy", 0.0) * (1 - e) + drop * e; p["torso"] = p.get("torso", 0.0) - 4 * e
     return p
 
@@ -1115,6 +1123,75 @@ _POSES.update(jump=p_jump, run=p_run, fall=p_fall, slip=p_slip, recoil=p_recoil,
               shake_head=p_shake_head, sneak=p_sneak, stir=p_stir)
 
 
+# ---- day10: low-gravity jump, kneel (one knee up), carry (arm hanging, props.json rot), trip and get up ----
+def _mj_air(T): return max(0.9, min(1.5, 0.6 * T))
+def _trip_ph(T):
+    a = min(0.25, 0.15 * T); b = a + min(0.35, 0.18 * T); r0 = b + min(0.6, 0.22 * T); return a, b, r0, r0 + min(0.8, 0.3 * T)
+
+
+def _knees(c, p, e, front_up=False):
+    if not c["sv"]: return _seat(c, p, "floor", e)
+    L, th = c["L"], c["thigh"]
+    def bl(k, v): p[k] = p.get(k, 0.0) * (1 - e) + v * e
+    if front_up: bl("leg_upper_f", 87); bl("leg_lower_f", -87)   # thigh ~horizontal, shin vertical: thigh and knee read from q34
+    else: bl("leg_upper_f", -4); bl("leg_lower_f", -90)
+    bl("leg_upper_b", -8); bl("leg_lower_b", -88)                  # back knee on the floor, shin flat behind
+    p.pop("dx", None); p["dy"] = p.get("dy", 0.0) * (1 - e) + (L - th - 12) * e
+    return p
+
+
+def p_kneel(c, t, T, arg=None):
+    p = p_idle(c, t, T); p.pop("dx", None); d = max(0.35, c.get("ant") or min(0.6, 0.35 * T)); e = _rp(t, 0, d)
+    p = _knees(c, p, e, front_up=True)
+    if t > d: p["dy"] += 4 * math.exp(-(t - d) / 0.15) * math.sin(2 * math.pi * (t - d) / 0.3)
+    p["torso"] = p.get("torso", 0.0) - 9 * e; p["head"] = p.get("head", 0.0) - 6 * e
+    f = 1 - e; p.update(_arms(c, 40 * e + 3 * f, 30 * e + 6 * f, 18 * e + 3 * f, 25 * e + 6 * f)); return p
+
+
+def p_moon_jump(c, t, T, arg=None):
+    """crouch, then a long slow arc (2-3x the normal air time) drifting forward, swimming arms, soft landing"""
+    p = p_idle(c, t, T); p.pop("dx", None); a0 = _a0(c, "moon_jump", T); air = _mj_air(T); t1 = a0 + air; sv = c["sv"]; fd = c.get("fd", 1)
+    D = 300.0 if sv else 0.0
+    if t < a0:
+        e = _rp(t, 0, a0); _bend(c, p, 0.8 * e); p["sy"] = 1 - 0.07 * e; p["sx"] = 1 + 0.035 * e; p["dx"] = -fd * D / 2
+        p.update(_arms(c, (-30 if sv else 15) * e, 25 * e, (-30 if sv else 15) * e, 25 * e)); p["torso"] -= (5 if sv else 0) * e
+    elif t < t1:
+        u = (t - a0) / air; p["dy"] = -0.95 * c["L"] * 4 * u * (1 - u); p["dx"] = -fd * D / 2 + fd * D * u
+        st = math.exp(-((u - 0.08) / 0.12) ** 2); p["sy"] = 1 + 0.08 * st; p["sx"] = 1 - 0.04 * st; sw = math.sin(2 * math.pi * u)
+        p.update(_arms(c, 110 + 25 * sw, 20 + 15 * sw, 95 - 25 * sw, 25)); _bend(c, p, 0.35 + 0.25 * math.sin(math.pi * u))
+        if sv: p["leg_upper_f"] = p.get("leg_upper_f", 0.0) + 18 * math.sin(math.pi * u); p["leg_upper_b"] = p.get("leg_upper_b", 0.0) - 14 * math.sin(math.pi * u)
+        p["torso"] = p.get("torso", 0.0) + 4 * math.sin(math.pi * u)
+    else:
+        tau = t - t1; e = max(0.0, _spr(tau, 0.9, 0.35)); _bend(c, p, 0.6 * e); p["sy"] = 1 - 0.06 * e; p["sx"] = 1 + 0.03 * e; p["dx"] = fd * D / 2
+        r = _rp(tau, 0.05, 0.8); p.update(_arms(c, 95 * (1 - r) + 3 * r, 25 * (1 - r) + 6 * r, 95 * (1 - r) + 3 * r, 25 * (1 - r) + 6 * r))
+        p["head"] = p.get("head", 0.0) - 4 * _spr(tau - 0.1, 0.9, 0.35)
+    p["blink"] = False; return p
+
+
+def p_carry(c, t, T, arg=None):
+    p = p_idle(c, t, T); p.update(_arms(c, 8, 4, 4, 8) if c["sv"] else _arms(c, 6, -4, 3, 6))
+    p["hands"] = {c["A"]: "fist"}; return p
+
+
+def p_trip(c, t, T, arg=None):
+    p = p_idle(c, t, T); p.pop("dx", None); a, b, r0, r1 = _trip_ph(T); sv = c["sv"]; fd = c.get("fd", 1); k = 1.0 if sv else 0.0
+    if t < a:   # the toe catches: pitch forward, arms fly up
+        u = _rp(t, 0, a); p["rot"] = -16 * u * k
+        if sv: p["leg_upper_b"] = -25 * u; p["leg_lower_b"] = -45 * u; p["leg_upper_f"] = 30 * u
+        p.update(_arms(c, 120 * u, 25 * u, 100 * u, 30 * u)); p["face"] = "shock"
+    elif t < r1:   # down on the knees (hands forward), a beat, then up again
+        uf = _rp(t, a, b); u = uf if t < r0 else 1 - _rp(t, r0, r1); p = _knees(c, p, u)
+        p["rot"] = (-16 * (1 - uf) - 22 * uf if t < r0 else -22 * u) * k; p["dx"] = fd * 40 * uf
+        p.update(_arms(c, 70 * u + 3 * (1 - u), 10 * u + 6 * (1 - u), 60 * u + 3 * (1 - u), 10 * u + 6 * (1 - u)))
+        if t < r0: p["face"] = "shock"
+    else:
+        tau = t - r1; p["torso"] = p.get("torso", 0.0) - 6 * _spr(tau, 0.6, 0.25); p["dx"] = fd * 40
+    p["blink"] = False; return p
+
+
+_POSES.update(moon_jump=p_moon_jump, kneel=p_kneel, carry=p_carry, trip=p_trip)
+
+
 def _pose(nm, arg, c, tau, T, plan):
     if nm.startswith("walk_"): return p_walk(c, tau, T, plan)
     return _POSES.get(nm, p_idle)(c, tau, T, arg)
@@ -1133,7 +1210,7 @@ def _hold(c, p, prop):
 
 def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, stage=(0.0, 1920.0), partner_x=None,
         base_face="calm", hand="open", gait=1.0, z=0, kfps=15, views=("side", "q34", "front", "back"),
-        place_dir=-1, flip=None, anchors=None, seated=None, seat="chair", face_t0=0.0, sit_dur=None):
+        place_dir=-1, flip=None, anchors=None, seated=None, seat="chair", face_t0=0.0, sit_dur=None, seat_drop=None):
     """actions 'a+b' (hold:<prop> = held for the whole shot). x = csv x (arrival for walk_in, start for walk_out),
     feet on floor_y, S = absolute scale, h2f = hip pivot -> sole at scale 1, stage = visible world x range."""
     toks = [a.strip() for a in (actions.split("+") if isinstance(actions, str) else actions) if a and a.strip()]
@@ -1146,8 +1223,8 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
     seat_at, cur_seat = [], seated
     for a_, _, _ in W:
         nm_ = a_.split(":")[0]
-        if nm_ in ("jump", "run", "sneak") or nm_.startswith("walk_"): cur_seat = None
-        seat_at.append(None if nm_ in ("sit", "fall", "slip", "jump", "run", "sneak") else cur_seat)
+        if nm_ in ("jump", "run", "sneak", "moon_jump", "trip") or nm_.startswith("walk_"): cur_seat = None
+        seat_at.append(None if nm_ in ("sit", "fall", "slip", "jump", "run", "sneak", "kneel", "moon_jump", "trip") else cur_seat)
         if nm_ == "sit": cur_seat = seat
         if nm_ in ("fall", "slip"): cur_seat = "floor"
     ps = 0 if partner_x is None else (1 if partner_x > x else -1)
@@ -1197,9 +1274,10 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
         elif nm == "take": hev += [(t0 + 0.5 * T, arg)]
         elif nm == "umbrella_open": hev += [(t0, "umbrella_closed"), (t0 + 0.55 * T, "umbrella_open")]
         elif nm == "stir": hev += [(t0, "whisk"), (t1, holds[0] if holds else None)]
+        elif nm == "carry": hev += [(t0, arg)]
     hold_at = lambda t: [h for tt, h in hev if tt <= t + 1e-9][-1]
     def ctx_at(t):
-        v, f = state(t); return _ctx(v, ps, L=L, S=S, thigh=thigh, hand=hand, gait=gait, fd=-1 if f else 1, seat=seat, sit_dur=sit_dur)
+        v, f = state(t); return _ctx(v, ps, L=L, S=S, thigh=thigh, hand=hand, gait=gait, fd=-1 if f else 1, seat=seat, sit_dur=sit_dur, seat_drop=seat_drop)
     def posef(j, c, tau, T):
         nm_, _, arg_ = W[j][0].partition(":")
         if antd[j]: c = dict(c, ant=antd[j])
@@ -1219,7 +1297,7 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
                 xx = p.get("x"); p = _mix(posef(i - 1, c2, s1 - s0, s1 - s0), p, _rp(tau, 0, 0.35))
                 if xx is None: p.pop("x", None)
         hp = hold_at(t)
-        if hp and nm not in ("give", "take", "umbrella_open", "stir"): p = _hold(c, p, hp)
+        if hp and nm not in ("give", "take", "umbrella_open", "stir", "carry"): p = _hold(c, p, hp)
         xa = p["x"] if "x" in p else xs[i]
         parts = ["torso", "head"] + [f"{n}_{s}" for n in ("arm_upper", "arm_lower", "hand", "leg_upper", "leg_lower") for s in (c["A"], c["B"])]
         pose = {n: round(DES(p.get(n, 0.0)), 2) for n in parts}
@@ -1267,6 +1345,8 @@ def act(actions, dur, *, char, x, floor_y, S, h2f, view="side", thigh=175.0, sta
         elif nm_ == "fall": hits.append(round(t0 + a0 + min(0.35, 0.25 * T_), 3))
         elif nm_ == "slip": hits.append(round(t0 + a0 + min(0.4, 0.3 * T_), 3))
         elif nm_ == "recoil": hits.append(round(t0 + a0, 3))
+        elif nm_ == "moon_jump": hits.append(round(t0 + a0 + _mj_air(T_), 3))
+        elif nm_ == "trip": hits += [round(t0 + _trip_ph(T_)[0], 3), round(t0 + _trip_ph(T_)[1], 3)]
     return {"actor": actor, "attach": att, "sit": sit, "windows": W, "beats": beats, "hits": hits}
 
 

@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":9.0,"actors":[],"fx":[],"post_fx":[{"type":"power_up","seed":39,"t0":1.0,"t1":3.0,"n":5,"dark":0.3},{"type":"text","text":"الخلل","t0":4.0,"t1":7.5,"y":905,"size":96}],"bg_image":"media/plates/module_wide.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0},{"t":9.0,"x":0.0,"y":540.0,"zoom":1.06,"ease":"io"}]}

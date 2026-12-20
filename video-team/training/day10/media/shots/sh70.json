@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":10.5,"actors":[],"fx":[],"post_fx":[{"type":"stars_twinkle","seed":101,"n":70,"ymax":0.4}],"bg_image":"media/plates/surface_low.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.0},{"t":10.5,"x":0.0,"y":540.0,"zoom":1.06,"ease":"io"}]}

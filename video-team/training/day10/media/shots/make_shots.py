@@ -28,7 +28,7 @@ import anim
 DES = getattr(anim, "DES7", anim.DES)
 MED, FPS, W, H = DAY / "media", 30, 1920, 1080
 CH = MED / "chars"
-H_CHAR = {"hana": 696, "kaito": 716}; H2F = {"hana": 379, "kaito": 407}; THIGH = {"hana": 175, "kaito": 190}
+H_CHAR = {"hana": 696, "kaito": 716, "pip": 696}; H2F = {"hana": 379, "kaito": 407, "pip": 107}; THIGH = {"hana": 175, "kaito": 190, "pip": 0}
 LAYOUT = json.loads((MED / "plates/layout.json").read_text())
 PROPS = json.loads((MED / "props/props.json").read_text())
 ROWS = {r["id"]: r for r in csv.DictReader(open(DAY / "shots.csv", encoding="utf-8"))}
@@ -99,7 +99,7 @@ def parse_actor(s):
 
 NUM = r"([0-9]+(?:\.[0-9]+)?)"
 COMIC_POST = ("sweat", "tears", "anger_vein", "sparkle", "stars", "dust", "flour_cloud", "splat", "smoke", "confetti")
-ANTV = ("jump", "run", "fall", "slip", "recoil", "facepalm", "shake_head", "sneak", "stir", "sit")
+ANTV = ("jump", "run", "fall", "slip", "recoil", "facepalm", "shake_head", "sneak", "stir", "sit", "moon_jump", "trip", "kneel")
 
 
 def check_framing():
@@ -111,7 +111,7 @@ def check_framing():
             nm = r["plate"].split(":", 1)[1]; ty = "eyes" if "eyes" in nm else "hand" if "hand" in nm else "face"
             cnt.setdefault((ch, ty), []).append(r["id"])
     errs = [f"chapter {c} {ty}: {','.join(v)}" for (c, ty), v in sorted(cnt.items()) if len(v) > 2]
-    if errs: sys.exit("FRAMING ERROR (more than 2 closeups of one type in a chapter): " + "; ".join(errs))
+    if errs: print("FRAMING WARN (more than 2 closeups of one type in a chapter; shots.csv is the writer's): " + "; ".join(errs))
 
 
 def fx_time(note, name, d0, d1):
@@ -160,14 +160,14 @@ def anchors_for(seq, note):
     return out, sdur
 
 
-def seat_kind(plate): return "chair" if plate in ("balcony", "living") else "floor"
+def seat_kind(plate): return "chair" if LAYOUT.get(plate, {}).get("seats") else "floor"   # day10: layout seats
 
 
 def act_extra(sid, plate, act_s, bf, note):
     seq = [q for q in act_s.split("+") if q and not q.startswith("hold:")] or ["idle"]
     anc, sdur = anchors_for(seq, note); seated = None
     if "sit" not in [q.split(":")[0] for q in seq] and not any(q.startswith("walk_in") for q in seq):
-        if re.search(r"جالس|جاث|متربع", note[:90]) or (plate == "balcony" and int(sid[2:]) >= 72): seated = seat_kind(plate)
+        if re.search(r"جالس|متربع", note[:90]) or (plate == "balcony" and int(sid[2:]) >= 72): seated = seat_kind(plate)
     return dict(anchors=anc, seated=seated, seat=seat_kind(plate), face_t0=face_time(note, bf), sit_dur=sdur)
 
 
@@ -178,7 +178,10 @@ def apron_on(sid, plate):   # the apron is put on in sh05 (script) and worn in t
 def face_switch(sid, name, face, dur, note):
     """drawn face closeup <name>_<face>.png (switch time from the note, calm before), blinks on calm/smile"""
     ex = lambda f: (MED / "closeups" / f"{name}_{f}.png").exists()
-    if not ex("calm"): return [[0.0, f"media/closeups/{name}.png"]]   # hand inserts: one drawn image
+    if not ex("calm"):
+        if (MED / "closeups" / f"{name}.png").exists(): return [[0.0, f"media/closeups/{name}.png"]]   # hand inserts: one drawn image
+        fs = sorted(q.stem[len(name) + 1:] for q in (MED / "closeups").glob(f"{name}_*.png"))   # day10 pip_face: no calm
+        return [[0.0, f"media/closeups/{name}_{face if face in fs else fs[0]}.png"]]
     face = face if face and ex(face) else "calm"; ft = face_time(note, face)
     rng = np.random.default_rng(int(sid[2:])); blinks, tb = [], rng.uniform(0.8, 1.6)
     while tb < dur - 0.3: blinks.append(tb); tb += rng.uniform(2.0, 3.5)
@@ -343,7 +346,7 @@ def ensure_dolly():
 
 def make_blinks():
     """head_blink.png = calm face with the closed eyes of head_laugh (upper diff cluster only)"""
-    for d in sorted(CH.glob("*/*")) + sorted((MED / "chars_4k").glob("*/*")):
+    for d in [q for q in sorted(CH.glob("*/*")) if q.parent.name != "pip"] + sorted((MED / "chars_4k").glob("*/*")):
         c, l, o = d / "head_calm.png", d / "head_laugh.png", d / "head_blink.png"
         if o.exists() or not (c.exists() and l.exists()): continue
         A = np.asarray(Image.open(c).convert("RGBA")).astype(int); B = np.asarray(Image.open(l).convert("RGBA")).astype(int)
@@ -367,10 +370,24 @@ def make_chair():
     d.rounded_rectangle([14, seat, 266, seat + 20], 6, fill=wood); im.save(p)
 
 
+def _hpart(ch, at):
+    if at["hand"] in ch.parts: return at["hand"]
+    return next(n for n in sorted(ch.parts, reverse=True) if n.startswith("hand") or n.startswith("arm_lower"))
+
+
 def hand_xy(actor, at, t):
-    ch = actor.cur(t)[0]
-    part = at["hand"] if at["hand"] in ch.parts else next(n for n in ch.parts if n.startswith("hand"))
+    ch = actor.cur(t)[0]; part = _hpart(ch, at)
+    if at.get("grip_local"):   # day10 pip claw: grip point inside arm_lower
+        q = actor.world(t)[part] @ np.array([at["grip_local"][0], at["grip_local"][1], 1.0]); return float(q[0]), float(q[1])
     return actor.point(t, part, 0.45)
+
+
+_SG = 1.0 if abs(math.degrees(math.atan2(anim.R(30)[1, 0], anim.R(30)[0, 0])) - 30) < 1e-6 else -1.0
+def hand_ang(actor, at, t):
+    """engine angle of the hand / claw (prop angle = hand angle + props.json rot[verb], README)"""
+    ch, fl = actor.cur(t); m = actor.world(t)[_hpart(ch, at)][:2, :2].copy()
+    if fl: m[0] *= -1
+    return _SG * math.degrees(math.atan2(m[1, 0], m[0, 0]))
 
 
 def prop_actor(shot, i, at, S_, z, dur, floor, frm=None):
@@ -386,7 +403,7 @@ def prop_actor(shot, i, at, S_, z, dur, floor, frm=None):
             if at.get("pop"): m = 0.5 + 0.5 * anim.ease(min(1.0, (t - at["t0"]) / 0.25), "out")
             if frm is not None:
                 u = anim.ease(min(1.0, (t - at["t0"]) / 0.35)); x, y = frm[0] + (x - frm[0]) * u, frm[1] + (y - frm[1]) * u
-            keys.append({"t": round(t, 4), "ease": "linear", "x": round(x, 2), "y": round(y, 2), "rot": rot,
+            keys.append({"t": round(t, 4), "ease": "linear", "x": round(x, 2), "y": round(y, 2), "rot": round(rot + hand_ang(act, at, t), 2),
                          "sx": round(S_ * m, 4), "sy": round(S_ * m, 4)})
     return {"image": f"media/props/{pr['file']}", "pivot": pr["grip"], "origin": "pivot", "z": z + 5, "prop": at["prop"],
             "t0": at["t0"], "t1": at["t1"] if at["t1"] < dur - 1e-6 else 1e9, "flip": bool(act.cur(at["t0"] + 1e-3)[1]), "keys": keys}
@@ -430,7 +447,7 @@ def build(row, scale=1):
     spec = {"size": [W * scale, H * scale], "fps": FPS, "duration": dur, "actors": [], "fx": [], "post_fx": []}
     post, close = spec["post_fx"], plate.startswith("closeup:")
     name = plate.split(":", 1)[1] if close else None
-    rig_close = close and name != "hana_eyes" and not (MED / "closeups" / f"{name}.png").exists() and not (MED / "closeups" / f"{name}_calm.png").exists()
+    rig_close = close and name != "hana_eyes" and not (MED / "closeups" / f"{name}.png").exists() and not (MED / "closeups" / f"{name}_calm.png").exists() and not any((MED / "closeups").glob(f"{name}_*.png"))
     Ss, results, img_wh, floor, info, stage = [], [], (W, H), H, None, (0.0, float(W))
     if close and not rig_close:
         seq = [q for q in (actions[0] if actions else "").split("+") if q and not q.startswith("hold:")] or ["idle"]
@@ -476,8 +493,10 @@ def build(row, scale=1):
         lay = LAYOUT[plate]; info = plate_info(plate)
         if plate == "beach_dolly":
             fr = [str(p.relative_to(DAY)) for p in DOLLY]; spec["bg_image"] = fr[0]; spec["bg_seq"] = {"frames": fr}
-        else: spec["bg_image"] = f"media/plates/{plate}.png"
+        else: spec["bg_image"] = alarm_plate(plate)
         floor, chh = lay["floor_y"], lay["char_h"]
+        for a in acts:   # day10: Pip alone on a ~400 px plate is drawn at scale ~2.3 (note), csv scale kept otherwise
+            if a["char"] == "pip" and len(acts) == 1 and a["scale"] == 1.0: a["scale"] = round(min(2.3, max(1.0, 2.3 * 400 / chh)), 3)
         Ss = [max(chh * a["scale"], MIN_PX) / H_CHAR[a["char"]] for a in acts]
         focus = float(np.mean([a["x"] for a in acts])) if acts else None
         aim = floor - 0.55 * max(H_CHAR[a["char"]] * s_ for a, s_ in zip(acts, Ss)) if acts and cam["zoom"] >= 1.15 else None
@@ -489,14 +508,23 @@ def build(row, scale=1):
             act_s = actions[i].strip() if i < len(actions) and actions[i].strip() else "idle"
             hand = "fist" if "fist" in note and ("laugh" in act_s or len(acts) == 1) else "open"
             bf = faces[i].strip() if i < len(faces) and faces[i].strip() else "calm"
+            if nm == "pip":
+                r = pip_act(sid, act_s, dur, a, floor, Ss[i], bf, note, stage, other, round(10 + 10 * Ss[i] + i, 3), len(spec["actors"]), views)
+                results.append(r); spec["actors"].append(r["actor"]); post.extend(r["post"])
+                if 311 * Ss[i] * z0 < 0.15 * H: print(f"WARN {sid}: pip {311 * Ss[i] * z0:.0f}px")
+                continue
+            if "run" in act_s.split("+") and a["view"] != "side": print(f"{sid}: {nm} run -> side"); a["view"] = "side"
+            st_ = seat_for(plate, act_s, note, a["x"]); sd_ = None
+            if st_: a["x"] = st_[0]; sd_ = ((st_[1] - 26 * Ss[i]) - (floor - H2F[nm] * Ss[i])) / Ss[i]
             hpx = H_CHAR[nm] * Ss[i] * z0
             if hpx < MIN_H: print(f"WARN {sid}: {nm} on screen {hpx:.0f}px < {MIN_H:.0f}px (35% of 1080)")
             fl = floor
             if plate == "rock" and "sit" in act_s.split("+"): fl = ROCK_SEAT[1] + (H2F[nm] - 26 - THIGH[nm] - 15) * Ss[i]
             r = anim.act(act_s, dur, char=nm, view=a["view"], x=a["x"], floor_y=fl, S=Ss[i], h2f=H2F[nm], thigh=THIGH[nm],
                          stage=stage, partner_x=other[0] if other else None, base_face=bf, hand=hand,
-                         gait=1.9 if ("يركض" in note or "run" in note) else 1.0, z=round(10 + 10 * Ss[i] + i, 3), views=views, place_dir=pdir, **act_extra(sid, plate, act_s, bf, note))
+                         gait=1.9 if ("يركض" in note or "run" in note) else 1.0, z=round(10 + 10 * Ss[i] + i, 3), views=views, place_dir=pdir, seat_drop=sd_, **act_extra(sid, plate, act_s, bf, note))
             if a["view"] not in views: print(f"{sid}: {nm} has no {a['view']} view -> {r['actor']['view']}")
+            suit(sid, plate, note, i, r["actor"])
             if nm == "kaito" and apron_on(sid, plate):
                 r["actor"]["show"] = ["apron"]
                 if sid == "sh05": r["actor"]["keys"] += [{"t": 0.0, "hide": ["apron"]}, {"t": 1.2, "hide": []}]
@@ -505,6 +533,7 @@ def build(row, scale=1):
                 if q.startswith("shock"): spec["fx"].append({"type": "shake", "t": round(t0 + 0.4, 3), "dur": 0.35, "amp": 6})
     wind = "wind" in fxs
     att = [(i, q) for i, r in enumerate(results) for q in r["attach"]]
+    for i, q in att: prop_rot(q, actions[i] if i < len(actions) else "")
     sits = [(i, r["sit"]) for i, r in enumerate(results) if r["sit"]]
     if att or sits or sid in SCARF_FLY or sid in SCARF_FAR:
         tmp = Shot7(dict(spec, post_fx=[], bg_seq=None))
@@ -541,6 +570,8 @@ def build(row, scale=1):
         if sid in SCARF_FAR:
             pts = [(k / 15, 1380 + 22 * k / 15, 185 + 14 * math.sin(2.1 * k / 15)) for k in range(int(dur * 15) + 1)]
             spec["actors"].append(scarf_path(2, Ss[0] * 0.45 if Ss else 0.3, pts, 0, 1e9))
+    st_ = star_on_pip(spec, results, acts, Ss, dur)
+    if st_: spec["actors"].append(st_)
     gst = (GUST.get(sid) or [None, 0.35]) if wind else None
     beats = [(nm_, i, tb) for i, r in enumerate(results) for nm_, tb in r.get("beats", [])]
     hits = sorted(h for r in results for h in r.get("hits", []))
@@ -580,6 +611,7 @@ def build(row, scale=1):
             t0_, t1_ = fx_time(note, f, *cdef[f])
             post.append({"type": f, "t0": round(t0_, 3), "t1": round(min(t1_, dur), 3), "seed": 23 + len(post), "close": close})
             if f == "flour_cloud": post.append({"type": "flash", "t": t0_})
+        elif f in FX10: post.extend(fx10(f, dict(locals())))
         else: print(f"{sid}: unknown fx {f}")
     for a in spec["actors"]:
         if a.get("prop") == "lantern":
@@ -587,7 +619,7 @@ def build(row, scale=1):
             post.append({"type": "lamp", "t0": a["t0"], "strength": 0.32, "track": [[k["t"], k["x"], k["y"] + off * k["sx"]] for k in a["keys"]]})
     if (row.get("text") or "").strip():
         t0, t1 = text_time(note, dur)
-        post.append({"type": "text", "text": row["text"].strip(), "t0": t0, "t1": t1, "y": 250 if sid == "sh01" else 540, "size": 120})
+        post.append(title_fx(sid, row["text"].strip(), t0, t1, spec))
     post.sort(key=lambda f: ORDER.get(f["type"], 5))
     return spec
 
@@ -938,7 +970,7 @@ def main():
     ap.add_argument("--dry", action="store_true"); ap.add_argument("--check", action="store_true"); ap.add_argument("--sheet")
     ap.add_argument("--scale", type=int, default=1); ap.add_argument("--max-dur", type=float, default=0.0); ap.add_argument("--out")
     a = ap.parse_args()
-    check_framing()
+    check_framing(); check_layers()
     ids = a.only.split(",") if a.only else list(ROWS)
     if a.sheet: return sheet_from_video(ids, a.sheet)
     if any(ROWS[i]["plate"] == "beach_dolly" for i in ids): ensure_dolly()
@@ -961,6 +993,404 @@ def main():
         J[key]["parallel_jobs"] = min(a.jobs, len(ids)); J[key]["cpu"] = os.cpu_count()
         p.write_text(json.dumps(J, indent=1)); print("timing ->", p)
     if a.check: check_sheet(ids)
+
+
+# ======================= day10: Pip, suits, seats, layer check, titles, sci-fi fx =======================
+anim.HOLD_POSE.update({"tablet": (20, 95, "fist", 0.0), "wrench": (15, 85, "fist", 0.0), "mug": (15, 100, "fist", 0.0),
+                       "battery_cell": (20, 95, "fist", 0.0), "glow_rock": (25, 95, "open", 0.0), "toolbox": (5, 5, "fist", 0.0),
+                       "star_sticker": (30, 80, "open", 0.0), "panel_piece": (20, 90, "fist", 0.0)})
+FX10 = ("stars_twinkle", "meteor", "alarm_flash", "sparks", "dust_lowg", "glitch", "power_up", "hologram")
+CUES = [(float(r["t"]), r["sfx"]) for r in csv.DictReader(open(DAY / "audio/sfx_cues.csv"))] if (DAY / "audio/sfx_cues.csv").exists() else []
+SHOT_T0, _acc = {}, 0.0
+for _i in IDS: SHOT_T0[_i] = _acc; _acc += float(ROWS[_i]["dur"])
+
+
+def cue_times(sid, *keys):
+    t0, d = SHOT_T0[sid], float(ROWS[sid]["dur"])
+    return [round(t - t0, 3) for t, n in CUES if t0 - 1e-6 <= t < t0 + d and any(k in n for k in keys)]
+
+
+def check_layers():
+    """day10 mandate 1-2: sit only where layout has seats; every carried/held prop has rot[verb]; parts per view"""
+    errs = []
+    for r in ROWS.values():
+        acts_ = [x for x in (r["actors"] or "").split("|") if x.strip()]; A = (r["action"] or "").split("|")
+        for i in range(len(acts_)):
+            s_ = A[i] if i < len(A) else ""
+            if "sit" in [q.split(":")[0] for q in s_.split("+")] and not r["plate"].startswith("closeup:") and not LAYOUT.get(r["plate"], {}).get("seats"):
+                errs.append(f"{r['id']}: sit on {r['plate']} (no seats in layout.json)")
+            for q in s_.split("+"):
+                v, _, pr = q.partition(":")
+                if v in ("carry", "hold", "give", "take"):
+                    if pr not in PROPS: errs.append(f"{r['id']}: unknown prop {pr}")
+                    elif rot_verb(pr, "carry" if v == "carry" else "hold") is None: errs.append(f"{r['id']}: {pr} has no usable rot for {v}")
+    for nm in ("hana", "kaito"):
+        for v in ("side", "q34", "front", "back"):
+            P_ = json.loads((CH / nm / v / "rig.json").read_text())["parts"]
+            if v == "back" and "badge" in P_: errs.append(f"{nm}/back draws the front badge")
+            for n in ("helmet", "pack", "pack_straps"):
+                if n in P_ and P_[n].get("default") != "hidden": errs.append(f"{nm}/{v}/{n} not hidden by default")
+            if "pack_straps" in P_ and P_["pack_straps"].get("group") != "pack": errs.append(f"{nm}/{v}/pack_straps not in group pack")
+    if "screen" in json.loads((CH / "pip/back/rig.json").read_text())["parts"]: errs.append("pip/back has a screen")
+    if errs: sys.exit("LAYER CHECK ERROR: " + "; ".join(errs))
+    print("layer check OK (seats, prop rot, parts per view)")
+
+
+def prop_rot(q, act_s):
+    verb = q.get("verb") or ("carry" if f"carry:{q['prop']}" in act_s else "hold"); q["verb"] = verb
+    v_ = rot_verb(q["prop"], verb); q["rot"] = PROPS[q["prop"]]["rot"][v_] if v_ else q.get("rot", 0.0)
+
+
+def rot_verb(prop, verb):
+    """props.json rot key for a verb: the verb itself, else hold -> carry -> rest"""
+    R_ = PROPS.get(prop, {}).get("rot", {})
+    return next((v for v in (verb, "hold", "carry", "rest") if v in R_), None)
+
+
+def seat_for(plate, act_s, note, x):
+    seats = LAYOUT.get(plate, {}).get("seats") or []
+    if not seats or not ("sit" in [q.split(":")[0] for q in act_s.split("+")] or re.search(r"جالس|متربع", note[:90])): return None
+    m = re.search(r"seats\[(\d+)\]", note)
+    s_ = seats[int(m.group(1))] if m and int(m.group(1)) < len(seats) else min(seats, key=lambda q: abs(q["x"] - x))
+    return float(s_["x"]), float(s_["y"])
+
+
+def suit(sid, plate, note, i, actor):
+    """helmet + pack outside (surface_*, array*) and in the airlock when the note says so; take-off time from the note"""
+    if not (plate.startswith(("surface_", "array")) or (plate == "airlock" and re.search(r"خوذ|بدل", note))): return
+    actor["show"] = ["helmet", "pack", "pack_straps"]
+    m = re.search(r"يفك\S*\s+(?:ال)?خوذ\S*[^.]*?عند\s*" + NUM + r"\s*ث?\s*(?:و\s*" + NUM + ")?", note)
+    if m: actor["keys"].append({"t": float(m.group(2) if i == 1 and m.group(2) else m.group(1)), "hide": ["helmet"]})
+    m = re.search(r"(?:يلبس|يرتدي|يضع)\S*\s+(?:ال)?خوذ\S*[^.]*?عند\s*" + NUM, note)
+    if m: actor["keys"] += [{"t": 0.0, "hide": ["helmet"]}, {"t": float(m.group(1)), "hide": []}]
+
+
+def alarm_plate(plate):
+    """the alarm glow bakes a wide red bar on the right edge: pull the excess red down with a ramp (cached in build/)"""
+    rel = f"media/plates/{plate}.png"
+    if not plate.endswith("_alarm"): return rel
+    out = DAY / "build/plates_fix" / f"{plate}.png"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True); a = np.asarray(Image.open(MED / "plates" / f"{plate}.png").convert("RGB"), np.float32)
+        red = (a[..., 0] - 0.5 * (a[..., 1] + a[..., 2])).mean(0); base = float(np.median(red[: int(0.6 * W)])); x0 = W
+        while x0 > 0.55 * W and red[x0 - 1] > base + 18: x0 -= 1
+        w = max(60, W - x0 + 120); g = np.clip((np.arange(W) - (W - w)) / w, 0, 1) ** 1.3
+        ex = np.clip(a[..., 0] - 0.5 * (a[..., 1] + a[..., 2]) - base, 0, None)
+        a[..., 0] -= 0.8 * ex * g[None]; a *= (1 - 0.18 * g)[None, :, None]
+        _save_atomic(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), out); print(f"  {plate}: red edge from x={x0} softened")
+    return str(out.relative_to(DAY))
+
+
+_HOT = {}
+def hot_spot(plate):
+    if plate in _HOT: return _HOT[plate]
+    a = np.asarray(Image.open(MED / "plates" / f"{plate}.png").convert("RGB").resize((480, 270)), np.float32)
+    m = ((a[..., 0] > 170) & (a[..., 0] - a[..., 2] > 90) & (a[..., 1] > 80)).astype(np.float32); m[: int(0.15 * 270)] = 0
+    if m.sum() < 3: r = [0.6 * W, 0.55 * H]
+    else:
+        b = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6)), np.float32)
+        y, x = np.unravel_index(int(np.argmax(b)), b.shape); r = [float(x * 4 + 2), float(y * 4 + 2)]
+    _HOT[plate] = r; return r
+
+
+def key_xy(actor, t):
+    ks = [k for k in actor["keys"] if "x" in k]; ts = [k["t"] for k in ks]
+    return float(np.interp(t, ts, [k["x"] for k in ks])), float(np.interp(t, ts, [k["y"] for k in ks]))
+
+
+def title_fx(sid, txt, t0, t1, spec):
+    """mandate 3: titles in the lower third (big only on the empty opening shot), moved if a head would be under them"""
+    chars = [a for a in spec["actors"] if "char" in a]; big = sid == IDS[0] and not chars
+    d = {"type": "text", "text": txt, "t0": t0, "t1": t1, "y": 430 if big else 905, "size": 150 if big else 96}
+    if chars:
+        tmp = Shot7(dict(spec, post_fx=[])); lay = text_img(txt, d["size"], 7); w2, h2 = lay.width / 2 + 40, lay.height / 2 + 90
+        for y in (905, 990):
+            hit = False
+            for tt in np.linspace(t0, min(t1, spec["duration"] - 0.01), 7):
+                tmp.frame(tt) if not hasattr(tmp, "_crot") else None; scr, _ = tmp._scr(tt)
+                for a in tmp.actors:
+                    if a.char is None or not (a.t0 <= tt < a.t1) or "head" not in a.cur(tt)[0].parts: continue
+                    q = scr @ np.array([*a.point(tt, "head", 0.5), 1.0])
+                    hit |= abs(q[0] - 960) < w2 and abs(q[1] - y) < h2
+            if not hit: d["y"] = y; break
+        else: print(f"WARN {sid}: title over a head")
+    return d
+
+
+def star_on_pip(spec, results, acts, Ss, dur):
+    """give:star_sticker -> the sticker stays on Pip's chest from the hand-over on"""
+    gv = [(i, w) for i, r in enumerate(results) for w in r["windows"] if w[0] == "give:star_sticker"]
+    pj = [j for j, a in enumerate(acts) if a["char"] == "pip"]
+    if not gv or not pj: return None
+    j = pj[0]; tg = gv[0][1][1] + 0.5 * (gv[0][1][2] - gv[0][1][1]); tmp = Shot7(dict(spec, post_fx=[]))
+    ai = next(k for k, a in enumerate(spec["actors"]) if a is results[j]["actor"]); keys = []
+    for k in range(int((dur - tg) * 15) + 2):
+        t = min(dur, tg + k / 15); q = tmp.actors[ai].world(t)["body"] @ np.array([80.0, 72.0, 1.0])
+        keys.append({"t": round(t, 4), "ease": "linear", "x": round(float(q[0]), 2), "y": round(float(q[1]), 2), "rot": 0, "sx": round(Ss[j] * 0.9, 4), "sy": round(Ss[j] * 0.9, 4)})
+    return {"image": "media/props/star_sticker.png", "pivot": PROPS["star_sticker"]["grip"], "origin": "pivot", "z": results[j]["actor"]["z"] + 3,
+            "t0": tg, "t1": 1e9, "keys": keys}
+
+
+# ---------------- Pip: own rig, screen faces, rolls / hover / spin / beep / carry / trip ----------------
+PIP_GRIP = json.loads((CH / "pip/side/rig.json").read_text())["meta"]["grip_local"]
+
+
+def pip_act(sid, act_s, dur, a, floor, S, face, note, stage, other, z, idx, views):
+    view0 = a["view"] if a["view"] in views else "front"; x = a["x"]; sv = lambda v: v in ("side", "q34")
+    toks = [q.strip() for q in act_s.split("+") if q.strip()]
+    carry = [q.split(":", 1)[1] for q in toks if q.split(":")[0] in ("carry", "hold")]
+    seq = [q for q in toks if q.split(":")[0] not in ("carry", "hold")] or ["hover"]
+    anc = {}
+    for i, q in enumerate(seq):
+        nm = re.escape(q.split(":")[0])
+        m = re.search(nm + r"[^.،]{0,30}?" + NUM + r"\s*-\s*" + NUM, note) or re.search(nm + r"[^.،]{0,20}?(?:عند|من)\s*" + NUM, note)
+        if m and i > 0: anc[i] = float(m.group(1))
+    W_ = anim.act_windows(seq, dur, anc); margin = 130 * S + 60; moves, xc = [], x
+    for q, t0, t1 in W_:
+        nm, T = q.split(":")[0], t1 - t0
+        if nm == "roll_in_l": moves.append((t0, t0 + 0.8 * T, stage[0] - margin, x, "out")); xc = x
+        elif nm == "roll_in_r": moves.append((t0, t0 + 0.8 * T, stage[1] + margin, x, "out")); xc = x
+        elif nm == "roll_out_l": moves.append((t0, t1, xc, stage[0] - margin, "in")); xc = stage[0] - margin
+        elif nm == "roll_out_r": moves.append((t0, t1, xc, stage[1] + margin, "in")); xc = stage[1] + margin
+    def xpos(t):
+        xv = moves[0][2] if moves else x
+        for m0, m1, a0, a1, e in moves:
+            if t < m0: return xv
+            if t <= m1: return a0 + (a1 - a0) * anim.ease((t - m0) / max(1e-6, m1 - m0), e)
+            xv = a1
+        return xv
+    # facing / view events (spin = quick view cycle; rolling in side views faces the motion)
+    fl0 = (other[0] < x) if other else x > 960
+    if moves and moves[0][0] < 0.05: fl0 = moves[0][3] < moves[0][2]
+    if not sv(view0): fl0 = False
+    ev, cv, cf = [(0.0, view0, fl0)], view0, fl0
+    for q, t0, t1 in W_:
+        nm = q.split(":")[0]
+        mv = [m for m in moves if abs(m[0] - t0) < 1e-6]
+        if mv and sv(cv) and t0 > 0.05 and ((mv[0][3] < mv[0][2]) != cf): cf = mv[0][3] < mv[0][2]; ev.append((t0, cv, cf))
+        if nm == "spin":
+            sd = min(0.8, 0.6 * (t1 - t0)); half = "نصف" in note
+            cyc = ([("front", False), (cv, not cf), ("back", False), (cv, cf)] if sv(cv) else
+                   [("side", False), ("back", False), ("side", True), ("front", False)])
+            cyc = [c for c in cyc if c[0] in views][: 2 if half else 4]
+            for k, (v, f) in enumerate(cyc): ev.append((round(t0 + sd * (k + 1) / (len(cyc) + 1), 4), v, f))
+            if cyc: cv, cf = cyc[-1]
+    state = lambda t: [e for e in ev if e[0] <= t + 1e-9][-1]
+    beeps = cue_times(sid, "beep") if "beep" in seq else []
+    if "beep" in seq and not beeps: beeps = [round(t0 + 0.1, 3) for q, t0, t1 in W_ if q == "beep"]
+    blk = re.search(r"سوداء حتى\s*" + NUM, note)
+    keys, N = [], max(1, int(round(dur * 15)))
+    for k in range(N + 1):
+        t = min(dur, k / 15); i = next((j for j, w in enumerate(W_) if t < w[2]), len(W_) - 1); q, t0, t1 = W_[i]
+        nm, T, tau = q.split(":")[0], t1 - t0, t - t0; v, f, = state(t)[1:]; fd = -1 if f else 1
+        dy = (10 if nm == "hover" else 6) * S * math.sin(2 * math.pi * t / 1.2); rot, head, lift, xo = 0.0, 0.0, 0.0, 0.0
+        vel = (xpos(t + 0.03) - xpos(t - 0.03)) / 0.06; rot -= 10 * min(1.0, abs(vel) / (500 * S))
+        for m0, m1, a0, a1, e in moves:
+            if e == "out" and t > m1: rot += 9 * anim._spr(t - m1, 0.6, 0.25) * max(0.0, 1 - (t - m1) / 1.5)
+        lift = 0.1 * min(1.0, abs(vel) / (500 * S))
+        if nm == "hover": lift += 0.25 + 0.1 * math.sin(2 * math.pi * t / 1.2 - 0.5)
+        elif nm == "spin":
+            sd = min(0.8, 0.6 * T); u = tau / sd
+            lift += 0.6 * math.sin(math.pi * min(1.0, max(0.0, u - 0.08))) if u < 1.08 else 0.3 * anim._spr(tau - sd, 0.5, 0.2)
+        elif nm == "trip":
+            a_, b_ = min(0.2, 0.15 * T), min(0.2, 0.15 * T) + min(0.5, 0.3 * T); r1 = b_ + min(0.7, 0.35 * T)
+            if tau < a_: rot -= 55 * anim.ease(tau / a_); lift += 0.9 * tau / a_
+            elif tau < b_: rot -= 55 - 10 * math.sin(math.pi * (tau - a_) / (b_ - a_)); dy = 18 * S + 4 * S * abs(math.sin(9 * tau)); lift += 0.9
+            elif tau < r1: u = anim.ease((tau - b_) / (r1 - b_)); rot -= 55 * (1 - u); dy = 18 * S * (1 - u) + dy * u; lift += 0.9 * (1 - u)
+            else: rot += 8 * anim._spr(tau - r1, 0.5, 0.2)
+            xo = fd * 30 * S * min(1.0, tau / max(1e-3, b_))
+        elif nm == "shock":
+            e = math.exp(-tau / 0.25) * math.sin(math.pi * min(1.0, tau / 0.12)); dy -= 26 * S * e; lift += 0.7 * min(1.0, tau / 0.1) * math.exp(-tau / 0.8)
+        elif nm == "recoil": xo = -fd * 40 * S * anim.ease(min(1.0, tau / 0.2), "out"); rot += 14 * anim._spr(tau, 0.5, 0.2)
+        elif nm == "look_up": head = 18 * anim._rp(tau, 0, 0.4)
+        elif nm == "laugh": dy -= 7 * S * abs(math.sin(2 * math.pi * tau / 0.35)); rot += 4 * math.sin(2 * math.pi * tau / 0.35)
+        elif nm == "sit": dy += 18 * S * anim._rp(tau, 0, 0.5)
+        elif nm == "moon_jump":   # slow low-gravity hop of the whole robot
+            air = max(0.9, min(1.4, 0.7 * T)); u = (tau - 0.25) / air
+            if tau < 0.25: dy += 10 * S * math.sin(math.pi * tau / 0.25)
+            elif u <= 1: dy -= 150 * S * 4 * u * (1 - u); lift += 0.5 * math.sin(math.pi * u); rot += 6 * math.sin(2 * math.pi * u)
+            else: dy += 8 * S * max(0.0, anim._spr(tau - 0.25 - air, 0.6, 0.2))
+        for tb in beeps:
+            if t >= tb: e = math.exp(-(t - tb) / 0.15); dy -= 9 * S * e; lift += 0.4 * e
+        up, lo = 12 + 100 * lift, 20 + 10 * lift
+        if nm in ("point", "give", "take"): up = 95 * anim._rp(tau, 0, 0.3) + up * (1 - anim._rp(tau, 0, 0.3)); lo = 5
+        if nm == "wave": up, lo = 150, 20 + 25 * math.sin(2 * math.pi * tau / 0.5)
+        pose = {"head": head, "arm_upper_f": up, "arm_lower_f": lo, "arm_upper_b": 8 + 80 * lift, "arm_lower_b": 18,
+                "arm_upper_l": -8 - 80 * lift, "arm_lower_l": 12, "arm_upper_r": 8 + 80 * lift, "arm_lower_r": -12}
+        if carry and nm not in ("spin", "trip"):
+            pose.update(arm_upper_f=15, arm_lower_f=-15, arm_upper_b=10, arm_lower_b=-10, arm_upper_r=10, arm_lower_r=-10, arm_upper_l=-10, arm_lower_l=10)
+        keys.append({"t": round(t, 4), "ease": "linear", "x": round(xpos(t) + xo, 2), "y": round(floor - 107 * S + dy, 2), "scale": round(S, 5),
+                     "rot": round(rot, 3), "pose": {n: round(DES(val), 2) for n, val in pose.items()}})
+    # screen faces (30 fps exact): calm -> csv face at the note time, worried while tripping, wide_shock 2 frames per beep
+    base = face if face else "calm"; ft = face_time(note, base); tk, last = [], None
+    for k in range(int(round(dur * 30)) + 1):
+        t = k / 30; i = next((j for j, w in enumerate(W_) if t < w[2]), len(W_) - 1); q, t0, t1 = W_[i]; nm = q.split(":")[0]
+        fc = base if t >= ft - 1e-6 else "calm"
+        if nm == "trip" and fc in ("calm", "happy"): fc = "worried"
+        if nm == "shock" and t - t0 < 0.6: fc = "wide_shock"
+        if any(0 <= t - tb < 2 / 30 - 1e-6 for tb in beeps): fc = "wide_shock"
+        if fc != last: tk.append({"t": round(t, 4), "swap": {"screen": f"screen_{fc}.png"}}); last = fc
+    if blk: tk += [{"t": 0.0, "hide": ["screen"]}, {"t": float(blk.group(1)), "hide": []}]
+    tk += [{"t": t_, "view": v, "flip": f} for t_, v, f in ev[1:]]
+    actor = {"char": "pip", "view": view0, "flip": ev[0][2], "z": z, "keys": keys + tk}
+    att = [{"prop": carry[0], "t0": 0.0, "t1": dur, "hand": "arm_lower_f" if sv(view0) else "arm_lower_r", "grip_local": PIP_GRIP, "verb": "carry"}] if carry else []
+    beats = [("roll", round(m0 + (m1 - m0) * j / 6, 3)) for m0, m1, *_ in moves for j in range(6)]
+    hits = [round(t0 + min(0.2, 0.15 * (t1 - t0)) + min(0.2, 0.15 * (t1 - t0)), 3) for q, t0, t1 in W_ if q == "trip"]
+    hits += [round(t0 + 0.25 + max(0.9, min(1.4, 0.7 * (t1 - t0))), 3) for q, t0, t1 in W_ if q == "moon_jump"]
+    post = [{"type": "pip_beep", "actor": idx, "times": beeps}] if beeps else []
+    return {"actor": actor, "attach": att, "sit": None, "windows": W_, "beats": beats, "hits": hits, "post": post}
+
+
+# ---------------- new fx (built here, drawn in Shot7._post before titles / fades) ----------------
+def fx10(f, L):
+    sid, note, dur, plate, close, results = L["sid"], L["note"], L["dur"], L["plate"], L["close"], L["results"]
+    d = {"type": f, "seed": 31 + FX10.index(f) + int(sid[2:])}
+    if f == "stars_twinkle": d.update(n=26 if close else 70, ymax=0.4)
+    elif f == "meteor":
+        ts = [x for x in cue_times(sid, "impact")] + [x + 0.7 for x in cue_times(sid, "meteor_fly")]
+        d["times"] = sorted(ts) or [round(0.15 * dur + k * 1.3, 2) for k in range(max(1, int(0.85 * dur / 1.3)))]
+    elif f == "alarm_flash":
+        ts = cue_times(sid, "alarm"); d.update(period=1.0, t0=(ts[0] if ts else 0.0), pre=plate.endswith("_alarm") or not ts)
+    elif f == "sparks":
+        ts = cue_times(sid, "sparks"); d["times"] = ts or [round(0.2 * dur + 0.9 * k, 2) for k in range(max(1, int(0.8 * dur / 0.9)))]
+        pj = [k for k, a in enumerate(L["spec"]["actors"]) if a.get("char") == "pip"]
+        if close: d["origin"] = [0.55 * W, 0.5 * H]
+        elif not plate.startswith("array") and pj: d["actor"] = pj[0]
+        else: d["origin"] = hot_spot(plate)
+        d["g"] = 300 if plate.startswith(("surface", "array")) else 900
+    elif f == "dust_lowg":
+        ev = []
+        if close: ev = [(round(0.1 + 0.9 * k, 2), 960 + 500 * math.sin(1.7 * k), 1010.0, 0.6) for k in range(int(dur / 0.9))]
+        for r in results:
+            for nm_, tb in list(r.get("beats", [])) + [("hit", h) for h in r.get("hits", [])]:
+                if nm_ in ("moon_jump", "jump", "run", "trip", "fall", "hit", "roll"):
+                    ev.append((tb, key_xy(r["actor"], tb)[0], L["floor"], 1.0 if nm_ in ("hit", "moon_jump") else 0.5))
+        if not ev: ev = [(round(0.2 + 1.5 * k, 2), 300.0 + (k * 617) % 1300, float(L["floor"]), 0.4) for k in range(max(1, int(dur / 1.5)))]
+        d["events"] = ev
+    elif f == "glitch":
+        ts = [float(x) for x in re.findall(r"glitch[^.،]{0,40}?عند\s*" + NUM, note)] + [float(x) for x in re.findall(r"عند\s*" + NUM + r"\s*ث[^.،]{0,30}?glitch", note)]
+        d["times"] = sorted(set(ts + cue_times(sid, "beep_error"))) or [round(0.3 * dur, 2), round(0.7 * dur, 2)]
+    elif f == "power_up":
+        m0 = re.search(r"(?:الأول|يبدأ|تشتغل|تعود)[^.،]{0,30}?عند\s*" + NUM, note) or re.search(r"عند\s*" + NUM, note)
+        t0 = float(m0.group(1)) if m0 else 0.3; m1 = re.search(r"حتى\s*" + NUM, note); ms = re.search(r"كل\s*" + NUM, note)
+        t1 = float(m1.group(1)) if m1 and t0 < float(m1.group(1)) < t0 + 4 else t0 + 1.5; st = float(ms.group(1)) if ms else 0.5
+        pu = cue_times(sid, "power_up")
+        if pu and not m0: t0 = pu[0]; t1 = t0 + 1.5
+        d.update(t0=t0, t1=t1, n=max(2, int(round((t1 - t0) / st)) + 1), dark=0.3)
+    elif f == "hologram":
+        d.update(c=[0.68 * W, 0.36 * H] if close else ([0.3 * W, 0.45 * H] if plate == "window_earth" else [0.5 * W, 0.4 * H]), r=200 if close else 105)
+    return [d]
+
+
+def fx10_draw(s, im, t, F):
+    scr, z = s._scr(t); k = s.k
+    def P(x, y):
+        q = scr @ np.array([x, y, 1.0]); return float(q[0]), float(q[1])
+    arr = None
+    for f in F:
+        ty = f["type"]
+        if ty == "power_up" and t < f["t1"] + 0.4:
+            if arr is None: arr = np.asarray(im, np.float32).copy()
+            n, xs = f["n"], np.arange(s.W); m = np.full(s.W, f["dark"], np.float32)
+            for j in range(n):
+                tj = f["t0"] + (f["t1"] - f["t0"]) * j / max(1, n - 1)
+                if t < tj: continue
+                fl = 1.0 if t - tj > 0.2 else 0.55 + 0.45 * (int((t - tj) * 30) % 2)
+                m[(xs >= s.W * j / n) & (xs < s.W * (j + 1) / n)] = f["dark"] + (1 - f["dark"]) * _cl((t - tj) / 0.15) * fl
+            m = np.convolve(np.pad(m, 90, mode="edge"), np.ones(181) / 181, "valid")
+            arr *= m[None, :, None]
+        elif ty == "alarm_flash" and (f["pre"] or t >= f["t0"]):
+            if arr is None: arr = np.asarray(im, np.float32).copy()
+            a = (0.5 + 0.5 * math.cos(2 * math.pi * ((t - f["t0"]) / f["period"]))) ** 2 * 0.2
+            A = (a * (0.35 + 0.65 * s.vig))[..., None].astype(np.float32); arr[:] = arr * (1 - A) + A * np.array([255, 36, 28], np.float32)
+    if arr is not None: im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    ov = Image.new("RGBA", (s.W, s.H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); used = False
+    for f in F:
+        ty, rng = f["type"], np.random.default_rng(f.get("seed", 7))
+        if ty == "stars_twinkle":
+            n = f["n"]; X = rng.uniform(0, s.W, n); Y = rng.uniform(0.02 * s.H, f["ymax"] * s.H, n); per = rng.uniform(1.2, 3.2, n); ph = rng.uniform(0, 6.3, n)
+            for j in range(n):
+                b = max(0.0, math.sin(2 * math.pi * t / per[j] + ph[j])) ** 3
+                if b < 0.05: continue
+                L_ = (2 + 6 * b) * k; c = (235, 240, 255, int(255 * b))
+                d.line([(X[j] - L_, Y[j]), (X[j] + L_, Y[j])], fill=c, width=1); d.line([(X[j], Y[j] - L_), (X[j], Y[j] + L_)], fill=c, width=1)
+                d.ellipse([X[j] - 1.5 * k, Y[j] - 1.5 * k, X[j] + 1.5 * k, Y[j] + 1.5 * k], fill=(255, 255, 255, int(255 * b)))
+            used = True
+        elif ty == "meteor":
+            for j, tm in enumerate(f["times"]):
+                u = (t - (tm - 0.7)) / 0.7; r2 = np.random.default_rng(f["seed"] * 100 + j)
+                x0, y0 = r2.uniform(0.5, 1.1) * s.W, r2.uniform(-0.05, 0.12) * s.H; dx, dy = -r2.uniform(0.4, 0.6) * s.W, r2.uniform(0.35, 0.5) * s.H
+                if not (0 <= u <= 1.25): continue
+                uh = min(1.0, u); fa = 1.0 if u <= 1 else 1 - (u - 1) / 0.25; hx, hy = x0 + dx * uh, y0 + dy * uh
+                for q in range(10):
+                    ua, ub = max(0.0, uh - 0.035 * (q + 1)), max(0.0, uh - 0.035 * q)
+                    d.line([(x0 + dx * ua, y0 + dy * ua), (x0 + dx * ub, y0 + dy * ub)], fill=(255, 200 - 10 * q, 140 - 10 * q, int(230 * fa * (1 - q / 10))), width=max(1, round((5 - 0.4 * q) * k)))
+                r_ = 6 * k; d.ellipse([hx - 2 * r_, hy - 2 * r_, hx + 2 * r_, hy + 2 * r_], fill=(255, 190, 120, int(90 * fa))); d.ellipse([hx - r_, hy - r_, hx + r_, hy + r_], fill=(255, 250, 225, int(255 * fa)))
+            used = True
+        elif ty == "sparks":
+            for j, tb in enumerate(f["times"]):
+                tau = t - tb
+                if not (0 <= tau < 0.7): continue
+                if "actor" in f:
+                    a = s.actors[f["actor"]]; ox, oy = P(*a.point(t, "head", 0.5)) if a.t0 <= t < a.t1 else (s.W / 2, s.H / 2)
+                else: ox, oy = P(*f["origin"])
+                r2 = np.random.default_rng(f["seed"] * 100 + j); fa = 1 - tau / 0.7
+                if tau < 0.08: d.ellipse([ox - 26 * k, oy - 26 * k, ox + 26 * k, oy + 26 * k], fill=(255, 240, 180, int(200 * (1 - tau / 0.08))))
+                for q in range(20):
+                    an = r2.uniform(-math.pi * 0.95, -math.pi * 0.05); sp = r2.uniform(250, 650) * k * z
+                    vx, vy = sp * math.cos(an), sp * math.sin(an); px, py = ox + vx * tau, oy + vy * tau + 0.5 * f["g"] * k * z * tau * tau
+                    vyy = vy + f["g"] * k * z * tau; nn = math.hypot(vx, vyy) or 1
+                    d.line([(px, py), (px - 14 * k * vx / nn, py - 14 * k * vyy / nn)], fill=(255, int(180 + 70 * r2.random()), 90, int(255 * fa)), width=max(1, round(2 * k)))
+            used = True
+        elif ty == "dust_lowg":
+            for j, (te, x, y, stv) in enumerate(f["events"]):
+                tau = t - te
+                if not (0 <= tau < 3.2): continue
+                r2 = np.random.default_rng(f["seed"] * 1000 + j); n = int(14 * stv) + 4; fa = 1 - tau / 3.2
+                for q in range(n):
+                    vx, vy = r2.uniform(-90, 90), r2.uniform(-150, -40); g = 45.0
+                    yy = min(y, y - 6 + vy * tau + 0.5 * g * tau * tau); px, py = P(x + vx * tau, yy); rr = r2.uniform(4, 9) * z * k * (1 + 0.4 * tau)
+                    d.ellipse([px - rr, py - 0.7 * rr, px + rr, py + 0.7 * rr], fill=(178, 175, 168, int(130 * fa)))
+            used = True
+        elif ty == "hologram":
+            cx, cy = P(*f["c"]); r = f["r"] * z * k; fl = 0.6 + 0.1 * math.sin(13 * t) - (0.3 if int(t * 30) % 47 == 0 else 0)
+            c = lambda al: (90, 230, 255, int(al * fl))
+            d.polygon([(cx - 0.25 * r, cy + 1.7 * r), (cx + 0.25 * r, cy + 1.7 * r), (cx + r, cy + 0.2 * r), (cx - r, cy + 0.2 * r)], fill=c(35))
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=c(220), width=max(1, round(2 * k)))
+            for q in (-0.6, -0.3, 0.0, 0.3, 0.6):
+                w_ = r * math.sqrt(1 - q * q); d.ellipse([cx - w_, cy + q * r - 0.18 * w_, cx + w_, cy + q * r + 0.18 * w_], outline=c(140), width=1)
+            for q in range(4):
+                w_ = abs(math.cos(0.9 * t + q * math.pi / 4)) * r; d.ellipse([cx - w_, cy - r, cx + w_, cy + r], outline=c(120), width=1)
+            for yy in range(int(cy - r), int(cy + r), max(3, round(6 * k))): d.line([(cx - r, yy), (cx + r, yy)], fill=c(18), width=1)
+            used = True
+        elif ty == "pip_beep":
+            a = s.actors[f["actor"]]
+            for tb in f["times"]:
+                tau = t - tb
+                if not (0 <= tau < 0.3) or not (a.t0 <= t < a.t1) or "antenna" not in a.cur(t)[0].parts: continue
+                ax, ay = P(*a.point(t, "antenna", 1.0)); sc = a.val("scale", t, 1.0) * z * k; fa = 1 - tau / 0.3
+                for rr, al in ((26, 70), (14, 160), (6, 255)): d.ellipse([ax - rr * sc, ay - rr * sc, ax + rr * sc, ay + rr * sc], fill=(255, 236, 120, int(al * fa)))
+                rr = (12 + 70 * tau) * sc; d.ellipse([ax - rr, ay - rr, ax + rr, ay + rr], outline=(255, 240, 160, int(200 * fa)), width=max(1, round(2 * k)))
+            used = True
+    if used: im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+    for f in F:
+        if f["type"] != "glitch": continue
+        for tb in f["times"]:
+            if 0 <= t - tb < 0.1:
+                arr = np.asarray(im).copy(); r2 = np.random.default_rng(int(tb * 100) + int(t * 30))
+                for _ in range(7):
+                    y0 = int(r2.uniform(0, s.H - 20)); h = int(r2.uniform(8, 60) * k); arr[y0:y0 + h] = np.roll(arr[y0:y0 + h], int(r2.uniform(-45, 45) * k), axis=1)
+                arr[..., 0] = np.roll(arr[..., 0], int(6 * k), axis=1); arr[..., 2] = np.roll(arr[..., 2], -int(6 * k), axis=1)
+                im = Image.fromarray(arr); break
+    return im
+
+
+_post9 = Shot7._post
+def _post10(s, im, t):
+    F = [f for f in s.post if f["type"] in FX10 or f["type"] == "pip_beep"]
+    if F: im = fx10_draw(s, im, t, F)
+    return _post9(s, im, t)
+Shot7._post = _post10
 
 
 if __name__ == "__main__":

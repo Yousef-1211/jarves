@@ -1,0 +1,1 @@
+{"size":[1920,1080],"fps":30,"duration":7.0,"actors":[],"fx":[],"post_fx":[{"type":"stars_twinkle","seed":110,"n":70,"ymax":0.4},{"type":"text","text":"النهاية","t0":0.8,"t1":6.2,"y":905,"size":96},{"type":"fade_out","dur":2.2}],"bg_image":"media/plates/surface_wide.png","camera":[{"t":0,"x":0.0,"y":540.0,"zoom":1.8},{"t":7.0,"x":0.0,"y":540.0,"zoom":1.908,"ease":"io"}]}
