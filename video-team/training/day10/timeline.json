@@ -1,0 +1,1997 @@
+{
+ "title": "بيب",
+ "resolution": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "output": "day10",
+ "target_seconds": 600,
+ "captions": false,
+ "dim": 0,
+ "music": {
+  "file": "audio/music.wav"
+ },
+ "grade": "none",
+ "scenes": [
+  {
+   "id": "sh01",
+   "chapter": "الخلل",
+   "start": 0.0,
+   "background": "media/shots/sh01.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "fade_in+stars_twinkle",
+   "note": "تأسيس بلا أشخاص: كثبان رمادية تحت سماء سوداء بنجوم، والمحطة صغيرة في البعيد بنوافذ زرقاء، والأرض نصف مضاءة فوق الأفق. العنوان يظهر عند 1.0 ث ويختفي عند 5.5 ث. الموسيقى وحدها.",
+   "title": "بيب"
+  },
+  {
+   "id": "sh02",
+   "chapter": "الخلل",
+   "start": 8.0,
+   "background": "media/shots/sh02.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "module_wide",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "power_up",
+   "note": "الوحدة فارغة في الظلام. الأضواء تشتغل بالتتابع من اليسار إلى اليمين: الأول عند 1.0 ث ثم ضوء كل 0.5 ث حتى 3.0 ث، والإضاءة باردة أزرق مخضر. منصة الشحن في الركن الأيمن في الظل. عنوان الفصل في الثلث الأسفل من 4.0 إلى 7.5 ث.",
+   "title": "الخلل",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 9.0,
+     "label": "طقطقة الأضواء"
+    }
+   ]
+  },
+  {
+   "id": "sh03",
+   "chapter": "الخلل",
+   "start": 17.0,
+   "background": "media/shots/sh03.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "module_low",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.6",
+   "action": "idle+beep+spin",
+   "face": "error",
+   "fx": "glitch",
+   "note": "كاميرا منخفضة عند الأرض أمام منصة الشحن. شاشة بيب سوداء حتى 1.0 ث، ثم beep: وميض أبيض وصفير عند 1.0 ث. عند 1.6 ث يظهر الوجه error مقلوبًا مع glitch ثلاثة إطارات، وصفير نشاز عند 2.2 ث. spin نصف دورة 3.0-3.6 ث والذراعان تتأخران إطارين ثم ترتدان، ويعود وجهه للكاميرا عند 4.2 ث.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 18.0,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 2.2,
+     "abs": 19.2,
+     "label": "صفير بيب نشاز"
+    }
+   ],
+   "teaser": "بيب يستيقظ بخلل"
+  },
+  {
+   "id": "sh04",
+   "chapter": "الخلل",
+   "start": 25.0,
+   "background": "media/shots/sh04.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "error",
+   "fx": "glitch",
+   "note": "شاشة بيب تملأ الإطار: عينان رقميتان مقلوبتان وفم مقلوب. glitch أفقي عند 0.8 ث، ثم ينقلب الوجه وحده عند 1.6 ث فيبقى مقلوبًا. صفير قصير عند 0.8 ث و2.4 ث.",
+   "sfx": [
+    {
+     "t": 0.8,
+     "abs": 25.8,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 2.4,
+     "abs": 27.4,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh05",
+   "chapter": "الخلل",
+   "start": 29.5,
+   "background": "media/shots/sh05.mp4",
+   "duration": 10.0,
+   "narration": "",
+   "plate": "module_wide",
+   "camera": "zoom=1.2;pan=-150;rot=0",
+   "actors": "pip@side:x=300:scale=1.0|hana@q34:x=1350:scale=1.0",
+   "action": "roll_in_l+carry:mug|sit+hold:tablet",
+   "face": "happy|shock",
+   "fx": "sparks+smear",
+   "note": "هانا جالسة إلى الطاولة، وركها على seats[0] والركبتان مثنيتان، وتثبت 24 إطارًا قبل أي حركة. بيب يدخل roll_in_l ويحمل الكوب mug بذراعيه 0.0-2.0 ث. عند 2.5 ث يقف أمام شاشة الحائط ويميل الكوب عليها كأنه يسقي نبتة، وanticipation ميل للخلف 2.5-2.9 ث. الماء يصيب الشاشة عند 3.2 ث بإطار smear، وsparks صغيرة 3.3-4.5 ث. هانا ترفع رأسها عن tablet عند 3.4 ث والوجه shock.",
+   "sfx": [
+    {
+     "t": 3.2,
+     "abs": 32.7,
+     "label": "رشة ماء"
+    },
+    {
+     "t": 3.3,
+     "abs": 32.8,
+     "label": "شرر"
+    },
+    {
+     "t": 4.0,
+     "abs": 33.5,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh06",
+   "chapter": "الخلل",
+   "start": 39.5,
+   "background": "media/shots/sh06.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:hana_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=960:scale=1.0",
+   "action": "shock",
+   "face": "wide_shock",
+   "fx": "sweat",
+   "note": "وجه هانا قريب: عينان مستديرتان وفم مفتوح. تجمّد 0.0-0.8 ث، ثم رمشة واحدة عند 1.0 ث، وقطرة عرق تنزلق من 1.4 إلى 3.4 ث."
+  },
+  {
+   "id": "sh07",
+   "chapter": "الخلل",
+   "start": 43.5,
+   "background": "media/shots/sh07.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "module_eye",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "hana@q34:x=750:scale=1.0|pip@side:x=1250:scale=1.0",
+   "action": "take:mug+facepalm|give:wrench",
+   "face": "embarrassed|happy",
+   "fx": "sweat",
+   "note": "هانا تأخذ الكوب take:mug من بيب عند 1.5 ث ووزنها على الساق اليسرى. بيب يلتفت ويقدّم المفتاح wrench للحائط الفارغ عند 3.5 ث وينتظر. الحائط لا يأخذه، فيسقط المفتاح عند 5.0 ث بطرق معدني. هانا facepalm عند 5.6 ث.",
+   "sfx": [
+    {
+     "t": 5.0,
+     "abs": 48.5,
+     "label": "طرق معدني"
+    }
+   ]
+  },
+  {
+   "id": "sh08",
+   "chapter": "الخلل",
+   "start": 52.5,
+   "background": "media/shots/sh08.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "module_eye",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@side:x=1500:scale=1.0|pip@q34:x=600:scale=1.0",
+   "action": "walk_in_r+idle+facepalm|wave+bow",
+   "face": "embarrassed|happy",
+   "fx": "sweat",
+   "note": "كايتو يدخل من اليمين بخطوة نعسانة walk_in_r 0.0-2.0 ث، ووزنه على الساق اليسرى حين يقف. بيب يلوّح wave للحائط لا لكايتو عند 2.4 ث مع صفير تحية، ثم ينحني bow للحائط 3.4-4.2 ث. كايتو ينظر إلى الحائط ثم إلى بيب، وfacepalm عند 5.0 ث بصفعة خفيفة.",
+   "sfx": [
+    {
+     "t": 2.4,
+     "abs": 54.9,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 5.0,
+     "abs": 57.5,
+     "label": "صفعة خفيفة"
+    }
+   ]
+  },
+  {
+   "id": "sh09",
+   "chapter": "الخلل",
+   "start": 61.5,
+   "background": "media/shots/sh09.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "module_wide",
+   "camera": "zoom=1.4;pan=100;rot=-6",
+   "actors": "pip@front:x=900:scale=1.0|kaito@q34:x=1300:scale=1.0",
+   "action": "spin+spin|recoil+take:toolbox",
+   "face": "error|wide_shock",
+   "fx": "glitch+impact+smear",
+   "note": "dutch -6°. بيب يدور spin بلا توقف 0.5-3.0 ث وذراعاه ممدودتان وglitch على الشاشة. يصدم صندوق الأدوات toolbox على الطاولة عند 3.0 ث: impact بإطارين ووميض وhitstop 0.4 ث. الصندوق يطير وكايتو يمسكه take عند 3.8 ث. recoil: anticipation 3.4-3.8 ث يتراجع خطوة، وfollow-through 3.8-4.6 ث الصندوق يهبط في حضنه والركبتان تنثنيان.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 62.0,
+     "label": "صفير بيب متقطع"
+    },
+    {
+     "t": 3.0,
+     "abs": 64.5,
+     "label": "ارتطام معدني"
+    },
+    {
+     "t": 3.8,
+     "abs": 65.3,
+     "label": "خشخشة أدوات"
+    }
+   ],
+   "teaser": "بيب يفقد السيطرة"
+  },
+  {
+   "id": "sh10",
+   "chapter": "الخلل",
+   "start": 70.0,
+   "background": "media/shots/sh10.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:kaito_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@front:x=960:scale=1.0",
+   "action": "idle",
+   "face": "worried",
+   "fx": "",
+   "note": "وجه كايتو قريب والحاجبان مرفوعان من المنتصف. ينظر يسارًا ثم يمينًا 0.4-1.6 ث يتابع بيب، ورمشة عند 2.2 ث، ثم تنزل الكتفان بزفرة عند 3.0 ث."
+  },
+  {
+   "id": "sh11",
+   "chapter": "الخلل",
+   "start": 74.0,
+   "background": "media/shots/sh11.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "module_wide",
+   "camera": "zoom=1.6;pan=-250;rot=0",
+   "actors": "kaito@side:x=1200:scale=1.0|pip@side:x=1500:scale=1.0",
+   "action": "walk_out_l|roll_out_l",
+   "face": "embarrassed|error",
+   "fx": "",
+   "note": "كايتو يمشي نحو طاولة الورشة walk_out_l من 0.5 ث، وبيب يتبعه لكن عجلته تدور للخلف فيبتعد 0.5-2.5 ث. عند 2.5 ث يرجع كايتو ويشد بيب من ذراعه، وعند 3.5 ث يخرجان من اليسار معًا. صفير اعتراض عند 2.6 ث.",
+   "sfx": [
+    {
+     "t": 2.6,
+     "abs": 76.6,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh12",
+   "chapter": "الخلل",
+   "start": 82.0,
+   "background": "media/shots/sh12.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "plate": "workbench",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@side:x=960:scale=2.4",
+   "action": "idle+beep",
+   "face": "error",
+   "fx": "glitch",
+   "note": "سطح طاولة الورشة قريب: بيب مستلقٍ على ظهره بين المفكات والقطع الصغيرة، ولوحة ظهره مفتوحة على أسلاك ملونة. beep ضعيف عند 1.0 ث و3.0 ث، وglitch عند 3.0 ث. لا يد بشرية في الإطار.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 83.0,
+     "label": "صفير بيب ضعيف"
+    },
+    {
+     "t": 3.0,
+     "abs": 85.0,
+     "label": "صفير بيب ضعيف"
+    }
+   ]
+  },
+  {
+   "id": "sh13",
+   "chapter": "الخلل",
+   "start": 89.0,
+   "background": "media/shots/sh13.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "plate": "closeup:kaito_hands_wrench",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@front:x=960:scale=1.0",
+   "action": "hold:wrench",
+   "face": "",
+   "fx": "sparks",
+   "note": "إدراج يد مرسوم: يدا كايتو بقفاز العمل تملآن أكثر من ثلث الإطار وتديران المفتاح wrench داخل لوحة بيب. طقطقة عند 0.8 ث و1.6 ث، وsparks صغيرة عند 2.4 ث فتنتفض اليدان 4 إطارات.",
+   "sfx": [
+    {
+     "t": 0.8,
+     "abs": 89.8,
+     "label": "طقطقة مفتاح"
+    },
+    {
+     "t": 1.6,
+     "abs": 90.6,
+     "label": "طقطقة مفتاح"
+    },
+    {
+     "t": 2.4,
+     "abs": 91.4,
+     "label": "شرر"
+    }
+   ]
+  },
+  {
+   "id": "sh14",
+   "chapter": "الخلل",
+   "start": 93.5,
+   "background": "media/shots/sh14.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "module_eye",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "kaito@front:x=800:scale=1.0|pip@front:x=1250:scale=1.0",
+   "action": "idle+look_up|beep+hover",
+   "face": "worried|calm",
+   "fx": "glow",
+   "note": "كايتو واقف فوق بيب ووزنه على ساق واحدة. شاشة بيب سوداء 0.0-2.0 ث وكايتو يقرّب وجهه. عند 2.0 ث صفير تشغيل طويل ووميض أبيض، ويرتفع بيب hover 20 بكسل وglow أزرق تحته 2.2-4.0 ث. كايتو يرجع خطوة عند 2.4 ث.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 95.5,
+     "label": "صفير تشغيل"
+    }
+   ]
+  },
+  {
+   "id": "sh15",
+   "chapter": "الخلل",
+   "start": 101.5,
+   "background": "media/shots/sh15.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "happy",
+   "fx": "sparkle",
+   "note": "شاشة بيب تعرض الوجه happy مستقيمًا أول مرة: عينان قوسان وفم صغير. sparkle عند 0.6 ث، ورمشة رقمية عند 1.8 ث بصفير قصير.",
+   "sfx": [
+    {
+     "t": 1.8,
+     "abs": 103.3,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh16",
+   "chapter": "الخلل",
+   "start": 105.5,
+   "background": "media/shots/sh16.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "module_wide",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=700:scale=1.0|kaito@q34:x=1150:scale=1.0|pip@front:x=1500:scale=1.0",
+   "action": "laugh|shake_head|beep+wave",
+   "face": "big_laugh|smile|happy",
+   "fx": "sparkle",
+   "note": "هانا تضحك laugh والكتفان تهتزان 0.5-3.0 ث، ووزنها على الساق اليمنى. كايتو يهز رأسه shake_head ويبتسم 1.0-2.5 ث. بيب يلوّح لهما هذه المرة لا للحائط عند 3.2 ث مع صفير فرح.",
+   "sfx": [
+    {
+     "t": 3.2,
+     "abs": 108.7,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh17",
+   "chapter": "الخلل",
+   "start": 114.5,
+   "background": "media/shots/sh17.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "module_low",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "pip@back:x=960:scale=1.6",
+   "action": "roll_in_r+look_up+beep",
+   "face": "",
+   "fx": "glow",
+   "note": "كاميرا منخفضة خلف بيب أمام النافذة الدائرية. يقترب roll_in_r 0.0-1.5 ث ويتوقف. عند 2.0 ث يلمع حجر صغير في الكثبان خلف الزجاج، وglow ينبض كل 1.0 ث. look_up عند 2.5 ث، وشاشته تضيء من الخلف عند 3.5 ث بصفير عالٍ.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 116.5,
+     "label": "رنين خافت"
+    },
+    {
+     "t": 3.5,
+     "abs": 118.0,
+     "label": "صفير بيب"
+    }
+   ],
+   "teaser": "بيب يرى حجرًا يلمع"
+  },
+  {
+   "id": "sh18",
+   "chapter": "الحجر اللامع",
+   "start": 123.0,
+   "background": "media/shots/sh18.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.2;pan=200;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "glow+stars_twinkle",
+   "note": "سطح بلا أشخاص قريب من الكثبان: الحجر يلمع بين صخرتين بنبض بطيء. عنوان الفصل في الثلث الأسفل من 1.0 إلى 5.0 ث.",
+   "title": "الحجر اللامع",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 124.0,
+     "label": "رنين خافت"
+    }
+   ]
+  },
+  {
+   "id": "sh19",
+   "chapter": "الحجر اللامع",
+   "start": 131.0,
+   "background": "media/shots/sh19.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "airlock",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@side:x=1400:scale=2.3",
+   "action": "roll_in_r+beep+roll_out_l",
+   "face": "happy",
+   "fx": "speedlines",
+   "note": "باب غرفة الضغط بخطوط التحذير. بيب أقرب إلى الكاميرا وخط أرضه أدنى 120 بكسل. يدخل roll_in_r 0.0-1.5 ث ويضغط الزر بذراعه عند 2.0 ث بصفير. الباب ينفتح بهسهسة 2.4-3.6 ث مع بخار أبيض. roll_out_l عند 4.0 ث مع speedlines.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 133.0,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 2.4,
+     "abs": 133.4,
+     "label": "هسهسة غرفة الضغط"
+    }
+   ],
+   "teaser": "بيب يهرب إلى السطح"
+  },
+  {
+   "id": "sh20",
+   "chapter": "الحجر اللامع",
+   "start": 139.5,
+   "background": "media/shots/sh20.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "module_eye",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=760:scale=1.0|kaito@q34:x=1250:scale=1.0",
+   "action": "look_up+shock|recoil",
+   "face": "wide_shock|wide_shock",
+   "fx": "impact+sweat",
+   "note": "هانا وكايتو في الوحدة. الهسهسة تصل من بعيد عند 0.8 ث. هانا look_up عند 1.0 ث ثم shock عند 1.6 ث. كايتو recoil: anticipation 1.6-1.9 ث ينكمش، وimpact عند 1.9 ث يرتطم ظهره بالرف بإطارين ووميض، وfollow-through 1.9-2.8 ث الرف يهتز وكوب يتأرجح.",
+   "sfx": [
+    {
+     "t": 0.8,
+     "abs": 140.3,
+     "label": "هسهسة غرفة الضغط من بعيد"
+    },
+    {
+     "t": 1.9,
+     "abs": 141.4,
+     "label": "ارتطام"
+    }
+   ]
+  },
+  {
+   "id": "sh21",
+   "chapter": "الحجر اللامع",
+   "start": 147.5,
+   "background": "media/shots/sh21.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:hana_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=960:scale=1.0",
+   "action": "idle",
+   "face": "worried",
+   "fx": "",
+   "note": "وجه هانا قريب worried. تعض شفتها عند 0.6 ث وتلتفت نحو غرفة الضغط عند 1.8 ث، والشعر يلحق الرأس بإطارين."
+  },
+  {
+   "id": "sh22",
+   "chapter": "الحجر اللامع",
+   "start": 151.5,
+   "background": "media/shots/sh22.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "airlock",
+   "camera": "zoom=1.2;pan=-150;rot=0",
+   "actors": "kaito@q34:x=700:scale=1.0|hana@front:x=1200:scale=1.0",
+   "action": "idle+walk_out_l|idle+walk_out_l",
+   "face": "worried|calm",
+   "fx": "",
+   "note": "الاثنان ببدلتي السطح، والخوذة والحقيبة ظاهرتان. كايتو يقفل خوذته عند 1.2 ث وهانا عند 1.8 ث بطقطقتين. الباب ينفتح بهسهسة عند 3.0 ث، ويخرجان walk_out_l من 3.6 ث، ووزن كايتو على ساق واحدة لحظة الوقوف.",
+   "sfx": [
+    {
+     "t": 1.2,
+     "abs": 152.7,
+     "label": "طقطقة خوذة"
+    },
+    {
+     "t": 1.8,
+     "abs": 153.3,
+     "label": "طقطقة خوذة"
+    },
+    {
+     "t": 3.0,
+     "abs": 154.5,
+     "label": "هسهسة غرفة الضغط"
+    }
+   ]
+  },
+  {
+   "id": "sh23",
+   "chapter": "الحجر اللامع",
+   "start": 160.5,
+   "background": "media/shots/sh23.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.6;pan=0;rot=0",
+   "actors": "kaito@front:x=800:scale=1.0|hana@front:x=1150:scale=1.0",
+   "action": "walk_place|walk_place",
+   "face": "smile|smile",
+   "fx": "dust_lowg",
+   "note": "أول خطوات على السطح من كاميرا منخفضة. walk_place بخطوات بطيئة ترفعهما قليلًا عن الأرض: كل خطوة 0.8 ث بدل 0.5 ث من 0.5 ث، وdust_lowg يهبط ببطء بعد كل قدم. هانا تمد ذراعيها للتوازن عند 2.5 ث، وكايتو يضحك عند 4.0 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 161.0,
+     "label": "خطوات مكتومة"
+    }
+   ]
+  },
+  {
+   "id": "sh24",
+   "chapter": "الحجر اللامع",
+   "start": 169.5,
+   "background": "media/shots/sh24.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@side:x=1500:scale=2.3",
+   "action": "roll_in_r+hover",
+   "face": "happy",
+   "fx": "dust_lowg",
+   "note": "كاميرا منخفضة عند الأرض نحو الأفق والأرض. بيب يعبر الكثبان roll_in_r 0.0-3.0 ث وعجلته تثير dust_lowg يهبط ببطء خلفه. عند 3.5 ث يرتفع hover فوق صخرة ويهبط عند 4.5 ث بصفير.",
+   "sfx": [
+    {
+     "t": 4.5,
+     "abs": 174.0,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh25",
+   "chapter": "الحجر اللامع",
+   "start": 178.0,
+   "background": "media/shots/sh25.mp4",
+   "duration": 10.0,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.4;pan=-100;rot=0",
+   "actors": "kaito@side:x=500:scale=1.0",
+   "action": "moon_jump",
+   "face": "smile",
+   "fx": "dust_lowg+smear",
+   "note": "قفزة كايتو الأولى. anticipation 0.5-1.1 ث ينثني ويضم ذراعيه، ثم ينطلق بإطار smear. قوس طويل بطيء 1.1-4.3 ث، ثلاثة أضعاف زمن القفزة العادية، والذراعان تجدفان في الهواء. impact عند 4.3 ث: القدمان على الأرض وdust_lowg يرتفع ويهبط ببطء حتى 7.0 ث. follow-through 4.3-5.3 ث: الركبتان تنثنيان والحقيبة تتأخر إطارين ثم ترتد.",
+   "sfx": [
+    {
+     "t": 1.1,
+     "abs": 179.1,
+     "label": "دفعة"
+    },
+    {
+     "t": 4.3,
+     "abs": 182.3,
+     "label": "هبوط مكتوم"
+    }
+   ],
+   "teaser": "قفزة الجاذبية المنخفضة"
+  },
+  {
+   "id": "sh26",
+   "chapter": "الحجر اللامع",
+   "start": 188.0,
+   "background": "media/shots/sh26.mp4",
+   "duration": 9.5,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.6;pan=150;rot=0",
+   "actors": "hana@side:x=600:scale=1.0",
+   "action": "moon_jump",
+   "face": "laugh",
+   "fx": "dust_lowg",
+   "note": "هانا تقفز moon_jump. anticipation 0.4-1.0 ث، ثم قوس أعلى من قوس كايتو 1.0-4.6 ث، وتدور ربع دورة في الهواء وتضحك. impact عند 4.6 ث وdust_lowg بطيء حتى 7.5 ث. follow-through 4.6-5.6 ث: تنزلق قدماها 30 بكسل وتثبت بذراعين ممدودتين.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 189.0,
+     "label": "دفعة"
+    },
+    {
+     "t": 4.6,
+     "abs": 192.6,
+     "label": "هبوط مكتوم"
+    }
+   ]
+  },
+  {
+   "id": "sh27",
+   "chapter": "الحجر اللامع",
+   "start": 197.5,
+   "background": "media/shots/sh27.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "pip@q34:x=960:scale=2.3",
+   "action": "carry:glow_rock",
+   "face": "happy",
+   "fx": "glow+sparkle",
+   "note": "بيب يصل إلى الحجر. يمد ذراعيه 0.5-1.5 ث ويرفعه عند 1.8 ث فيضيء وجهه بلون الحجر، وsparkle حوله 2.0-3.5 ث. يحمله carry ويستدير نحو الكاميرا عند 4.0 ث بصفير فخور.",
+   "sfx": [
+    {
+     "t": 1.8,
+     "abs": 199.3,
+     "label": "رنين"
+    },
+    {
+     "t": 4.0,
+     "abs": 201.5,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh28",
+   "chapter": "الحجر اللامع",
+   "start": 206.0,
+   "background": "media/shots/sh28.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "love",
+   "fx": "sparkle",
+   "note": "شاشة بيب تعرض الوجه love: عينان على شكل قلبين صغيرين. نبضتان عند 0.6 ث و1.4 ث مع صفيرين ناعمين، ثم sparkle عند 2.2 ث.",
+   "sfx": [
+    {
+     "t": 0.6,
+     "abs": 206.6,
+     "label": "صفير بيب ناعم"
+    },
+    {
+     "t": 1.4,
+     "abs": 207.4,
+     "label": "صفير بيب ناعم"
+    }
+   ]
+  },
+  {
+   "id": "sh29",
+   "chapter": "الحجر اللامع",
+   "start": 210.0,
+   "background": "media/shots/sh29.mp4",
+   "duration": 9.5,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@side:x=700:scale=2.3",
+   "action": "carry:glow_rock+moon_jump",
+   "face": "happy",
+   "fx": "dust_lowg+impact",
+   "note": "بيب يقلد كايتو ويقفز بالحجر. anticipation 0.5-1.0 ث تنضغط قاعدته. قوس طويل بطيء 1.0-4.0 ث فوق الكثبان. impact عند 4.0 ث داخل حفرة صغيرة فيختفي، ولا يظهر منه إلا ضوء الحجر. follow-through 4.0-5.0 ث: dust_lowg يهبط ببطء فوق الحفرة، ثم ترتفع ذراعه بالحجر عند 5.5 ث.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 211.0,
+     "label": "دفعة"
+    },
+    {
+     "t": 4.0,
+     "abs": 214.0,
+     "label": "هبوط مكتوم"
+    },
+    {
+     "t": 5.5,
+     "abs": 215.5,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh30",
+   "chapter": "الحجر اللامع",
+   "start": 219.5,
+   "background": "media/shots/sh30.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "array",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@side:x=600:scale=1.0|pip@front:x=1300:scale=1.0",
+   "action": "moon_jump|carry:glow_rock+shock",
+   "face": "smile|wide_shock",
+   "fx": "dust_lowg+impact",
+   "note": "أمام مصفوفة الألواح الشمسية. كايتو يصل بقفزة moon_jump: anticipation خارج الإطار، وقوس بطيء 0.0-2.8 ث من يسار الإطار. impact عند 2.8 ث بجانب بيب وغيمة dust_lowg تغطيه كله. follow-through 2.8-3.8 ث. الغبار يهبط ببطء حتى 6.0 ث فيظهر بيب رماديًا وشاشته wide_shock، وصفير سعال عند 4.5 ث.",
+   "sfx": [
+    {
+     "t": 2.8,
+     "abs": 222.3,
+     "label": "هبوط مكتوم"
+    },
+    {
+     "t": 4.5,
+     "abs": 224.0,
+     "label": "صفير بيب متقطع"
+    }
+   ]
+  },
+  {
+   "id": "sh31",
+   "chapter": "الحجر اللامع",
+   "start": 228.5,
+   "background": "media/shots/sh31.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.0;pan=0;rot=5",
+   "actors": "hana@q34:x=800:scale=1.0|kaito@front:x=1200:scale=1.0",
+   "action": "point|look_up+shock",
+   "face": "worried|wide_shock",
+   "fx": "meteor+stars_twinkle",
+   "note": "dutch 5°. هانا تلحق بهما وتتوقف عند 0.5 ث وتشير point إلى السماء عند 1.5 ث. خط meteor رفيع يعبر السماء السوداء 1.8-3.2 ث فوق الأفق. كايتو look_up عند 2.0 ث ثم shock عند 3.4 ث. لا ارتطام، وشيش خافت فقط عند 2.0 ث.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 230.5,
+     "label": "وشيش نيزك بعيد"
+    }
+   ],
+   "teaser": "خط ناري في السماء"
+  },
+  {
+   "id": "sh32",
+   "chapter": "الحجر اللامع",
+   "start": 237.0,
+   "background": "media/shots/sh32.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "array",
+   "camera": "zoom=1.2;pan=-100;rot=0",
+   "actors": "hana@q34:x=800:scale=1.0|pip@front:x=1200:scale=1.0",
+   "action": "kneel+take:glow_rock|give:glow_rock",
+   "face": "smile|happy",
+   "fx": "glow",
+   "note": "هانا تجثو kneel من زاوية q34: الفخذ أفقي والركبة اليمنى على الأرض، والاثنان ظاهران 0.5-1.5 ث. بيب يقدّم الحجر give عند 2.0 ث بصفير هادئ، وهانا تأخذه take عند 2.4 ث وتقلّبه في كفها. تنهض عند 5.0 ث.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 239.0,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh33",
+   "chapter": "الحجر اللامع",
+   "start": 246.0,
+   "background": "media/shots/sh33.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "hana@back:x=700:scale=1.0|kaito@back:x=1050:scale=1.0|pip@back:x=1350:scale=1.0",
+   "action": "walk_out_r|walk_out_r|roll_out_r",
+   "face": "||",
+   "fx": "dust_lowg",
+   "note": "الثلاثة من الخلف يعودون نحو المحطة البعيدة والأرض فوق الأفق، walk_out_r من 0.5 ث. عند 4.0 ث يرن جهاز tablet على حزام هانا بنغمة حمراء قصيرة، فتتوقف الخطوات 4.0-5.0 ث.",
+   "sfx": [
+    {
+     "t": 4.0,
+     "abs": 250.0,
+     "label": "تنبيه جهاز"
+    }
+   ],
+   "teaser": "تنبيه الجهاز"
+  },
+  {
+   "id": "sh34",
+   "chapter": "النيازك",
+   "start": 255.0,
+   "background": "media/shots/sh34.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "control_wide",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "hologram+alarm_flash",
+   "note": "غرفة التحكم فارغة. فوق الكونسول hologram لكرة القمر ونقاط حمراء تقترب منها. ضوء أحمر خافت ونغمة إنذار أولى عند 2.0 ث. عنوان الفصل في الثلث الأسفل من 1.0 إلى 5.5 ث.",
+   "title": "النيازك",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 257.0,
+     "label": "إنذار"
+    }
+   ]
+  },
+  {
+   "id": "sh35",
+   "chapter": "النيازك",
+   "start": 263.5,
+   "background": "media/shots/sh35.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "airlock",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "hana@front:x=700:scale=1.0|kaito@q34:x=1150:scale=1.0|pip@front:x=1450:scale=1.0",
+   "action": "walk_in_r+hold:tablet|walk_in_r|roll_in_r",
+   "face": "worried|worried|worried",
+   "fx": "alarm_flash",
+   "note": "الثلاثة يدخلون من غرفة الضغط بهسهسة عند 0.6 ث. هانا ترفع tablet عند 2.0 ث وشاشته حمراء. alarm_flash على الجدران كل 1.5 ث بدءًا من 2.5 ث مع الإنذار.",
+   "sfx": [
+    {
+     "t": 0.6,
+     "abs": 264.1,
+     "label": "هسهسة غرفة الضغط"
+    },
+    {
+     "t": 2.5,
+     "abs": 266.0,
+     "label": "إنذار"
+    }
+   ]
+  },
+  {
+   "id": "sh36",
+   "chapter": "النيازك",
+   "start": 271.5,
+   "background": "media/shots/sh36.mp4",
+   "duration": 9.5,
+   "narration": "",
+   "plate": "control_wide",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "kaito@q34:x=800:scale=1.0|hana@front:x=1250:scale=1.0",
+   "action": "sit+look_up|point",
+   "face": "worried|worried",
+   "fx": "meteor+hologram",
+   "note": "كايتو يجلس على seats[0] أمام الكونسول، الورك على المقعد والساقان مثنيتان عند الركبة، ويثبت 18 إطارًا 0.0-0.6 ث. هانا تشير point إلى النافذة الكبيرة عند 1.5 ث. خطوط meteor كثيرة تعبر السماء خلف الزجاج 2.0-6.0 ث. كايتو look_up عند 2.2 ث. وشيش متكرر عند 2.0 ث و3.5 ث.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 273.5,
+     "label": "وشيش نيازك"
+    },
+    {
+     "t": 3.5,
+     "abs": 275.0,
+     "label": "وشيش نيازك"
+    }
+   ],
+   "teaser": "زخة نيازك"
+  },
+  {
+   "id": "sh37",
+   "chapter": "النيازك",
+   "start": 281.0,
+   "background": "media/shots/sh37.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "meteor+dust_lowg+impact",
+   "note": "لقطة منخفضة بلا أشخاص نحو الأفق. نيازك صغيرة تسقط وتثير أعمدة غبار بطيئة. ارتطام نيزك عند 1.5 ث و3.0 ث و4.8 ث، كل واحد impact بإطارين ووميض أبيض، والغبار يهبط ببطء ثلاث ثوانٍ بعد كل ارتطام.",
+   "sfx": [
+    {
+     "t": 1.5,
+     "abs": 282.5,
+     "label": "ارتطام نيزك"
+    },
+    {
+     "t": 3.0,
+     "abs": 284.0,
+     "label": "ارتطام نيزك"
+    },
+    {
+     "t": 4.8,
+     "abs": 285.8,
+     "label": "ارتطام نيزك"
+    }
+   ]
+  },
+  {
+   "id": "sh38",
+   "chapter": "النيازك",
+   "start": 290.0,
+   "background": "media/shots/sh38.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "array",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "meteor+impact+sparks+smear",
+   "note": "المصفوفة بلا أشخاص. شظية مضيئة تقترب من الزاوية العليا 0.0-1.4 ث. impact عند 1.4 ث على اللوح الأوسط: إطار smear ثم وميض وhitstop 0.5 ث. sparks تتطاير 1.9-4.0 ث وشق يجري في اللوح.",
+   "sfx": [
+    {
+     "t": 1.4,
+     "abs": 291.4,
+     "label": "ارتطام نيزك"
+    },
+    {
+     "t": 1.9,
+     "abs": 291.9,
+     "label": "شرر"
+    }
+   ]
+  },
+  {
+   "id": "sh39",
+   "chapter": "النيازك",
+   "start": 298.0,
+   "background": "media/shots/sh39.mp4",
+   "duration": 6.5,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "sparks+smoke",
+   "note": "النسخة المكسورة بالكاميرا نفسها: لوح مثقوب ودخان رمادي يصعد ببطء وشرر ثابت يرمش. أضواء أعمدة المصفوفة تنطفئ واحدًا بعد الآخر من 1.0 إلى 3.0 ث بنقرة لكل ضوء.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 299.0,
+     "label": "طنين ينطفئ"
+    }
+   ]
+  },
+  {
+   "id": "sh40",
+   "chapter": "النيازك",
+   "start": 304.5,
+   "background": "media/shots/sh40.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "module_wide_alarm",
+   "camera": "zoom=1.0;pan=0;rot=-7",
+   "actors": "kaito@front:x=800:scale=1.0|hana@q34:x=1200:scale=1.0|pip@front:x=1550:scale=1.0",
+   "action": "shock|shock|spin",
+   "face": "wide_shock|wide_shock|error",
+   "fx": "alarm_flash+glitch",
+   "note": "dutch -7°. الوحدة تنطفئ عند 0.5 ث بصوت هبوط طاقة طويل، ثم الضوء الأحمر. الإنذار يبدأ عند 1.2 ث ويتكرر كل 1.5 ث، وalarm_flash مع كل نغمة. الشاشات تومض glitch وتنطفئ. كايتو وهانا shock عند 1.4 ث، وبيب يدور spin مرتبكًا 2.0-3.5 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 305.0,
+     "label": "هبوط الطاقة"
+    },
+    {
+     "t": 1.2,
+     "abs": 305.7,
+     "label": "إنذار"
+    }
+   ],
+   "teaser": "المحطة تفقد الطاقة"
+  },
+  {
+   "id": "sh41",
+   "chapter": "النيازك",
+   "start": 313.5,
+   "background": "media/shots/sh41.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:kaito_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@front:x=960:scale=1.0",
+   "action": "shock",
+   "face": "wide_shock",
+   "fx": "alarm_flash+sweat",
+   "note": "وجه كايتو قريب والضوء الأحمر ينبض عليه مع نغمة الإنذار عند 0.5 ث و2.0 ث و3.5 ث. قطرة عرق 1.0-3.0 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 314.0,
+     "label": "إنذار"
+    }
+   ]
+  },
+  {
+   "id": "sh42",
+   "chapter": "النيازك",
+   "start": 317.5,
+   "background": "media/shots/sh42.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "control_wide_alarm",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=700:scale=1.0|kaito@q34:x=1200:scale=1.0",
+   "action": "hold:tablet+shake_head|sit+facepalm",
+   "face": "worried|worried",
+   "fx": "alarm_flash",
+   "note": "غرفة التحكم بشاشات مطفأة وضوء أحمر. كايتو يجلس على seats[1]، الورك على المقعد والركبتان مثنيتان، ويثبت 15 إطارًا 0.0-0.5 ث، ثم يضغط الأزرار بلا فائدة وfacepalm عند 3.0 ث. هانا تنقر tablet وتهز رأسها عند 2.0 ث. إنذار عند 0.5 ث ثم كل 1.5 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 318.0,
+     "label": "إنذار"
+    },
+    {
+     "t": 1.5,
+     "abs": 319.0,
+     "label": "نقرات أزرار"
+    }
+   ]
+  },
+  {
+   "id": "sh43",
+   "chapter": "النيازك",
+   "start": 326.0,
+   "background": "media/shots/sh43.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "worried",
+   "fx": "alarm_flash",
+   "note": "شاشة بيب worried والضوء الأحمر ينبض عليها. تنكمش العينان عند 0.8 ث، ثم تنظران جانبًا نحو الرف عند 2.0 ث بصفير منخفض.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 328.0,
+     "label": "صفير بيب منخفض"
+    }
+   ]
+  },
+  {
+   "id": "sh44",
+   "chapter": "النيازك",
+   "start": 330.0,
+   "background": "media/shots/sh44.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "control_wide_alarm",
+   "camera": "zoom=1.4;pan=-150;rot=0",
+   "actors": "hana@front:x=900:scale=1.0",
+   "action": "hold:tablet+look_up",
+   "face": "worried",
+   "fx": "hologram+alarm_flash",
+   "note": "هانا قريبة أمام الكونسول المطفأ. hologram لشريط طاقة بخمس خانات يتناقص خانة كل 1.0 ث من 1.0 إلى 5.0 ث، مع صفير تحذير لكل خانة. ترفع عينيها عن tablet عند 5.5 ث نحو كايتو خارج الإطار.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 331.0,
+     "label": "صفير تحذير"
+    },
+    {
+     "t": 5.0,
+     "abs": 335.0,
+     "label": "صفير تحذير طويل"
+    }
+   ]
+  },
+  {
+   "id": "sh45",
+   "chapter": "النيازك",
+   "start": 338.0,
+   "background": "media/shots/sh45.mp4",
+   "duration": 7.5,
+   "narration": "",
+   "plate": "module_low",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "pip@q34:x=900:scale=1.6",
+   "action": "look_up+beep",
+   "face": "worried",
+   "fx": "glow+alarm_flash",
+   "note": "كاميرا منخفضة، والإضاءة حمراء بـ alarm_flash لأن اللوحة بلا نسخة إنذار. بيب أمام الرف وعليه خلية البطارية battery_cell تضيء أخضر. look_up عند 1.0 ث. يرفع ذراعًا عند 2.5 ث ويتردد، ثم beep قصير عند 4.0 ث وتصير عيناه ثابتتين. إنذار في الخلفية عند 1.5 ث.",
+   "sfx": [
+    {
+     "t": 1.5,
+     "abs": 339.5,
+     "label": "إنذار"
+    },
+    {
+     "t": 4.0,
+     "abs": 342.0,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh46",
+   "chapter": "النيازك",
+   "start": 345.5,
+   "background": "media/shots/sh46.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "module_wide_alarm",
+   "camera": "zoom=1.4;pan=200;rot=0",
+   "actors": "kaito@side:x=1400:scale=1.0|hana@front:x=600:scale=1.0",
+   "action": "run|point",
+   "face": "worried|worried",
+   "fx": "speedlines+smear+alarm_flash",
+   "note": "كايتو يجري run جانبيًا نحو خزانة البدلات: anticipation 0.0-0.4 ث يميل للخلف، ثم دورة جري 0.4 ث وspeedlines وsmear في إطار الانطلاق. يكبح عند 2.4 ث، وfollow-through 2.4-3.2 ث الجذع يميل ثم يرتد. هانا تشير point إلى الخوذات عند 1.0 ث. إنذار عند 0.5 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 346.0,
+     "label": "إنذار"
+    },
+    {
+     "t": 0.6,
+     "abs": 346.1,
+     "label": "خطوات سريعة"
+    }
+   ]
+  },
+  {
+   "id": "sh47",
+   "chapter": "النيازك",
+   "start": 354.0,
+   "background": "media/shots/sh47.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:hana_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=960:scale=1.0",
+   "action": "idle",
+   "face": "worried",
+   "fx": "alarm_flash",
+   "note": "وجه هانا قريب worried. تسحب نفسًا عند 0.8 ث وتشد فكها عند 2.0 ث، والضوء الأحمر ينبض عند 1.5 ث و3.0 ث.",
+   "sfx": [
+    {
+     "t": 1.5,
+     "abs": 355.5,
+     "label": "إنذار"
+    }
+   ]
+  },
+  {
+   "id": "sh48",
+   "chapter": "النيازك",
+   "start": 358.0,
+   "background": "media/shots/sh48.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "module_wide_alarm",
+   "camera": "zoom=1.2;pan=-100;rot=0",
+   "actors": "kaito@back:x=600:scale=1.0|hana@back:x=1000:scale=1.0|pip@side:x=1500:scale=1.0",
+   "action": "idle|idle|carry:battery_cell+roll_out_l",
+   "face": "||worried",
+   "fx": "alarm_flash+glow",
+   "note": "كايتو وهانا بظهريهما يلبسان البدلتين على عجل عند الخزانة 0.0-5.0 ث. في المقدمة بيب يحمل خلية البطارية carry بذراعيه عند 1.0 ث، ينظر إليهما عند 2.0 ث، ثم roll_out_l عند 3.0 ث. الإنذار عند 0.5 ث و2.0 ث يغطي حركته.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 358.5,
+     "label": "إنذار"
+    },
+    {
+     "t": 2.0,
+     "abs": 360.0,
+     "label": "إنذار"
+    }
+   ]
+  },
+  {
+   "id": "sh49",
+   "chapter": "النيازك",
+   "start": 366.5,
+   "background": "media/shots/sh49.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "airlock",
+   "camera": "zoom=1.6;pan=0;rot=0",
+   "actors": "pip@side:x=700:scale=2.3",
+   "action": "carry:battery_cell+beep",
+   "face": "worried",
+   "fx": "alarm_flash+glow",
+   "note": "بيب أمام باب غرفة الضغط بالخلية المضيئة، أقرب إلى الكاميرا. يضغط الزر بكتفه عند 1.0 ث، والباب ينفتح بهسهسة 1.5-2.7 ث. يلتفت إلى الوراء عند 3.0 ث بصفير صغير، ثم يتقدم إلى الخارج 4.0-6.0 ث. alarm_flash على خطوط التحذير.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 367.5,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 1.5,
+     "abs": 368.0,
+     "label": "هسهسة غرفة الضغط"
+    }
+   ],
+   "teaser": "بيب يخرج وحده"
+  },
+  {
+   "id": "sh50",
+   "chapter": "البطارية",
+   "start": 374.5,
+   "background": "media/shots/sh50.mp4",
+   "duration": 7.5,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.8;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "meteor+stars_twinkle",
+   "note": "السطح بلا أشخاص والمحطة مطفأة في البعيد. خطوط meteor تسقط على الكثبان، وارتطام نيزك بعيد عند 2.0 ث و4.0 ث. عنوان الفصل في الثلث الأسفل من 1.0 إلى 5.5 ث.",
+   "title": "البطارية",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 376.5,
+     "label": "ارتطام نيزك بعيد"
+    },
+    {
+     "t": 4.0,
+     "abs": 378.5,
+     "label": "ارتطام نيزك بعيد"
+    }
+   ]
+  },
+  {
+   "id": "sh51",
+   "chapter": "البطارية",
+   "start": 382.0,
+   "background": "media/shots/sh51.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "pip@side:x=500:scale=2.3",
+   "action": "carry:battery_cell+roll_in_l",
+   "face": "worried",
+   "fx": "meteor+dust_lowg+impact",
+   "note": "كاميرا منخفضة. بيب يعبر الإطار roll_in_l بالخلية المضيئة 0.0-4.0 ث. نيزك يرتطم خلفه عند 2.0 ث: impact بإطارين ووميض، وdust_lowg يرتفع ويهبط ببطء. بيب يرتجف 4 إطارات عند 2.1 ث ويكمل، وصفير خائف عند 2.3 ث.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 384.0,
+     "label": "ارتطام نيزك"
+    },
+    {
+     "t": 2.3,
+     "abs": 384.3,
+     "label": "صفير بيب"
+    }
+   ],
+   "teaser": "بيب يحمل الخلية تحت النيازك"
+  },
+  {
+   "id": "sh52",
+   "chapter": "البطارية",
+   "start": 390.5,
+   "background": "media/shots/sh52.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "worried",
+   "fx": "dust_lowg",
+   "note": "شاشة بيب worried مغبرة. يهز رأسه لينفض الغبار عند 0.8 ث، ثم تضيق العينان بإصرار عند 2.0 ث مع صفير قصير.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 392.5,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh53",
+   "chapter": "البطارية",
+   "start": 394.5,
+   "background": "media/shots/sh53.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.2;pan=-200;rot=6",
+   "actors": "pip@side:x=900:scale=2.3",
+   "action": "carry:battery_cell+trip",
+   "face": "wide_shock",
+   "fx": "dust_lowg+impact+smear",
+   "note": "dutch 6°. عجلة بيب تصطدم بحجر. anticipation 0.8-1.2 ث: يميل للخلف وذراعاه ترتفعان. trip: ينقلب للأمام عند 1.2 ث بإطار smear، وimpact عند 1.8 ث بوجهه في الغبار وhitstop 0.4 ث، والخلية تتدحرج بعيدًا 1.8-3.0 ث. follow-through 1.8-2.8 ث: الذراعان ترتدان والغبار بطيء. يقوم 3.5-5.0 ث ويلحق الخلية.",
+   "sfx": [
+    {
+     "t": 1.2,
+     "abs": 395.7,
+     "label": "احتكاك عجلة"
+    },
+    {
+     "t": 1.8,
+     "abs": 396.3,
+     "label": "ارتطام"
+    },
+    {
+     "t": 2.0,
+     "abs": 396.5,
+     "label": "صفير بيب متقطع"
+    }
+   ]
+  },
+  {
+   "id": "sh54",
+   "chapter": "البطارية",
+   "start": 403.5,
+   "background": "media/shots/sh54.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "airlock",
+   "camera": "zoom=1.0;pan=200;rot=0",
+   "actors": "kaito@side:x=700:scale=1.0|hana@side:x=1100:scale=1.0",
+   "action": "run|run",
+   "face": "worried|worried",
+   "fx": "speedlines",
+   "note": "كايتو وهانا ببدلتي السطح. الباب ينفتح بهسهسة عند 0.5 ث. run جانبي للاثنين: anticipation 0.5-0.9 ث، ثم دورة جري 0.4 ث بخطوات طويلة وspeedlines، والحقيبتان تهتزان مع كل خطوة. follow-through عند الباب 3.0-3.4 ث: كايتو يكبح ليفسح لهانا ثم يلحقها.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 404.0,
+     "label": "هسهسة غرفة الضغط"
+    },
+    {
+     "t": 0.9,
+     "abs": 404.4,
+     "label": "خطوات"
+    }
+   ]
+  },
+  {
+   "id": "sh55",
+   "chapter": "البطارية",
+   "start": 411.5,
+   "background": "media/shots/sh55.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.4;pan=200;rot=0",
+   "actors": "pip@q34:x=1000:scale=2.3",
+   "action": "carry:battery_cell+spin",
+   "face": "wide_shock",
+   "fx": "meteor+impact+speedlines",
+   "note": "بيب يرفع الخلية ويكمل. شظية تهبط أمامه: خط meteor 1.0-1.8 ث، وimpact عند 1.8 ث على بعد متر منه. يدور spin جانبًا 1.8-2.4 ث مع speedlines فيتفاداها، ويثبت عند 2.6 ث والخلية مرفوعة. صفير ارتياح عند 3.5 ث.",
+   "sfx": [
+    {
+     "t": 1.8,
+     "abs": 413.3,
+     "label": "ارتطام نيزك"
+    },
+    {
+     "t": 3.5,
+     "abs": 415.0,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh56",
+   "chapter": "البطارية",
+   "start": 420.0,
+   "background": "media/shots/sh56.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "hana@front:x=800:scale=1.0|kaito@q34:x=1150:scale=1.0",
+   "action": "point|look_up+shake_head",
+   "face": "worried|worried",
+   "fx": "meteor",
+   "note": "هانا تشير point إلى نقطة ضوء خضراء بعيدة عند 1.0 ث: بيب والخلية. نيزك يرتطم في البعيد عند 2.5 ث. كايتو look_up ثم يهز رأسه عند 3.5 ث وينطلقان.",
+   "sfx": [
+    {
+     "t": 2.5,
+     "abs": 422.5,
+     "label": "ارتطام نيزك بعيد"
+    }
+   ]
+  },
+  {
+   "id": "sh57",
+   "chapter": "البطارية",
+   "start": 428.5,
+   "background": "media/shots/sh57.mp4",
+   "duration": 9.5,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.6;pan=-150;rot=0",
+   "actors": "hana@side:x=600:scale=1.0|kaito@side:x=1000:scale=1.0",
+   "action": "moon_jump|moon_jump",
+   "face": "worried|worried",
+   "fx": "dust_lowg+smear",
+   "note": "هانا وكايتو يقفزان moon_jump معًا. anticipation 0.3-0.9 ث، ثم قوسان طويلان بطيئان 0.9-4.1 ث، ثلاثة أضعاف القفزة العادية، وكايتو متأخر 0.3 ث عن هانا. impact عند 4.1 ث لهانا و4.4 ث لكايتو، وdust_lowg بطيء حتى 7.5 ث. follow-through 4.4-5.4 ث: انثناء الركبتين وارتداد الحقيبتين.",
+   "sfx": [
+    {
+     "t": 0.9,
+     "abs": 429.4,
+     "label": "دفعة"
+    },
+    {
+     "t": 4.1,
+     "abs": 432.6,
+     "label": "هبوط مكتوم"
+    },
+    {
+     "t": 4.4,
+     "abs": 432.9,
+     "label": "هبوط مكتوم"
+    }
+   ]
+  },
+  {
+   "id": "sh58",
+   "chapter": "البطارية",
+   "start": 438.0,
+   "background": "media/shots/sh58.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=2.3",
+   "action": "carry:battery_cell+hover+fall",
+   "face": "worried",
+   "fx": "sparks+impact",
+   "note": "بيب عند المصفوفة المكسورة، والمقبس أعلى منه. يحوم hover 0.5-2.5 ث ويمد الخلية والشرر يشتعل وينطفئ. anticipation 2.5-2.8 ث: تنطفئ قاعدته بوميض. fall عند 2.8 ث، وimpact عند 3.2 ث على الأرض، وfollow-through 3.2-4.0 ث يرتد مرتين ويثبت والخلية سليمة بين ذراعيه.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 438.5,
+     "label": "طنين تحويم"
+    },
+    {
+     "t": 3.2,
+     "abs": 441.2,
+     "label": "ارتطام"
+    }
+   ]
+  },
+  {
+   "id": "sh59",
+   "chapter": "البطارية",
+   "start": 446.5,
+   "background": "media/shots/sh59.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "error",
+   "fx": "glitch",
+   "note": "شاشة بيب error بعد السقطة. glitch عند 0.5 ث، والوجه يومض 0.5-2.0 ث بصفير متقطع، ثم يثبت عند 2.5 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 447.0,
+     "label": "صفير بيب متقطع"
+    }
+   ]
+  },
+  {
+   "id": "sh60",
+   "chapter": "البطارية",
+   "start": 450.5,
+   "background": "media/shots/sh60.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.4;pan=-150;rot=0",
+   "actors": "kaito@q34:x=800:scale=1.0|hana@front:x=1250:scale=1.0|pip@front:x=1050:scale=1.0",
+   "action": "kneel|take:battery_cell|give:battery_cell",
+   "face": "smile|calm|happy",
+   "fx": "sparks",
+   "note": "كايتو يصل ويجثو kneel من q34 بجانب بيب: الفخذ والركبة ظاهران 0.5-1.4 ث، ويضع يده على رأس بيب عند 1.8 ث. بيب يرفع الخلية give عند 2.5 ث بصفير، وهانا تأخذها take عند 3.0 ث وتنظر إلى المقبس. شرر من اللوح المكسور عند 1.0 ث و4.0 ث.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 451.5,
+     "label": "شرر"
+    },
+    {
+     "t": 2.5,
+     "abs": 453.0,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 4.0,
+     "abs": 454.5,
+     "label": "شرر"
+    }
+   ],
+   "teaser": "الثلاثة عند المصفوفة"
+  },
+  {
+   "id": "sh61",
+   "chapter": "البطارية",
+   "start": 459.0,
+   "background": "media/shots/sh61.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "plate": "closeup:hana_hands_battery",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@front:x=960:scale=1.0",
+   "action": "hold:battery_cell",
+   "face": "",
+   "fx": "glow",
+   "note": "إدراج يد مرسوم: يدا هانا بقفازي البدلة تملآن أكثر من ثلث الإطار وتدفعان الخلية في المقبس. طقة قفل عند 1.2 ث، ثم glow أخضر يجري في المقبس 1.4-3.0 ث.",
+   "sfx": [
+    {
+     "t": 1.2,
+     "abs": 460.2,
+     "label": "طقة قفل"
+    }
+   ]
+  },
+  {
+   "id": "sh62",
+   "chapter": "البطارية",
+   "start": 463.5,
+   "background": "media/shots/sh62.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "plate": "closeup:kaito_hands_wrench",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@front:x=960:scale=1.0",
+   "action": "hold:wrench",
+   "face": "",
+   "fx": "sparks",
+   "note": "يدا كايتو تشدان مسمارين حول المقبس بالمفتاح. طقطقة عند 0.8 ث و1.8 ث، وsparks صغيرة عند 2.6 ث.",
+   "sfx": [
+    {
+     "t": 0.8,
+     "abs": 464.3,
+     "label": "طقطقة مفتاح"
+    },
+    {
+     "t": 1.8,
+     "abs": 465.3,
+     "label": "طقطقة مفتاح"
+    },
+    {
+     "t": 2.6,
+     "abs": 466.1,
+     "label": "شرر"
+    }
+   ]
+  },
+  {
+   "id": "sh63",
+   "chapter": "البطارية",
+   "start": 468.0,
+   "background": "media/shots/sh63.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@q34:x=800:scale=1.0|hana@q34:x=1150:scale=1.0|pip@front:x=1450:scale=1.0",
+   "action": "kneel|kneel|shock",
+   "face": "wide_shock|wide_shock|wide_shock",
+   "fx": "meteor+impact+dust_lowg",
+   "note": "خط meteor كبير ينزل نحوهم 0.5-1.6 ث. كايتو وهانا يجثوان kneel من q34 والفخذ والركبة ظاهران 1.0-1.6 ث. impact عند 1.6 ث خلف المصفوفة: وميض أبيض وhitstop 0.5 ث وغبار بطيء يغطي الأفق 2.0-6.0 ث. بيب shock عند 1.8 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 468.5,
+     "label": "وشيش نيزك"
+    },
+    {
+     "t": 1.6,
+     "abs": 469.6,
+     "label": "ارتطام نيزك"
+    }
+   ],
+   "teaser": "نيزك أخير"
+  },
+  {
+   "id": "sh64",
+   "chapter": "البطارية",
+   "start": 476.5,
+   "background": "media/shots/sh64.mp4",
+   "duration": 7.5,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "hana@back:x=700:scale=1.0|kaito@back:x=1000:scale=1.0|pip@back:x=1300:scale=1.0",
+   "action": "idle|idle|beep",
+   "face": "||",
+   "fx": "dust_lowg+glow",
+   "note": "الغبار يهبط 0.0-3.0 ث. اللوح ما زال مكسورًا، لكن ضوءًا أخضر صغيرًا ينبض في المقبس عند 1.0 ث و2.0 ث و3.0 ث بنغمة خافتة. الثلاثة ينظرون إلى المحطة المظلمة البعيدة، وبيب يصفر صفير سؤال عند 4.0 ث.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 477.5,
+     "label": "نبض خافت"
+    },
+    {
+     "t": 4.0,
+     "abs": 480.5,
+     "label": "صفير بيب"
+    }
+   ],
+   "teaser": "هل تعود الطاقة؟"
+  },
+  {
+   "id": "sh65",
+   "chapter": "شروق الأرض",
+   "start": 484.0,
+   "background": "media/shots/sh65.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.6;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "power_up+sparkle",
+   "note": "المصفوفة بلا أشخاص. الخلية الجديدة تغذي المحطة واللوح المكسور باقٍ. أضواء الأعمدة تشتغل بالتتابع من 1.0 ث، ضوء كل 0.4 ث، وطنين الطاقة يرتفع عند 1.0 ث. عنوان الفصل في الثلث الأسفل من 3.5 إلى 7.0 ث.",
+   "title": "شروق الأرض",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 485.0,
+     "label": "عودة الطاقة"
+    }
+   ]
+  },
+  {
+   "id": "sh66",
+   "chapter": "شروق الأرض",
+   "start": 492.5,
+   "background": "media/shots/sh66.mp4",
+   "duration": 7.5,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "power_up+stars_twinkle",
+   "note": "المحطة في البعيد تضيء نوافذها واحدة بعد الأخرى من 1.0 إلى 4.0 ث، والأرض فوق الأفق. لا نيازك بعد الآن.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 493.5,
+     "label": "عودة الطاقة"
+    }
+   ],
+   "teaser": "الطاقة تعود"
+  },
+  {
+   "id": "sh67",
+   "chapter": "شروق الأرض",
+   "start": 500.0,
+   "background": "media/shots/sh67.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "array_broken",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "kaito@side:x=700:scale=1.0|hana@front:x=1150:scale=1.0|pip@front:x=1450:scale=1.0",
+   "action": "moon_jump|laugh|spin",
+   "face": "big_laugh|big_laugh|happy",
+   "fx": "dust_lowg+sparkle",
+   "note": "كايتو يقفز فرحًا moon_jump: anticipation 0.3-0.8 ث، وقوس بطيء 0.8-3.8 ث، وimpact عند 3.8 ث بغبار بطيء، وfollow-through 3.8-4.8 ث. هانا تضحك laugh 1.0-3.0 ث، وبيب يدور spin مرتين 1.5-3.0 ث بصفير فرح عند 1.5 ث.",
+   "sfx": [
+    {
+     "t": 1.5,
+     "abs": 501.5,
+     "label": "صفير بيب"
+    },
+    {
+     "t": 3.8,
+     "abs": 503.8,
+     "label": "هبوط مكتوم"
+    }
+   ]
+  },
+  {
+   "id": "sh68",
+   "chapter": "شروق الأرض",
+   "start": 509.0,
+   "background": "media/shots/sh68.mp4",
+   "duration": 7.5,
+   "narration": "",
+   "plate": "airlock",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "kaito@front:x=750:scale=1.0|hana@q34:x=1150:scale=1.0|pip@front:x=1450:scale=1.0",
+   "action": "walk_in_r+idle|walk_in_r+idle|roll_in_r",
+   "face": "smile|smile|happy",
+   "fx": "power_up",
+   "note": "العودة إلى الداخل والضوء أزرق مخضر من جديد. هسهسة الباب عند 0.5 ث. كايتو وهانا يفكان الخوذتين بطقطقتين عند 2.5 ث و3.0 ث وينفضان شعرهما. بيب ينفض الغبار عن شاشته عند 4.0 ث.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 509.5,
+     "label": "هسهسة غرفة الضغط"
+    },
+    {
+     "t": 2.5,
+     "abs": 511.5,
+     "label": "طقطقة خوذة"
+    },
+    {
+     "t": 3.0,
+     "abs": 512.0,
+     "label": "طقطقة خوذة"
+    }
+   ]
+  },
+  {
+   "id": "sh69",
+   "chapter": "شروق الأرض",
+   "start": 516.5,
+   "background": "media/shots/sh69.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "control_wide",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "kaito@q34:x=700:scale=1.0|hana@front:x=1100:scale=1.0|pip@side:x=1450:scale=1.0",
+   "action": "sit+hold:mug|idle|roll_out_r",
+   "face": "calm|smile|happy",
+   "fx": "",
+   "note": "كايتو يجلس على seats[0]، الورك على المقعد والركبتان مثنيتان، ويثبت 24 إطارًا 0.5-1.3 ث، ثم يرتشف من الكوب mug. هانا واقفة بوزن على الساق اليمنى. بيب يتحرك roll_out_r نحو النافذة الكبيرة عند 2.0 ث بصفير ناعم.",
+   "sfx": [
+    {
+     "t": 2.0,
+     "abs": 518.5,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh70",
+   "chapter": "شروق الأرض",
+   "start": 525.5,
+   "background": "media/shots/sh70.mp4",
+   "duration": 10.5,
+   "narration": "",
+   "plate": "surface_low",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "stars_twinkle",
+   "note": "لقطة منخفضة بلا أشخاص: الأرض ترتفع فوق الأفق ببطء، 30 بكسل كل ثانية من 0.0 إلى 9.0 ث، والضوء الأزرق يلمس قمم الكثبان. لا مؤثرات صوتية، الموسيقى وحدها.",
+   "teaser": "الأرض تشرق"
+  },
+  {
+   "id": "sh71",
+   "chapter": "شروق الأرض",
+   "start": 536.0,
+   "background": "media/shots/sh71.mp4",
+   "duration": 9.5,
+   "narration": "",
+   "plate": "window_earth",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "hana@back:x=650:scale=1.0|kaito@back:x=1000:scale=1.0|pip@back:x=1300:scale=1.0",
+   "action": "idle|sit|hover",
+   "face": "||",
+   "fx": "stars_twinkle",
+   "note": "من داخل غرفة التحكم نحو النافذة، الثلاثة من الخلف والأرض تشرق. كايتو يجلس على seats[0] ويثبت 20 إطارًا 0.0-0.7 ث. هانا واقفة ووزنها على ساق واحدة. بيب يحوم hover ليصل إلى مستوى النافذة 1.0-2.5 ث بطنين ناعم.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 537.0,
+     "label": "طنين تحويم"
+    }
+   ]
+  },
+  {
+   "id": "sh72",
+   "chapter": "شروق الأرض",
+   "start": 545.5,
+   "background": "media/shots/sh72.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:hana_face",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "hana@front:x=960:scale=1.0",
+   "action": "idle",
+   "face": "smile",
+   "fx": "",
+   "note": "وجه هانا قريب smile وضوء الأرض الأزرق على خدها. رمشة عند 1.0 ث، وتلتفت قليلًا نحو بيب عند 2.2 ث."
+  },
+  {
+   "id": "sh73",
+   "chapter": "شروق الأرض",
+   "start": 549.5,
+   "background": "media/shots/sh73.mp4",
+   "duration": 9.0,
+   "narration": "",
+   "plate": "window_earth",
+   "camera": "zoom=1.2;pan=0;rot=0",
+   "actors": "hana@q34:x=800:scale=1.0|pip@front:x=1150:scale=1.0",
+   "action": "kneel+give:star_sticker|beep",
+   "face": "smile|love",
+   "fx": "sparkle",
+   "note": "هانا تجثو kneel من q34، والفخذ والركبة ظاهران 0.5-1.5 ث. تخرج النجمة star_sticker من جيبها عند 2.0 ث وتلصقها على صدر بيب give عند 3.0 ث بطقة خفيفة. شاشة بيب تصير love عند 3.6 ث وsparkle حوله، وصفير طويل ناعم عند 3.6 ث.",
+   "sfx": [
+    {
+     "t": 3.0,
+     "abs": 552.5,
+     "label": "طقة لاصق"
+    },
+    {
+     "t": 3.6,
+     "abs": 553.1,
+     "label": "صفير بيب ناعم"
+    }
+   ],
+   "teaser": "هدية هانا"
+  },
+  {
+   "id": "sh74",
+   "chapter": "شروق الأرض",
+   "start": 558.5,
+   "background": "media/shots/sh74.mp4",
+   "duration": 4.5,
+   "narration": "",
+   "plate": "closeup:pip_face",
+   "camera": "zoom=1.4;pan=0;rot=0",
+   "actors": "pip@front:x=960:scale=1.0",
+   "action": "beep",
+   "face": "love",
+   "fx": "sparkle",
+   "note": "شاشة بيب تعرض قلبًا كبيرًا ينبض عند 0.5 ث و1.3 ث و2.1 ث، مع صفير ناعم في كل نبضة.",
+   "sfx": [
+    {
+     "t": 0.5,
+     "abs": 559.0,
+     "label": "صفير بيب ناعم"
+    },
+    {
+     "t": 1.3,
+     "abs": 559.8,
+     "label": "صفير بيب ناعم"
+    },
+    {
+     "t": 2.1,
+     "abs": 560.6,
+     "label": "صفير بيب ناعم"
+    }
+   ]
+  },
+  {
+   "id": "sh75",
+   "chapter": "شروق الأرض",
+   "start": 563.0,
+   "background": "media/shots/sh75.mp4",
+   "duration": 4.0,
+   "narration": "",
+   "plate": "closeup:kaito_face",
+   "camera": "zoom=1.0;pan=0;rot=0",
+   "actors": "kaito@front:x=960:scale=1.0",
+   "action": "laugh",
+   "face": "big_laugh",
+   "fx": "",
+   "note": "وجه كايتو قريب big_laugh: يكتم ضحكته عند 0.5 ث ثم تنفجر عند 1.5 ث والكتفان تهتزان حتى 3.5 ث."
+  },
+  {
+   "id": "sh76",
+   "chapter": "شروق الأرض",
+   "start": 567.0,
+   "background": "media/shots/sh76.mp4",
+   "duration": 8.5,
+   "narration": "",
+   "plate": "window_earth",
+   "camera": "zoom=1.4;pan=-100;rot=4",
+   "actors": "pip@front:x=900:scale=1.0|kaito@q34:x=1300:scale=1.0",
+   "action": "spin+recoil|laugh",
+   "face": "happy|big_laugh",
+   "fx": "impact+sparkle",
+   "note": "dutch 4°. بيب يدور spin فرحًا 0.5-2.0 ث ويصطدم بزجاج النافذة. recoil: impact عند 2.2 ث بإطارين ووميض، وfollow-through 2.2-3.2 ث يرتد ويتمايل ثم يثبت والنجمة على صدره. كايتو يضحك laugh من 2.5 ث.",
+   "sfx": [
+    {
+     "t": 2.2,
+     "abs": 569.2,
+     "label": "طنين زجاج"
+    }
+   ]
+  },
+  {
+   "id": "sh77",
+   "chapter": "شروق الأرض",
+   "start": 575.5,
+   "background": "media/shots/sh77.mp4",
+   "duration": 8.0,
+   "narration": "",
+   "plate": "control_wide",
+   "camera": "zoom=1.6;pan=0;rot=0",
+   "actors": "hana@front:x=800:scale=1.0|pip@front:x=1200:scale=1.0",
+   "action": "laugh|beep",
+   "face": "big_laugh|error",
+   "fx": "glitch",
+   "note": "شاشة بيب تومض glitch عند 1.0 ث وتعرض القلب مقلوبًا، كما في صباح الفصل الأول، مع صفير نشاز. هانا تضحك laugh 1.5-4.0 ث. عند 4.5 ث يقلب بيب القلب بنفسه فيستقيم بصفير قصير.",
+   "sfx": [
+    {
+     "t": 1.0,
+     "abs": 576.5,
+     "label": "صفير بيب نشاز"
+    },
+    {
+     "t": 4.5,
+     "abs": 580.0,
+     "label": "صفير بيب"
+    }
+   ]
+  },
+  {
+   "id": "sh78",
+   "chapter": "شروق الأرض",
+   "start": 583.5,
+   "background": "media/shots/sh78.mp4",
+   "duration": 9.5,
+   "narration": "",
+   "plate": "window_earth",
+   "camera": "zoom=1.6;pan=0;rot=0",
+   "actors": "hana@back:x=700:scale=1.0|kaito@back:x=1050:scale=1.0|pip@back:x=1350:scale=1.0",
+   "action": "idle|idle|hover",
+   "face": "||",
+   "fx": "stars_twinkle",
+   "note": "آخر لقطة لهم من الخلف أمام النافذة والأرض كاملة فوق الأفق. هانا تضع يدها على رأس بيب عند 2.0 ث، وكايتو يميل نحوهما عند 3.5 ث. النجمة على صدر بيب تلمع في انعكاس الزجاج عند 5.0 ث."
+  },
+  {
+   "id": "sh79",
+   "chapter": "شروق الأرض",
+   "start": 593.0,
+   "background": "media/shots/sh79.mp4",
+   "duration": 7.0,
+   "narration": "",
+   "plate": "surface_wide",
+   "camera": "zoom=1.8;pan=0;rot=0",
+   "actors": "",
+   "action": "",
+   "face": "",
+   "fx": "stars_twinkle+fade_out",
+   "note": "السطح بلا أشخاص والمحطة مضيئة في البعيد تحت الأرض. كلمة النهاية تظهر عند 1.5 ث وتبقى حتى 6.0 ث، ثم fade_out.",
+   "title": "النهاية"
+  }
+ ]
+}

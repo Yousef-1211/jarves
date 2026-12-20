@@ -1,59 +1,82 @@
 #!/usr/bin/env python3
-"""Build sfx_cues.csv for day 9 from shots.csv.
+"""Build sfx_cues.csv for day 10 ("Pip").
 
-Each shot's action / face / fx tokens map to a free sound (see sfx/SOURCES.md).
-The time inside the shot comes from the note when a sentence there names the
-event with "عند X ث"; otherwise a fixed fraction of the shot is used.
-Faces are voiced per actor: Kaito and Hana get different reactions.
+Two sources:
+1. timeline.json: the writer put every sound event in each scene's "sfx" list
+   with an absolute time ("abs") and an Arabic label. Labels map to files below.
+2. shots.csv: human faces get a short non-verbal voice (gasp, yelp, laugh...),
+   timed from the note's "عند X ث" when it names the face, else a fixed fraction.
 """
 import csv
+import json
 import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SHOTS = HERE.parent / "shots.csv"
+DAY = HERE.parent
 OUT = HERE / "sfx_cues.csv"
 
-# token -> (sound, gain_db, fallback fraction, note keywords used to find the time)
-FX = {
-    "flour_cloud": ("puff", 0, 0.35, ["flour_cloud", "سحابة", "الطحين"]),
-    "splat": ("splat", 0, 0.45, ["splat", "يرتطم", "ينفجر"]),
-    "smoke": ("puff", -6, 0.3, ["smoke", "دخان"]),
-    "confetti": ("cheer", -2, 0.3, ["confetti", "كونفيتي"]),
-    "speedlines": ("whoosh", -5, 0.3, ["speedlines", "run", "يركض"]),
-    "sparkle": ("sparkle", -12, 0.6, ["sparkle", "تلمع"]),
-}
-ACTION = {
-    "jump": ("boing", -3, 0.4, ["jump"]),
-    "fall": ("fall", 0, 0.5, ["fall", "impact", "يسقط"]),
-    "slip": ("fall", 0, 0.5, ["slip", "impact", "ينزلق"]),
-    "run": ("run_halt", -4, 0.1, ["run", "يركض"]),
-    "recoil": ("boing", -6, 0.4, ["recoil", "يرتد"]),
-    "stir:bowl": ("splat", -10, 0.5, ["stir"]),
-}
-# face -> per actor sound
-FACE = {
+# first matching keyword wins: (keyword in label, sound, gain_db)
+LABELS = [
+    ("بعيد", None, -9),          # modifier: handled below, lowers the matched sound
+    ("صفير بيب ناعم", "beep_love", -3),
+    ("صفير بيب ضعيف", "beep_worried", -6),
+    ("صفير بيب منخفض", "beep_worried", -4),
+    ("صفير بيب متقطع", "beep_error", -2),
+    ("صفير بيب نشاز", "beep_error", -2),
+    ("صفير بيب", "beep_happy", -2),
+    ("صفير تشغيل", "power_up", -8),
+    ("صفير تحذير", "alarm", -8),
+    ("تنبيه جهاز", "beep_worried", -8),
+    ("إنذار", "alarm", -5),
+    ("ارتطام نيزك", "impact", 0),
+    ("وشيش", "meteor_fly", -2),
+    ("هبوط الطاقة", "power_down", -2),
+    ("طنين ينطفئ", "power_down", -4),
+    ("عودة الطاقة", "power_up", -1),
+    ("شرر", "sparks", -6),
+    ("هسهسة غرفة الضغط", "airlock", -3),
+    ("هبوط مكتوم", "impact", -16),   # low-gravity landing: a soft thud
+    ("دفعة", "whoosh", -4),
+    ("ارتطام معدني", "knock", -2),
+    ("طرق معدني", "knock", -2),
+    ("ارتطام", "knock", -2),
+    ("خشخشة أدوات", "knock", -10),
+    ("طق", "click", -6),              # طقطقة، طقة قفل، طقة لاصق
+    ("نقرات أزرار", "click", -6),
+    ("رنين", "sparkle", -8),
+    ("طنين زجاج", "sparkle", -10),
+    ("طنين تحويم", "servo", -8),
+    ("احتكاك عجلة", "servo", -6),
+    ("خطوات", "run_halt", -8),
+    ("رشة ماء", "splat", -4),
+    ("صفعة", "splat", -6),
+    ("نبض خافت", "hum", -8),
+]
+FACE = {  # human faces only; Pip speaks through the labelled beeps
     "wide_shock": {"kaito": ("yelp", -3), "hana": ("gasp", 0)},
-    "shock": {"kaito": ("yelp", -3), "hana": ("gasp", 0)},
+    "shock": {"kaito": ("yelp", -5), "hana": ("gasp", -2)},
+    "worried": {"kaito": ("groan", -8)},  # a gasp on every worried look was too much
     "angry": {"kaito": ("groan", 0), "hana": ("groan", -4)},
     "cry": {"kaito": ("groan", -2), "hana": ("groan", -6)},
     "embarrassed": {"kaito": ("groan", -6), "hana": ("giggle", -2)},
     "big_laugh": {"kaito": ("laugh", -4), "hana": ("laugh", -4)},
     "laugh": {"kaito": ("giggle", -4), "hana": ("giggle", -2)},
 }
-NOTE_WORDS = [  # sounds named only in the note
-    ("knock", -2, ["يطرق", "طرق", "طرقة"]),
-    ("timer", -4, ["المؤقت", "مؤقت", "timer"]),
-    ("mixer", -8, ["mixer", "الخلاط", "الخلّاط"]),
-    ("fail", -3, ["فشل"]),
-    ("sparkle", -8, ["فكرة", "idea"]),
-]
 TIME = re.compile(r"عند\s*(\d+(?:\.\d+)?)\s*ث")
 
 
-def note_time(note, words, dur):
+def label_sound(label):
+    far = "بعيد" in label
+    for key, snd, g in LABELS[1:]:
+        if key in label:
+            return snd, g + (-9 if far else 0)
+    return None, 0
+
+
+def note_time(note, word, dur):
     for sent in re.split(r"[.؛\n]", note):
-        if any(w in sent for w in words):
+        if word in sent:
             m = TIME.search(sent)
             if m and float(m.group(1)) < dur:
                 return float(m.group(1))
@@ -61,57 +84,38 @@ def note_time(note, words, dur):
 
 
 def main():
-    rows = list(csv.DictReader(open(SHOTS, newline="")))
-    cues, t0 = [], 0.0
-    prev_cry, oven_done = False, False
-    for r in rows:
+    tl = json.load(open(DAY / "timeline.json"))
+    scenes = tl.get("scenes", tl.get("shots", []))
+    cues, unmapped = [], set()
+    for s in scenes:
+        for e in s.get("sfx", []):
+            snd, g = label_sound(e["label"])
+            if snd:
+                cues.append((float(e["abs"]), snd, g))
+            else:
+                unmapped.add(e["label"])
+    t0 = 0.0
+    for r in csv.DictReader(open(DAY / "shots.csv", newline="")):
         dur = float(r["dur"])
-        note = r["note"]
-        local = []
-
-        def add(sound, gain, frac, words):
-            t = note_time(note, words, dur)
-            local.append((t if t is not None else frac * dur, sound, gain))
-
-        for tok in r["fx"].split("+"):
-            if tok in FX:
-                add(*FX[tok])
-        acts = r["action"].split("|")
-        for a in acts:
-            for tok in a.split("+"):
-                if tok in ACTION:
-                    add(*ACTION[tok])
         actors = [a.split("@")[0] for a in r["actors"].split("|") if a]
         for i, face in enumerate(r["face"].split("|")):
-            if face in FACE and i < len(actors):
+            if face in FACE and i < len(actors) and actors[i] in FACE[face]:
                 snd, g = FACE[face][actors[i]]
-                add(snd, g, 0.35 + 0.1 * i, [face])
-        for snd, g, words in NOTE_WORDS:
-            if any(w in note for w in words):
-                add(snd, g, 0.5, words)
-        # each failure lands on a cry: a sad horn on the first shot of a cry run
-        cry = "cry" in r["face"]
-        if cry and not prev_cry:
-            add("fail", -3, 0.3, ["cry", "tears"])
-        prev_cry = cry
-        if r["plate"] == "oven" and not oven_done:
-            add("timer", -4, 0.15, ["timer"])
-            oven_done = True
-        # one cue per sound per shot, and at least 0.3 s between cues in a shot
-        local.sort()
-        seen, last = set(), -9.0
-        for t, snd, g in local:
-            if snd in seen or t - last < 0.3:
-                continue
-            seen.add(snd)
-            last = t
-            cues.append((round(t0 + t, 2), snd, g))
+                t = note_time(r["note"], face, dur)
+                cues.append((t0 + (t if t is not None else (0.35 + 0.1 * i) * dur), snd, g))
         t0 += dur
+    # drop a cue that lands within 0.25 s of another of the same sound
+    cues.sort()
+    kept, last = [], {}
+    for t, snd, g in cues:
+        if t - last.get(snd, -9) >= 0.25:
+            kept.append((round(t, 2), snd, g))
+            last[snd] = t
     with open(OUT, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["t", "sfx", "gain_db"])
-        w.writerows(sorted(cues))
-    print(f"{len(cues)} cues over {t0:.1f}s -> {OUT.name}")
+        w.writerows(kept)
+    print(f"{len(kept)} cues over {t0:.1f}s -> {OUT.name}; unmapped labels: {sorted(unmapped) or 'none'}")
 
 
 if __name__ == "__main__":
