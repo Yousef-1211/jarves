@@ -83,3 +83,12 @@ concat بلا إعادة ترميز ← مزج الموسيقى (loop، afade د
 - فشل: حلقة لا تنتهي في رسم أفق المدينة (`x = x1 - 1` حين x1 = W) أضاعت 9 دقائق انتظار؛ و`box(...)` مركزه في منتصف الإحداثيات فتغيير `o.location` بعده يزيح الجسم (كاد يدفن مقاعد الشرفة).
 - أمر: `python3 video-team/pipeline/interior3d.py --out <plates> --jobs 4 --sheet <check.png>`؛ إعادة جزئية `--plates oven,counter_mess` (layout وtiming بالدمج). بعد كل بناء يُطبع `buried=[...]` (أجسام غير nofs تحت z=0).
 - القاعدة: كل حلقة `while x < W` في رسم PIL تحتاج `break` صريحًا عند الحافة، وجرّب دوال الرسم وحدها (أقل من ثانية) قبل تشغيل العمّال؛ ولا تحرّك كائنًا مبنيًا بإحداثيات مطلقة عبر location، ابنِه حول الأصل.
+
+## 2026-12-20 (day 10): station3d.py
+- Worked: a new tool `pipeline/station3d.py` (module + airlock, control room, moon surface) borrows functions from interior3d.py/nature3d.py with `ast` (copies the function definitions and exec's them into this module's globals, so they see its ROOMS/ST/sc without running the other module's argparse). 13 plates at 1080p in 97.8 s wall time (mean 24.9 s per plate), 3× faster than day 9 because the scene is simpler.
+- Sky: a pure black world (0,0,0) in Blender, then stars and Earth in post only on the mask of pixels with L ≤ 6, `Image.composite(layer, image, mask)`. Keep every material above about #141414 (switched-off screens #121a1d) so stars never appear on it. Earth's shadow side = its own colour × 0.7.
+- Colour (mandate 4): sh = lit × 0.7 with the same tint in ROOMS (station cool blue-green, alarm red, surface grey). Walls are texw in nofs with ribs/rails that carry the lines (seams between pieces get no stray lines).
+- Failed: `nature3d.rock` needs a module-level `noise` (NameError), so a local fallback `myrock` was used. Borrowed functions must be checked for their global dependencies before borrowing them.
+- Remaining: the alarm beacon glow close to the camera (right wall) shows as a wide red band on the right edge of module_wide_alarm/control_wide_alarm; the fix is to cap rp in post's glows.
+- Command: `python3 video-team/pipeline/station3d.py --out <plates> --jobs 4 --sheet <check.png>`; `--test` (25%, 4 samples) takes 8 s and catches errors; partial runs with `--plates a,b`.
+- Rule: state versions (alarm/broken) inherit seats and layout from their base plate through cfg_of (same camera), so the script can seat a character on them without a re-render.

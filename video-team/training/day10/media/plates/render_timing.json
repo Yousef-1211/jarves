@@ -1,0 +1,63 @@
+{
+ "stills_1080_s": {
+  "control_wide": 25.61,
+  "workbench": 23.71,
+  "module_wide_alarm": 27.68,
+  "control_wide_alarm": 26.59,
+  "airlock": 24.84,
+  "array": 24.05,
+  "window_earth": 25.01,
+  "module_eye": 25.17,
+  "surface_wide": 23.91,
+  "array_broken": 22.63,
+  "module_wide": 25.2,
+  "module_low": 25.63,
+  "surface_low": 23.31
+ },
+ "still_1080_mean_s": 24.9,
+ "last_run": {
+  "plates": 13,
+  "workers": 4,
+  "threads_per_worker": 1,
+  "wall_s": 97.8,
+  "total_s": 98.1,
+  "test": false
+ },
+ "samples": 16,
+ "line_px_1080": 1.8,
+ "borrowed": {
+  "nature3d.py": [
+   "rock"
+  ],
+  "interior3d.py": [
+   "nv",
+   "hexc",
+   "hexi",
+   "lin",
+   "tint",
+   "_nt",
+   "set_ramp",
+   "T",
+   "flat",
+   "texw",
+   "texmat",
+   "_obj",
+   "_me",
+   "cyl",
+   "ball",
+   "box",
+   "quad",
+   "ngon",
+   "rod",
+   "aim",
+   "make_cam",
+   "clear",
+   "proj",
+   "plate_layout",
+   "setup_render"
+  ]
+ },
+ "rock_from_nature3d": false,
+ "engine": "Cycles CPU, emission toon (2 steps + highlight, shadow = surface x0.7), 0 bounces, OIDN, Freestyle; stars/Earth/smoke/sparks 2D post",
+ "note": "per-plate seconds exclude scene build; 1920x1080 only (4K deferred)"
+}

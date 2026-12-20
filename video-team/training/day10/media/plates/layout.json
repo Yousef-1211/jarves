@@ -1,0 +1,261 @@
+{
+ "module_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 820,
+  "char_h": 402,
+  "x_range": [
+   101,
+   1563
+  ],
+  "note": "stand (0.45,0.98) dist 4.10m; habitat/workshop module: panel walls, 3 round windows, wall screen, workbench, 2 stools (seats), airlock door right; seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 741,
+    "y": 660
+   },
+   {
+    "x": 1032,
+    "y": 705
+   }
+  ],
+  "seat_x": 741,
+  "seat_y": 660
+ },
+ "module_eye": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 981,
+  "char_h": 739,
+  "x_range": [
+   2,
+   1917
+  ],
+  "note": "stand (-0.02,1.39) dist 3.40m; eye level toward workbench and big screen; seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 654,
+    "y": 814
+   },
+   {
+    "x": 1372,
+    "y": 772
+   }
+  ],
+  "seat_x": 654,
+  "seat_y": 814
+ },
+ "module_low": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 955,
+  "char_h": 763,
+  "x_range": [
+   1,
+   1918
+  ],
+  "note": "stand (0.47,1.39) dist 2.18m; low angle looking up, bench and screen behind; seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 365,
+    "y": 690
+   },
+   {
+    "x": 1058,
+    "y": 678
+   }
+  ],
+  "seat_x": 365,
+  "seat_y": 690
+ },
+ "workbench": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 1080,
+  "char_h": 2129,
+  "x_range": [
+   0,
+   1920
+  ],
+  "note": "workbench top close-up: tools, toolbox, lamp, mug; clear center (x -0.6..0.4) for Pip lying; no full actor; scale at (0.0,2.0): 1 m = 1331px; char_h = 1.6 m figure at that depth, upper body only, enters from bottom edge",
+  "seats": []
+ },
+ "airlock": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 866,
+  "char_h": 483,
+  "x_range": [
+   294,
+   960
+  ],
+  "note": "stand (2.59,0.50) dist 4.14m; airlock door with warning stripes, wheel, status light; actor walks toward the door (right)",
+  "seats": []
+ },
+ "module_wide_alarm": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 820,
+  "char_h": 402,
+  "x_range": [
+   101,
+   1563
+  ],
+  "note": "same camera as module_wide (alarm version: red light, screens off, beacons; seats copied from base (same camera)); stand (0.45,0.98) dist 4.10m; habitat/workshop module: panel walls, 3 round windows, wall screen, workbench, 2 stools (seats), airlock door right; seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 741,
+    "y": 660
+   },
+   {
+    "x": 1032,
+    "y": 705
+   }
+  ],
+  "seat_x": 741,
+  "seat_y": 660
+ },
+ "control_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 835,
+  "char_h": 401,
+  "x_range": [
+   97,
+   1503
+  ],
+  "note": "stand (0.49,1.05) dist 4.10m; control room: big window on horizon + Earth, console with screens, 2 chairs (seats, backs to camera); seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 790,
+    "y": 640
+   },
+   {
+    "x": 1098,
+    "y": 680
+   }
+  ],
+  "seat_x": 790,
+  "seat_y": 640
+ },
+ "window_earth": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 998,
+  "char_h": 615,
+  "x_range": [
+   959,
+   1915
+  ],
+  "note": "stand (0.06,2.05) dist 3.06m; inside control room toward the big window: Earth rising over the hills (ending); seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 604,
+    "y": 836
+   },
+   {
+    "x": 1316,
+    "y": 809
+   }
+  ],
+  "seat_x": 604,
+  "seat_y": 836
+ },
+ "control_wide_alarm": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 835,
+  "char_h": 401,
+  "x_range": [
+   97,
+   1503
+  ],
+  "note": "same camera as control_wide (alarm version: red light, screens off, beacons; seats copied from base (same camera)); stand (0.49,1.05) dist 4.10m; control room: big window on horizon + Earth, console with screens, 2 chairs (seats, backs to camera); seats = seat-top centers (hip point), chairs face away from camera",
+  "seats": [
+   {
+    "x": 790,
+    "y": 640
+   },
+   {
+    "x": 1098,
+    "y": 680
+   }
+  ],
+  "seat_x": 790,
+  "seat_y": 640
+ },
+ "surface_wide": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 961,
+  "char_h": 402,
+  "x_range": [
+   0,
+   1919
+  ],
+  "note": "stand (-2.92,-3.90) dist 4.24m; moon surface: grey dunes, black starry sky, Earth upper left, solar array mid, station far right",
+  "seats": []
+ },
+ "surface_low": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 767,
+  "char_h": 422,
+  "x_range": [
+   3,
+   1916
+  ],
+  "note": "stand (1.63,1.98) dist 4.00m; low toward the horizon and Earth; array and station in the distance",
+  "seats": []
+ },
+ "array": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 872,
+  "char_h": 432,
+  "x_range": [
+   960,
+   1918
+  ],
+  "note": "stand (0.34,9.69) dist 4.66m; solar panel array close (2 rows), junction box right; actor stands in front of the panels",
+  "seats": []
+ },
+ "array_broken": {
+  "size": [
+   1920,
+   1080
+  ],
+  "floor_y": 872,
+  "char_h": 432,
+  "x_range": [
+   960,
+   1918
+  ],
+  "note": "same camera as array (broken version: cracked panel, shards, smoke, sparks); stand (0.34,9.69) dist 4.66m; solar panel array close (2 rows), junction box right; actor stands in front of the panels",
+  "seats": []
+ }
+}
