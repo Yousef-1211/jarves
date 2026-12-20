@@ -27,8 +27,24 @@
    ],
    "z": 8
   },
-  "apron": {
-   "file": "apron.png",
+  "helmet": {
+   "file": "helmet.png",
+   "pivot": [
+    170.0,
+    210.0
+   ],
+   "parent": "head",
+   "attach": [
+    170.0,
+    210.0
+   ],
+   "z": 8.6,
+   "optional": true,
+   "default": "hidden",
+   "hides": []
+  },
+  "pack": {
+   "file": "pack.png",
    "pivot": [
     130.0,
     210.0
@@ -38,8 +54,10 @@
     130.0,
     210.0
    ],
-   "z": 6,
-   "optional": true
+   "z": 6.5,
+   "optional": true,
+   "default": "hidden",
+   "group": "pack"
   },
   "arm_upper_l": {
    "file": "arm_upper_l.png",

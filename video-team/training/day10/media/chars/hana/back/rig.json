@@ -41,6 +41,40 @@
    "z": 7.5,
    "secondary": true
   },
+  "helmet": {
+   "file": "helmet.png",
+   "pivot": [
+    170.0,
+    210.0
+   ],
+   "parent": "head",
+   "attach": [
+    170.0,
+    210.0
+   ],
+   "z": 8.6,
+   "optional": true,
+   "default": "hidden",
+   "hides": [
+    "ponytail"
+   ]
+  },
+  "pack": {
+   "file": "pack.png",
+   "pivot": [
+    130.0,
+    210.0
+   ],
+   "parent": "torso",
+   "attach": [
+    130.0,
+    210.0
+   ],
+   "z": 6.5,
+   "optional": true,
+   "default": "hidden",
+   "group": "pack"
+  },
   "arm_upper_l": {
    "file": "arm_upper_l.png",
    "pivot": [

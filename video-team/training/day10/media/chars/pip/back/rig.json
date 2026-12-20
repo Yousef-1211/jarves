@@ -1,0 +1,127 @@
+{
+ "root": "body",
+ "parts": {
+  "body": {
+   "file": "body.png",
+   "pivot": [
+    80.0,
+    90.0
+   ],
+   "parent": null,
+   "attach": [
+    0.0,
+    0.0
+   ],
+   "z": 5
+  },
+  "hover": {
+   "file": "hover.png",
+   "pivot": [
+    60.0,
+    10.0
+   ],
+   "parent": "body",
+   "attach": [
+    80.0,
+    150.0
+   ],
+   "z": 4
+  },
+  "head": {
+   "file": "head.png",
+   "pivot": [
+    90.0,
+    156.0
+   ],
+   "parent": "body",
+   "attach": [
+    80.0,
+    32.0
+   ],
+   "z": 8
+  },
+  "antenna": {
+   "file": "antenna.png",
+   "pivot": [
+    20.0,
+    50.0
+   ],
+   "parent": "head",
+   "attach": [
+    90.0,
+    38.0
+   ],
+   "z": 7.5,
+   "secondary": true
+  },
+  "arm_upper_l": {
+   "file": "arm_upper_l.png",
+   "pivot": [
+    15.0,
+    12.0
+   ],
+   "parent": "body",
+   "attach": [
+    34.0,
+    58.0
+   ],
+   "z": 10
+  },
+  "arm_lower_l": {
+   "file": "arm_lower_l.png",
+   "pivot": [
+    20.0,
+    10.0
+   ],
+   "parent": "arm_upper_l",
+   "attach": [
+    15.0,
+    46.0
+   ],
+   "z": 11
+  },
+  "arm_upper_r": {
+   "file": "arm_upper_r.png",
+   "pivot": [
+    15.0,
+    12.0
+   ],
+   "parent": "body",
+   "attach": [
+    126.0,
+    58.0
+   ],
+   "z": 10
+  },
+  "arm_lower_r": {
+   "file": "arm_lower_r.png",
+   "pivot": [
+    20.0,
+    10.0
+   ],
+   "parent": "arm_upper_r",
+   "attach": [
+    15.0,
+    46.0
+   ],
+   "z": 11
+  }
+ },
+ "meta": {
+  "char": "pip",
+  "view": "back",
+  "lr": "screen",
+  "faces": [],
+  "face_file": "screen_<face>.png",
+  "grip_local": [
+   20,
+   58
+  ],
+  "hover_gap": 18,
+  "floor_y": 720,
+  "scale": 1.0,
+  "height": 311.0,
+  "top_above_body": 222.0,
+  "body_to_floor": 107.0
+ }
+}

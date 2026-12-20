@@ -27,7 +27,7 @@ LW, OFF = 2.0, (-1.1, 1.1)
 RIM = "#FFF1CC"
 K, LWK, RIMF = 1.0, 1.0, 1.0
 GY = 720
-MOODS = ("calm", "talk", "smile", "shock", "laugh", "wide_shock", "angry", "cry", "big_laugh", "embarrassed"); SPLIT = False; HANDS = ("open", "fist", "point")
+MOODS = ("calm", "talk", "smile", "shock", "laugh", "wide_shock", "angry", "cry", "big_laugh", "embarrassed", "worried"); SPLIT = False; HANDS = ("open", "fist", "point")
 NECK_ATT, COLLAR, PELVIS, HIP_Y = 122, 132, 310, 336
 HC, HPY, TOFF = (170, 140), 70, (130, -100)
 KB_ARM, KB_LEG = .85, {"q34": .92, "side": .88}
@@ -496,7 +496,7 @@ def cuff(c, cx, py, ey, shape):
     B = P["sleeve"]
     line(c, [(cx - 4, py + 22), (cx + 4, py + 38)], 1.0, B[2]); line(c, [(cx + 3, py + 48), (cx + 6, py + 60)], 1.0, B[2])
     cel(c, [ell(cx, ey + 4, 8.5, 3.8)], *P["cuff"], rect(-50, ey + 5, 300, 40), NONE, lw=1.2, rimit=False)
-def knee(c, cx, py, ey, shape): line(c, [(cx - 4, ey - 3), (cx + 2, ey - 1)], 1.0, P["skin"][2], .7)
+def knee(c, cx, py, ey, shape): line(c, [(cx - 4, ey - 3), (cx + 2, ey - 1)], 1.0, P["legu"][2], .7)
 def crease(c, cx, py, ey, shape): line(c, [(cx + 4, py + 24), (cx + 3, ey - 10)], 1.0, P["pants"][2], .8)
 def hem(c, cx, py, ey, shape):
     c.save(); clipto(c, shape); line(c, [(-60, ey - 4), (400, ey - 2)], 1.4); c.restore()
@@ -948,7 +948,8 @@ def torso_kaito(path, v):
         line(c, XX([(-42, 200), (-36, 236)]), 1.1, Sh[2]); line(c, XX([(42, 204), (37, 240)]), 1.1, Sh[2])
     c.restore()
     shirt_extra(c, XX, side, back, Sh)
-    cv.save(path); cv = Canvas(260, 330); c = cv.c; c.translate(*TOFF); ap_path = os.path.join(os.path.dirname(path), "apron.png")
+    cv.save(path); return  # اليوم 10: لا مريلة
+    cv = Canvas(260, 330); c = cv.c; c.translate(*TOFF); ap_path = os.path.join(os.path.dirname(path), "apron.png")
     if back: apron_back(c, Ap, sreg, dreg); cv.save(ap_path); return
     straps = [cap(14, 182, 2, 132, 3.2)] if side else [cap(*X((s_ * 30, 182)), *X((s_ * 15, 131)), 3.4) for s_ in (-1, 1)]
     cel(c, straps, *Ap, NONE, NONE, lw=1.1, rimit=False)
@@ -1002,9 +1003,9 @@ def build(ch, v):
     secondary(d, v)
     add("torso", tc(T["pivot"]), None, (0, 0), 5)
     add("head", hp, "torso", tc(T["neck"]), 8)
-    if ch == "kaito": add("apron", tc(T["pivot"]), "torso", tc(T["pivot"]), 6); parts["apron"]["optional"] = True
     for sec in ("ponytail", "hair_back"):
         if sec in SECS: add(sec, SECS[sec], "head", SECS[sec], 7.5); parts[sec]["secondary"] = True
+    day10_parts(ch, v, d, add, tc, T, hp, parts)
     Z = {"l": (10, 11, 4, 3), "r": (10, 11, 4, 3), "f": (10, 11, 4, 3), "b": (1, 0, 2, 1)}
     for sd in (("l", "r") if v in ("front", "back") else ("f", "b")):
         th = -1 if sd == "r" else 1
@@ -1208,7 +1209,7 @@ def inv(M):
     a, b, c, d, e, f = M[0][0], M[0][1], M[0][2], M[1][0], M[1][1], M[1][2]; det = a * e - b * d
     return (e / det, -b / det, (b * f - c * e) / det, -d / det, a / det, (c * d - a * f) / det)
 
-def render(canvas, ch, v, x, y, flip=False, pose=None, hands=None):
+def render(canvas, ch, v, x, y, flip=False, pose=None, hands=None, show=()):
     """hands: {"hand_r": "point"} يبدّل ملف اليد فقط."""
     pose, hands = pose or {}, hands or {}; d = os.path.join(OUT, "chars", ch, v)
     parts = json.load(open(f"{d}/rig.json"))["parts"]; Wd = {}
@@ -1218,7 +1219,9 @@ def render(canvas, ch, v, x, y, flip=False, pose=None, hands=None):
             base = mm(Tm(x, y), Fm(-1 if flip else 1)) if p["parent"] is None else mm(wm(p["parent"]), Tm(*p["attach"]))
             Wd[n] = mm(base, mm(Rm(pose.get(n, 0)), Tm(-px, -py)))
         return Wd[n]
+    hid = {h for n in parts if n in show for h in parts[n].get("hides", [])}
     for n in sorted(parts, key=lambda n: parts[n]["z"]):
+        if (parts[n].get("default") == "hidden" and n not in show) or n in hid: continue
         fn = f"{n}_{hands[n]}.png" if n in hands else parts[n]["file"]
         im = Image.open(f"{d}/{fn}").convert("RGBA")
         canvas.alpha_composite(im.transform(canvas.size, Image.Transform.AFFINE, inv(wm(n)), resample=Image.Resampling.BICUBIC))
@@ -1234,7 +1237,7 @@ def joint_check():
                     q = (int(jx + 8 * S * math.cos(math.radians(a))), int(jy + 8 * S * math.sin(math.radians(a))))
                     if not (0 <= q[0] < im.width and 0 <= q[1] < im.height) or im.getpixel(q)[3] < 250: bad.append(f"{ch}/{v}:{tag}@{q}")
             for n, p in parts.items():
-                if p.get("optional") or p.get("secondary"): continue
+                if p.get("optional") or p.get("secondary") or p.get("overlay"): continue
                 disc(img[n], *p["pivot"], n)
                 if p["parent"]: disc(img[p["parent"]], *p["attach"], f"{n}->{p['parent']}")
             for n in [n for n in parts if n.startswith("hand_")]:
@@ -1296,7 +1299,7 @@ def check():
     global FG
     FG = finger_gap(1.0); FG5 = finger_gap(.5); print("finger gap px @1.0 (need 2-4):", FG, "@0.5:", FG5); ok = ok and all(2 <= g <= 4 for g in FG.values()) and min(FG5.values()) >= 1
     ok = ok and layers_ok()
-    W, H = 2400, 3520
+    W, H = 2400, 3720
     board = Image.new("RGBA", (W, H), (230, 231, 235, 255))
     sc = Image.new("RGBA", (round(W * S), round(1660 * S)), (230, 231, 235, 255)); ds = ImageDraw.Draw(sc)
     fl, fs_ = font(round(24 * S)), font(17)
@@ -1349,7 +1352,7 @@ def check():
         gx, gy = ox + meta["grip"][0] * r, oy + meta["grip"][1] * r
         dr.ellipse((gx - 6, gy - 6, gx + 6, gy + 6), outline=(0, 150, 210, 255), width=3)
         dr.text((px + 10, y1 + 8), f"{nm} (o = grip)", font=fs_, fill=(40, 40, 60, 255))
-    cl = [f for f in sorted(os.listdir(f"{OUT}/closeups")) if f.startswith(("kaito_face", "hana_face", "kaito_hands"))]
+    cl = [f for f in sorted(os.listdir(f"{OUT}/closeups")) if f.startswith(("kaito_face", "hana_face", "kaito_hands", "hana_hands", "pip_face"))]
     for i, nm in enumerate(cl):
         x_, y_ = (i % 8) * 300 + 6, 3130 + (i // 8) * 190
         im = Image.open(f"{OUT}/closeups/{nm}").convert("RGBA").resize((288, 162), Image.Resampling.LANCZOS)
@@ -1392,16 +1395,584 @@ def readme(st):
     L = [l for l in L if "4K" not in l and "_4k" not in l]; L += DAY9_README()
     open(f"{OUT}/chars/README.md", "w").write("\n".join(L))
 
+# ======================= اليوم 10 =======================
+# بدلات المحطة (جمبسوت) + badge/helmet/pack حسب الزاوية + وجه worried + الروبوت "بيب" (chars/pip) + props المحطة
+# + كلوز-أب بخلفية محطة باردة + إدراجا يد (اليد >= ثلث الإطار) + delivery/thumbnail.png. كل الأحجام بوحدات scale 1.
+from PIL import ImageChops, ImageFilter, features
+import random, io
+def dk(h, f):
+    h = h.lstrip("#"); return "#" + "".join(f"{max(0, min(255, round(int(h[i:i + 2], 16) * f))):02X}" for i in (0, 2, 4))
+def tri(h): return (h, dk(h, .72), dk(h, .52))   # الظل = نفس اللون أغمق ~30٪
+SUIT = {"hana": dict(suit=tri("#36A3B0"), acc=tri("#DCE3EA"), boot=tri("#4A505E")),
+        "kaito": dict(suit=tri("#E8873A"), acc=tri("#596173"), boot=tri("#4A505E"))}
+_h, _k = SUIT["hana"], SUIT["kaito"]
+PAL["hana"].update(blazer=_h["suit"], arm=_h["suit"], sleeve=_h["suit"], skirt=_h["suit"], shirt=_h["acc"], cuff=_h["acc"], tie=_h["acc"][1:],
+                   legu=_h["suit"], legl=_h["suit"], sock=_h["boot"], shoe=_h["boot"])
+PAL["kaito"].update(shirt=_k["suit"], pants=_k["suit"], legu=_k["suit"], legl=_k["suit"], arm=_k["suit"], sleeve=_k["acc"], cuff=_k["acc"], shoe=_k["boot"])
+EYE_M["worried"] = dict(to=.9, ti=1.0, ii=.12, bot=.9, ir=.95, pu=.8)
+BROW["worried"] = (2, -6, -13)
+_mouth9 = mouth
+def mouth(c, v, mood, mx, my):
+    if mood != "worried": return _mouth9(c, v, mood, mx, my)
+    w = 6 if v == "side" else 8
+    line(c, [(mx - w, my + 1.5), (mx - w * .5, my - .8), (mx, my + 1), (mx + w * .5, my - .8), (mx + w, my + 1.5)], 1.5)
+KF = HF = ("calm", "smile", "wide_shock", "worried", "big_laugh")
+DARK3 = tri("#2E3846"); ORNG3 = tri("#E8873A"); YEL3 = tri("#FFD34D"); GLOWC = "#7CFFC4"; CYAN = "#7DF2FF"
+D10, HANDH, PIPM = {}, {}, {}
+
+def rrect(x, y, w, h, r):
+    def f(c):
+        c.new_sub_path(); c.arc(x + w - r, y + r, r, -math.pi / 2, 0); c.arc(x + w - r, y + h - r, r, 0, math.pi / 2)
+        c.arc(x + r, y + h - r, r, math.pi / 2, math.pi); c.arc(x + r, y + r, r, math.pi, 1.5 * math.pi); c.close_path()
+    return f
+def halo(c, x, y, r, col, a=.14, n=4):
+    for i in range(n): c.new_path(); c.arc(x, y, r * (1 - i / (n + 1)), 0, 2 * math.pi); c.set_source_rgba(*rgb(col), a); c.fill()
+def gline(c, pts, w, col, a=1.0):
+    for ww, aa in ((w * 3.2, .22 * a), (w, a)):
+        c.new_path(); c.move_to(*pts[0])
+        for p in pts[1:]: c.line_to(*p)
+        c.set_source_rgba(*rgb(col), aa); c.set_line_width(ww); c.stroke()
+def gfill(c, path, col, a=1.0):
+    c.new_path(); path(c); c.set_source_rgba(*rgb(col), .25 * a); c.set_line_width(5); c.stroke_preserve(); c.set_source_rgba(*rgb(col), a); c.fill()
+def star_pts(cx, cy, R, r, n=5):
+    return [(cx + (R if i % 2 == 0 else r) * math.sin(i * math.pi / n), cy - (R if i % 2 == 0 else r) * math.cos(i * math.pi / n)) for i in range(2 * n)]
+def heart(cx, cy, s):
+    return poly([(cx + s * math.sin(t) ** 3, cy - s * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in [i * math.pi / 18 for i in range(36)]])
+def circpts(x, y, rx, ry=None): return [(x + rx * math.cos(math.radians(a)), y + (ry or rx) * math.sin(math.radians(a))) for a in range(0, 361, 15)]
+
+# ---------- خلفية الكلوز-أب: محطة باردة مضبّبة (الاسم القديم لأن _comp يستدعيه) ----------
+def kitchen_bg(W_, H_, seed):
+    rnd = random.Random(seed); im = Image.new("RGB", (W_, H_)); dr = ImageDraw.Draw(im); u = W_ / 1920
+    for yy in range(H_):
+        t = yy / H_; dr.line((0, yy, W_, yy), fill=(int(16 + 12 * t), int(36 + 20 * t), int(52 + 16 * t)))
+    for i in range(8):
+        x0 = int((i * 290 - 60) * u); dr.rectangle((x0, int(80 * u), x0 + int(270 * u), int(820 * u)), fill=(42, 70, 86))
+        dr.rectangle((x0 + int(20 * u), int(110 * u), x0 + int(250 * u), int(136 * u)), fill=(56, 88, 104))
+    cx, cy, r = 1450 * u, 330 * u, 210 * u
+    dr.ellipse((cx - r - 24 * u, cy - r - 24 * u, cx + r + 24 * u, cy + r + 24 * u), fill=(92, 116, 130)); dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(4, 8, 16))
+    for _ in range(70):
+        a = rnd.uniform(0, 6.283); rr = r * math.sqrt(rnd.random()); s_ = rnd.uniform(1, 3) * u; x_, y_ = cx + rr * math.cos(a), cy + rr * math.sin(a)
+        dr.ellipse((x_ - s_, y_ - s_, x_ + s_, y_ + s_), fill=(230, 240, 255))
+    for x0, y0 in ((240, 360), (600, 300)): dr.rectangle((int(x0 * u), int(y0 * u), int((x0 + 260) * u), int((y0 + 160) * u)), fill=(70, 196, 210))
+    dr.rectangle((0, int(860 * u), W_, H_), fill=(28, 44, 56)); dr.rectangle((0, int(848 * u), W_, int(866 * u)), fill=(110, 220, 228))
+    for _ in range(14):
+        r_ = rnd.randint(W_ // 50, W_ // 18); cx_, cy_ = rnd.randint(0, W_), rnd.randint(0, int(H_ * .8))
+        dr.ellipse((cx_ - r_, cy_ - r_, cx_ + r_, cy_ + r_), fill=rnd.choice(((90, 190, 204), (60, 130, 150), (120, 210, 220))))
+    return im.filter(ImageFilter.GaussianBlur(W_ / 64))
+
+# ---------- props المحطة (نفس الدوال للـprop وللإدراج المكبّر) ----------
+def draw_wrench(c):
+    cel(c, [cap(10, 24, 10, 74, 4.2)], *METAL3, rect(11, -9, 40, 99), rect(13, -9, 40, 99), lw=1.4)
+    jaw = poly([(1, 15), (1, 8), (4, 1), (7.5, 1), (7.5, 8), (12.5, 8), (12.5, 1), (16, 1), (19, 8), (19, 15), (15, 22), (5, 22)])
+    cel(c, [jaw], *METAL3, rect(11, -9, 40, 99), rect(15, -9, 40, 99), lw=1.4)
+    cel(c, [cap(10, 50, 10, 74, 5.4)], *ORNG3, rect(11, -9, 40, 99), rect(13, -9, 40, 99), lw=1.4, rimit=False)
+    for yy in (56, 62, 68): line(c, [(6, yy), (14, yy)], .8, ORNG3[2])
+def draw_tablet(c):
+    cel(c, [rrect(2, 3, 56, 38, 5)], *DARK3, rect(40, -9, 99, 99), rect(50, -9, 99, 99), lw=1.4)
+    scr = rrect(6, 7, 48, 30, 2); c.new_path(); scr(c); c.set_source_rgb(*rgb("#103C4A")); c.fill()
+    c.save(); clipto(c, [scr]); gline(c, [(9, 30), (17, 24), (24, 27), (32, 16), (40, 20), (50, 11)], 1.4, CYAN)
+    for i in range(4): c.new_path(); c.rectangle(10 + i * 9, 34 - (i + 1) * 2.5, 5, (i + 1) * 2.5); c.set_source_rgba(*rgb(GLOWC), .7); c.fill()
+    c.restore(); line(c, [(8, 9), (20, 9)], 1.0, "#FFFFFF", .35)
+def draw_battery(c):
+    halo(c, 25, 37, 26, GLOWC, .12, 4)
+    cel(c, [rrect(19, 8, 12, 8, 2)], *METAL3, rect(26, -9, 99, 99), NONE, lw=1.2, rimit=False)
+    cel(c, [rrect(11, 14, 28, 46, 6)], *DARK3, rect(31, -9, 99, 99), rect(35, -9, 99, 99), lw=1.6)
+    win = rrect(15, 19, 20, 36, 4); gfill(c, win, GLOWC)
+    c.save(); clipto(c, [win]); c.new_path(); c.rectangle(15, 19, 6, 36); c.set_source_rgba(1, 1, 1, .35); c.fill(); c.restore()
+    blob(c, [poly([(27, 23), (19, 39), (25, 39), (22, 51), (31, 34), (25, 34), (29, 23)])], "#FFFFFF", lw=.8)
+def draw_glow_rock(c):
+    halo(c, 22, 20, 22, CYAN, .11, 4)
+    cel(c, [poly([(4, 22), (8, 10), (18, 5), (30, 6), (39, 14), (40, 25), (32, 32), (14, 33)])], "#8B8F98", "#64676D", "#484A4F", rect(24, -9, 99, 99), rect(32, -9, 99, 99), lw=1.4)
+    for pts in ([(14, 24), (17, 10), (21, 23)], [(22, 25), (27, 8), (31, 24)], [(28, 27), (35, 15), (36, 27)]):
+        gfill(c, poly(pts), CYAN); line(c, [pts[0], pts[1]], .7, "#FFFFFF", .8)
+def draw_toolbox(c):
+    line(c, [(30, 22), (30, 8), (60, 8), (60, 22)], 7); line(c, [(30, 22), (30, 8), (60, 8), (60, 22)], 4, "#5C6878")
+    cel(c, [rrect(4, 20, 82, 40, 4)], *ORNG3, rect(60, -9, 99, 99), rect(72, -9, 99, 99), lw=1.6)
+    line(c, [(5, 32), (85, 32)], 1.3); line(c, [(10, 50), (80, 50)], 1.0, ORNG3[2])
+    for x_ in (18, 72): cel(c, [rrect(x_ - 4, 28, 8, 8, 1.5)], *METAL3, NONE, NONE, lw=1.0, rimit=False)
+def draw_mug(c):
+    pts = [(26 + 7 * math.cos(math.radians(a)), 19 + 7 * math.sin(math.radians(a))) for a in range(-90, 91, 15)]
+    line(c, pts, 5.4); line(c, pts, 3, WHITE3[1])
+    cel(c, [rrect(4, 6, 22, 26, 3)], *WHITE3, rect(18, -9, 99, 99), rect(23, -9, 99, 99), lw=1.4)
+    cel(c, [ell(15, 7.5, 10, 2.4)], "#6B4430", "#4D3022", "#382319", NONE, NONE, lw=.8, rimit=False)
+    blob(c, [poly(star_pts(15, 20, 5.5, 2.3))], YEL3[0], lw=.8)
+def draw_star_sticker(c):
+    blob(c, [poly(star_pts(14, 15, 13, 6.2))], "#FFFFFF", lw=1.4)
+    cel(c, [poly(star_pts(14, 15, 10, 4.6))], *YEL3, rect(15, -9, 99, 99), NONE, lw=.9, rimit=False)
+def draw_panel(c):
+    cel(c, [rrect(2, 2, 116, 76, 3)], *METAL3, rect(90, -9, 99, 99), NONE, lw=1.6, rimit=False)
+    for i in range(4):
+        for j in range(3):
+            c.new_path(); c.rectangle(7 + i * 27.5, 7 + j * 22.5, 25, 20.5); c.set_source_rgb(*rgb("#2D5FA8" if (i + j) % 2 else "#2A58A0")); c.fill()
+            line(c, [(8 + i * 27.5, 17 + j * 22.5), (31 + i * 27.5, 17 + j * 22.5)], .6, "#5D8CD6", .8)
+    c.new_path(); poly([(40, 7), (58, 7), (30, 73), (12, 73)])(c); c.set_source_rgba(1, 1, 1, .14); c.fill()
+PROPS10 = [
+    ("wrench", (20, 80), draw_wrench, (10, 60), None, "مفتاح ربط؛ grip = المقبض البرتقالي (يد fist)، الفك للأعلى", {"hold": 0, "turn": -40, "carry": 90, "rest": 90}),
+    ("tablet", (60, 44), draw_tablet, (6, 22), (30, 44), "لوح بيانات بشاشة مضيئة بلا نص؛ grip = الحافة اليسرى", {"hold": -10, "show": 25, "carry": 80, "rest": 0}),
+    ("battery_cell", (50, 70), draw_battery, (25, 40), (25, 60), "خلية طاقة تضيء (الوهج مخبوز شفافًا)؛ grip = منتصف الجسم", {"hold": 0, "carry": 0, "insert": 90, "rest": 0}),
+    ("glow_rock", (44, 36), draw_glow_rock, (22, 20), (22, 33), "صخرة قمرية ببلورات مضيئة", {"hold": 0, "show": -20, "carry": 0, "rest": 0}),
+    ("toolbox", (90, 64), draw_toolbox, (45, 9), (45, 60), "صندوق عدة؛ grip = المقبض (يد fist)، base = القاع", {"carry": 0, "swing": 8, "open": 0, "rest": 0}),
+    ("mug", (36, 36), draw_mug, (30, 19), (15, 32), "كوب بنجمة؛ grip = العروة", {"hold": 0, "drink": -35, "rest": 0}),
+    ("star_sticker", (28, 28), draw_star_sticker, (14, 15), None, "ملصق نجمة يُلصق على بيب", {"hold": 0, "stick": 15, "rest": 0}),
+    ("panel_piece", (120, 80), draw_panel, (8, 40), (60, 80), "قطعة لوح شمسي؛ grip = الحافة اليسرى، تُحمل بيدين", {"carry": 90, "hold": 0, "install": -20, "rest": 0})]
+def props():
+    d = os.path.join(OUT, "props"); os.makedirs(d, exist_ok=True); meta = {}
+    for f in os.listdir(d):
+        if f.endswith(".png"): os.remove(os.path.join(d, f))
+    for nm, size, fn, grip, base, note, rot in PROPS10:
+        cv = Canvas(*size); fn(cv.c); cv.save(f"{d}/{nm}.png")
+        meta[nm] = dict(file=f"{nm}.png", size=[math.ceil(size[0] * S), math.ceil(size[1] * S)], grip=[round(grip[0] * S, 1), round(grip[1] * S, 1)], note=note, rot=rot)
+        if base: meta[nm]["base"] = [round(base[0] * S, 1), round(base[1] * S, 1)]
+    json.dump(meta, open(f"{d}/props.json", "w"), indent=1, ensure_ascii=False)
+
+# ---------- البدلة: طبقة فوق torso + badge + helmet + pack ----------
+PACKZ = {"front": 4, "q34": 4, "side": 6, "back": 6.5}
+def _xf(v):
+    if v == "side": return lambda p: (p[0], p[1])
+    c0, sr = (6, .72) if v == "q34" else (0, 1.0)
+    return lambda p: (c0 + p[0] * (1 if p[0] < 0 else sr), p[1])
+def suit_overlay(ch, v, d):
+    X = _xf(v); XX = lambda pts: [X(p) for p in pts]; su, ac = SUIT[ch]["suit"], SUIT[ch]["acc"]; side, back = v == "side", v == "back"
+    cv = Canvas(260, 330); c = cv.c; c.translate(*TOFF)
+    if back: yoke = [(-64, 126), (64, 126), (66, 178), (-66, 178)]
+    elif side: yoke = [(-36, 126), (24, 126), (34, 188), (-38, 188)]
+    else: yoke = [(-44, 126), (44, 126), (50, 192), (0, 204), (-50, 192)]
+    sreg = rect(-200, 0, 190, 500) if side else poly(XX([(-200, 0), (-24, 0), (-30, 440), (-200, 440)]))
+    cel(c, [poly(XX(yoke))], *ac, sreg, NONE, lw=1.3, rimit=False)
+    if not back and not side:
+        line(c, XX([(0, 136), (0, 300)]), 1.5); cel(c, [poly(XX([(-3, 146), (3, 146), (3, 157), (-3, 157)]))], *METAL3, NONE, NONE, lw=.8, rimit=False)
+        cel(c, [poly(XX([(14, 214), (40, 214), (39, 238), (15, 238)]))], *su, NONE, NONE, lw=1.1, rimit=False); line(c, XX([(14, 221), (40, 221)]), 1.0, su[2])
+        for p_, q_ in (((-34, 236), (-30, 266)), ((34, 248), (30, 272))): line(c, [X(p_), X(q_)], 1.0, su[2])
+    elif side:
+        line(c, [(24, 140), (30, 296)], 1.3); cel(c, [poly([(-4, 212), (18, 212), (17, 236), (-3, 236)])], *su, NONE, NONE, lw=1.1, rimit=False)
+        line(c, [(-4, 219), (18, 219)], 1.0, su[2])
+    else: line(c, [(0, 180), (0, 282)], 1.1, su[2])
+    belt = [(-40, 282), (40, 282), (40, 296), (-40, 296)] if side else [(-62, 282), (62, 282), (62, 296), (-62, 296)]
+    cel(c, [poly(XX(belt))], *SUIT[ch]["boot"], NONE, NONE, lw=1.2, rimit=False)
+    if not back:
+        bx = (14, 289) if side else X((0, 289)); cel(c, [rrect(bx[0] - 6, 284, 12, 10, 2)], *METAL3, NONE, NONE, lw=.9, rimit=False)
+    tp = f"{d}/_ov.png"; cv.save(tp); t = Image.open(f"{d}/torso.png").convert("RGBA"); ov = Image.open(tp).convert("RGBA"); os.remove(tp)
+    ov.putalpha(ImageChops.multiply(ov.getchannel("A"), t.getchannel("A"))); t.alpha_composite(ov); t.save(f"{d}/torso.png")
+def draw_badge(c, x, y, sx=1.0):
+    c.save(); c.translate(x, y); c.scale(sx, 1)
+    cel(c, [circ(0, 0, 11)], "#1F2A44", "#161E31", "#10162A", NONE, NONE, lw=1.2, rimit=False)
+    c.new_path(); c.arc(0, 0, 8.6, 0, 2 * math.pi); c.set_source_rgb(*rgb("#DCE3EA")); c.set_line_width(1.3); c.stroke()
+    c.new_path(); c.arc(-1.5, 1, 5.2, 0, 2 * math.pi); c.set_source_rgb(*rgb("#F2F5F8")); c.fill()
+    c.new_path(); c.arc(1, -.6, 4.4, 0, 2 * math.pi); c.set_source_rgb(*rgb("#1F2A44")); c.fill()
+    c.new_path(); poly(star_pts(4.2, 3.6, 2.6, 1.1))(c); c.set_source_rgb(*rgb("#FFD34D")); c.fill(); c.restore()
+def draw_helmet(d):
+    b = Image.open(f"{d}/head.png").getchannel("A").getbbox(); x0, y0, x1, y1 = [q / S for q in b]
+    bw = x1 - x0; cx = (x0 + x1) / 2; r = .6 * bw + 4; cy = y0 + r - 10
+    cv = Canvas(320, 320); c = cv.c
+    c.new_path(); c.arc(cx, cy, r, 0, 2 * math.pi); c.set_source_rgba(.85, .95, 1, .13); c.fill()
+    c.new_path(); c.arc(cx, cy, r, 0, 2 * math.pi); c.set_source_rgb(*INK); c.set_line_width(3.2); c.stroke()
+    c.new_path(); c.arc(cx, cy, r - 1.6, 0, 2 * math.pi); c.set_source_rgba(.8, .93, 1, .9); c.set_line_width(1.4); c.stroke()
+    c.new_path(); c.arc(cx, cy, r * .82, math.radians(200), math.radians(250)); c.set_source_rgba(1, 1, 1, .75); c.set_line_width(5); c.stroke()
+    c.new_path(); c.arc(cx, cy, r * .86, math.radians(20), math.radians(45)); c.set_source_rgba(1, 1, 1, .45); c.set_line_width(3); c.stroke()
+    c.new_path(); c.arc(cx - r * .36, cy - r * .64, 3, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, .85); c.fill()
+    cel(c, [ell(cx, cy + r * .9, r * .58, r * .15)], *tri("#B9C3CE"), rect(cx + r * .2, 0, 400, 400), NONE, lw=1.4, rimit=False)
+    cv.save(f"{d}/helmet.png")
+def draw_pack(c, ch, v):
+    PK = tri("#C3CCD6"); DS = "#4A505E"
+    def strap(pts): line(c, pts, 7); line(c, pts, 4.4, DS)
+    if v == "back":
+        for s_ in (-1, 1): cel(c, [cap(s_ * 26, 118, s_ * 26, 170, 12)], *PK, NONE, NONE, lw=1.4); strap([(s_ * 44, 150), (s_ * 50, 132)])
+        cel(c, [rrect(-50, 138, 100, 146, 12)], *PK, rect(10, 0, 200, 400), rect(32, 0, 200, 400), lw=1.8)
+        cel(c, [rrect(-30, 160, 60, 46, 6)], *SUIT[ch]["acc"], NONE, NONE, lw=1.2, rimit=False)
+        for i in range(3): line(c, [(-22, 226 + i * 10), (22, 226 + i * 10)], 2.2, DS)
+        gfill(c, circ(0, 183, 5), GLOWC)
+    elif v == "side":
+        cel(c, [cap(-54, 116, -54, 190, 10)], *PK, NONE, NONE, lw=1.3)
+        cel(c, [rrect(-72, 136, 42, 150, 10)], *PK, rect(-200, 0, 150, 400), NONE, lw=1.6)
+        for i in range(3): line(c, [(-66, 230 + i * 10), (-40, 230 + i * 10)], 2, DS)
+        strap([(-34, 150), (-6, 136), (16, 142), (24, 200)])
+    elif v == "q34":
+        for x_, y_ in ((-66, 116), (-32, 112)): cel(c, [cap(x_, y_, x_, 186, 10)], *PK, NONE, NONE, lw=1.3)
+        cel(c, [rrect(-92, 136, 50, 150, 10)], *PK, rect(-200, 0, 130, 400), NONE, lw=1.6)
+    else:
+        for s_ in (-1, 1): cel(c, [cap(s_ * 36, 108, s_ * 36, 200, 11)], *PK, NONE, NONE, lw=1.4)
+        cel(c, [rrect(-66, 136, 132, 150, 12)], *PK, rect(20, 0, 200, 400), NONE, lw=1.6)
+def draw_straps(c, v):
+    X = _xf(v)
+    for s_ in (-1, 1):
+        pts = [X((s_ * 40, 130)), X((s_ * 38, 190)), X((s_ * 36, 256))]; line(c, pts, 8); line(c, pts, 5, "#4A505E")
+    cel(c, [poly([X((-30, 222)), X((30, 222)), X((30, 230)), X((-30, 230))])], *tri("#4A505E"), NONE, NONE, lw=1.0, rimit=False)
+def day10_parts(ch, v, d, add, tc, T, hp, parts):
+    for f in ("apron.png", "badge.png", "pack_straps.png"):
+        if os.path.exists(f"{d}/{f}"): os.remove(f"{d}/{f}")
+    suit_overlay(ch, v, d); pv = tc(T["pivot"])
+    def canvas(fn):
+        cv = Canvas(260, 330); c = cv.c; c.translate(*TOFF); fn(c); return cv
+    if v != "back":
+        bx = {"front": (-30, 176, 1.0), "q34": (-24, 176, 1.0), "side": (14, 178, .55)}[v]
+        canvas(lambda c: draw_badge(c, *bx)).save(f"{d}/badge.png"); add("badge", pv, "torso", pv, 5.5); parts["badge"]["overlay"] = True
+    draw_helmet(d); add("helmet", hp, "head", hp, 8.6)
+    parts["helmet"].update(optional=True, default="hidden", hides=[s_ for s_ in ("ponytail", "hair_back") if s_ in parts])
+    canvas(lambda c: draw_pack(c, ch, v)).save(f"{d}/pack.png"); add("pack", pv, "torso", pv, PACKZ[v]); parts["pack"].update(optional=True, default="hidden", group="pack")
+    if v in ("front", "q34"):
+        canvas(lambda c: draw_straps(c, v)).save(f"{d}/pack_straps.png"); add("pack_straps", pv, "torso", pv, 5.6)
+        parts["pack_straps"].update(optional=True, default="hidden", group="pack")
+
+# ---------- بيب ----------
+PSH = tri("#E8EDF1"); PAC = tri("#2BB3C7"); PDK = tri("#2E3846"); SCR_BG = "#0B1820"
+PFACE = {"calm": CYAN, "happy": CYAN, "worried": "#FFD166", "error": "#FF5252", "love": "#FF7EB9", "wide_shock": "#E8FFFF"}
+PIP_FACES = tuple(PFACE); PIP_VIEWS = ("side", "q34", "front", "back")
+PIP_STAND = {"front": {"arm_upper_l": -8, "arm_upper_r": 8}, "back": {"arm_upper_l": -8, "arm_upper_r": 8}, "q34": {}, "side": {}}
+SCR = {"front": (43, 48, 94, 66, 90, 1.0), "q34": (63, 48, 76, 66, 101, .8), "side": (131, 48, 7, 66, 134.5, .1)}
+def pip_body(v):
+    def f(c):
+        x0, y0, x1, y1, cx, rx, ry = 32, 30, 128, 158, 80, 48, 9; A_ = range(0, 181, 10)
+        pts = [(x0, y0 + ry)] + [(cx - rx * math.cos(math.radians(a)), y1 - ry + ry * math.sin(math.radians(a))) for a in A_] + [(x1, y0 + ry)] + \
+              [(cx + rx * math.cos(math.radians(a)), y0 + ry - ry * math.sin(math.radians(a))) for a in A_]
+        body = poly(pts); cel(c, [body], *PSH, rect(cx + 18, -9, 99, 300), rect(cx + 34, -9, 99, 300), lw=1.8)
+        band = poly([(cx - rx * math.cos(math.radians(a)), 106 + 5 * math.sin(math.radians(a))) for a in A_] + [(cx + rx * math.cos(math.radians(a)), 118 + 5 * math.sin(math.radians(a))) for a in A_])
+        c.save(); clipto(c, [body]); cel(c, [band], *PAC, rect(cx + 18, -9, 99, 300), NONE, lw=1.2, rimit=False); c.restore()
+        line(c, [(cx - rx * math.cos(math.radians(a)), y0 + ry + ry * math.sin(math.radians(a))) for a in A_], 1.2, PSH[2])
+        cel(c, [ell(cx, 34, 28, 10)], *PDK, NONE, NONE, lw=1.2, rimit=False)
+        if v == "back":
+            cel(c, [rrect(56, 56, 48, 40, 6)], *PDK, NONE, NONE, lw=1.2, rimit=False)
+            for sx_, sy_ in ((61, 61), (99, 61), (61, 91), (99, 91)): c.new_path(); c.arc(sx_, sy_, 1.6, 0, 2 * math.pi); c.set_source_rgb(*rgb(PSH[1])); c.fill()
+        else:
+            lx, lrx = {"front": (80, 12), "q34": (96, 10), "side": (122, 4)}[v]
+            cel(c, [ell(lx, 72, lrx, 12)], *PAC, NONE, NONE, lw=1.4, rimit=False); gfill(c, ell(lx, 72, lrx * .55, 7), CYAN)
+        for sx_, sy_ in {"front": [(34, 58), (126, 58)], "back": [(34, 58), (126, 58)], "q34": [(118, 58), (40, 60)], "side": [(80, 60)]}[v]:
+            cel(c, [circ(sx_, sy_, 9)], *PDK, NONE, NONE, lw=1.3, rimit=False)
+    return f
+def pip_head(v):
+    def f(c):
+        cel(c, [cap(90, 156, 90, 128, 9)], *PDK, NONE, NONE, lw=1.4, rimit=False)
+        if v in ("front", "back"):
+            cel(c, [rrect(25, 30, 130, 102, 24)], *PSH, rect(118, -9, 99, 300), rect(140, -9, 99, 300), lw=1.8)
+            for ex in (25, 155): cel(c, [ell(ex, 81, 6, 13)], *PAC, NONE, NONE, lw=1.2, rimit=False)
+            if v == "back":
+                for i in range(3): cel(c, [rrect(55, 58 + i * 14, 70, 7, 3.5)], *PDK, NONE, NONE, lw=1.0, rimit=False)
+                gfill(c, circ(90, 114, 4), CYAN); return
+            bez = rrect(37, 42, 106, 78, 15)
+        elif v == "q34":
+            cel(c, [poly([(30, 40), (52, 32), (52, 130), (30, 122)])], PSH[1], PSH[2], PSH[2], NONE, NONE, lw=1.6, rimit=False)
+            cel(c, [rrect(48, 30, 104, 102, 22)], *PSH, rect(122, -9, 99, 300), rect(140, -9, 99, 300), lw=1.8)
+            cel(c, [ell(39, 81, 5, 12)], *PAC, NONE, NONE, lw=1.2, rimit=False); bez = rrect(58, 42, 86, 78, 14)
+        else:
+            cel(c, [rrect(44, 30, 92, 102, 22)], *PSH, rect(110, -9, 99, 300), rect(124, -9, 99, 300), lw=1.8)
+            cel(c, [circ(84, 81, 14)], *PAC, NONE, NONE, lw=1.3, rimit=False); cel(c, [circ(84, 81, 7)], *PDK, NONE, NONE, lw=1.0, rimit=False)
+            bez = rrect(128, 42, 12, 78, 5)
+        cel(c, [bez], *PDK, NONE, NONE, lw=1.4, rimit=False)
+        x, y, w, h, cx, sx = SCR[v]; c.new_path(); rrect(x, y, w, h, min(10, w / 2))(c); c.set_source_rgb(*rgb(SCR_BG)); c.fill()
+        if w > 20: line(c, [(x + 6, y + 6), (x + w * .4, y + 6)], 1.2, "#FFFFFF", .25)
+    return f
+def pip_features(c, face, col):
+    E, ey = (-20, 20), -6
+    if face == "calm":
+        for ex in E: gfill(c, rrect(ex - 5, ey - 9, 10, 18, 5), col)
+        gline(c, [(-8, 17), (8, 17)], 2.6, col)
+    elif face == "happy":
+        for ex in E: gline(c, [(ex - 10, ey + 3), (ex - 6, ey - 5), (ex, ey - 8), (ex + 6, ey - 5), (ex + 10, ey + 3)], 3, col)
+        gline(c, [(-14, 11), (-8, 18), (0, 21), (8, 18), (14, 11)], 3, col)
+    elif face == "worried":
+        for ex, s_ in ((-20, 1), (20, -1)):
+            gfill(c, rrect(ex - 4.5, ey - 4, 9, 14, 4.5), col); gline(c, [(ex - 11 * s_, -16), (ex + 9 * s_, -22)], 2.4, col)
+        gline(c, [(-13, 19), (-6.5, 15), (0, 19), (6.5, 15), (13, 19)], 2.6, col); gfill(c, ell(37, -14, 3, 4.5), CYAN)
+    elif face == "error":
+        for ex in E: gline(c, [(ex - 8, ey - 8), (ex + 8, ey + 8)], 3, col); gline(c, [(ex - 8, ey + 8), (ex + 8, ey - 8)], 3, col)
+        gline(c, [(-15, 18), (-9, 13), (-3, 19), (3, 13), (9, 19), (15, 13)], 2.6, col)
+        for yy, x_, w_ in ((-26, -40, 34), (25, 8, 30), (5, -46, 12)): c.new_path(); c.rectangle(x_, yy, w_, 2.4); c.set_source_rgba(*rgb(col), .45); c.fill()
+    elif face == "love":
+        for ex in E: gfill(c, heart(ex, ey, 9), col)
+        gline(c, [(-12, 12), (-6, 18), (0, 20), (6, 18), (12, 12)], 2.8, col)
+    else:
+        for ex in E: gline(c, circpts(ex, ey, 12), 2.6, col); gfill(c, circ(ex, ey, 3), col)
+        gline(c, circpts(0, 19, 6, 8), 2.6, col)
+def pip_screen(v, face):
+    def f(c):
+        x, y, w, h, cx, sx = SCR[v]; col = PFACE[face]; sr = rrect(x, y, w, h, min(10, w / 2))
+        c.save(); clipto(c, [sr]); c.new_path(); sr(c); c.set_source_rgba(*rgb(col), .22 if face == "error" else .1); c.fill()
+        for yy in range(int(y) + 3, int(y + h), 4): c.new_path(); c.rectangle(x, yy, w, 1); c.set_source_rgba(1, 1, 1, .04); c.fill()
+        c.translate(cx, y + h / 2); c.scale(sx, 1); pip_features(c, face, col); c.restore()
+    return f
+def pip_arm_u(c):
+    cel(c, [cap(15, 12, 15, 46, 5)], *PSH, rect(16, -9, 99, 99), NONE, lw=1.4, rimit=False)
+    cel(c, [circ(15, 12, 9)], *PDK, NONE, NONE, lw=1.4, rimit=False); cel(c, [circ(15, 46, 7)], *PAC, NONE, NONE, lw=1.3, rimit=False)
+def pip_arm_l(c):
+    cel(c, [cap(20, 10, 20, 44, 4.5)], *PSH, rect(21, -9, 99, 99), NONE, lw=1.4, rimit=False)
+    cel(c, [poly([(19, 46), (10, 51), (8, 61), (13, 66), (14, 57), (19, 53)]), poly([(21, 46), (30, 51), (32, 61), (27, 66), (26, 57), (21, 53)])], *PSH, rect(21, -9, 99, 99), NONE, lw=1.3, rimit=False)
+    cel(c, [circ(20, 47, 5.5)], *PDK, NONE, NONE, lw=1.2, rimit=False); cel(c, [circ(20, 10, 7)], *PAC, NONE, NONE, lw=1.3, rimit=False)
+def pip_hover(c):
+    for i in range(5): c.new_path(); ell(60, 40 + i * 9, 26 - i * 3, 7 + i)(c); c.set_source_rgba(*rgb(CYAN), .3 - i * .05); c.fill()
+    cel(c, [poly([(20, 2), (100, 2), (88, 32), (32, 32)])], *PDK, rect(72, -9, 99, 99), NONE, lw=1.6, rimit=False)
+    cel(c, [ell(60, 32, 28, 5)], *PAC, NONE, NONE, lw=1.2, rimit=False)
+    for x_ in (40, 60, 80): gfill(c, circ(x_, 17, 3), CYAN)
+def pip_antenna(c):
+    cel(c, [cap(20, 50, 20, 16, 2.4)], *PDK, NONE, NONE, lw=1.2, rimit=False); halo(c, 20, 12, 13, CYAN, .13, 3)
+    cel(c, [circ(20, 12, 7)], *PAC, NONE, NONE, lw=1.3, rimit=False); c.new_path(); c.arc(18, 10, 2.2, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, .9); c.fill()
+    cel(c, [circ(20, 50, 6.5)], *PDK, NONE, NONE, lw=1.2, rimit=False)
+def pip_spec(v):
+    sp = {}
+    def P_(n, size, pivot, parent, attach, z, fn, **kw): sp[n] = dict(size=size, pivot=pivot, parent=parent, attach=attach, z=z, fn=fn, **kw)
+    P_("body", (160, 200), (80, 90), None, (0, 0), 5, pip_body(v))
+    P_("hover", (120, 90), (60, 10), "body", (80, 150), 4, pip_hover)
+    P_("head", (180, 176), (90, 156), "body", (80, 32), 8, pip_head(v))
+    if v != "back": P_("screen", (180, 176), (90, 156), "head", (90, 156), 8.5, None)
+    P_("antenna", (40, 60), (20, 50), "head", ({"q34": 101}.get(v, 90), 38), 7.5, pip_antenna, secondary=True)
+    SH = {"front": (("l", (34, 58), 10), ("r", (126, 58), 10)), "q34": (("f", (40, 60), 10), ("b", (118, 58), 3)), "side": (("f", (80, 60), 10), ("b", (76, 58), 3))}
+    SH["back"] = SH["front"]
+    for sd, at_, z in SH[v]:
+        k = .85 if sd == "b" else 1.0
+        P_(f"arm_upper_{sd}", (30, 60), (15, 12), "body", at_, z, pip_arm_u, k=k)
+        P_(f"arm_lower_{sd}", (40, 72), (20, 10), f"arm_upper_{sd}", (15, 46), z + (1 if z > 5 else -1), pip_arm_l, k=k)
+    return sp
+def pip_compose(c, v, face="calm", pose=None):
+    """يرسم بيب كاملًا على context (جذر body عند الأصل) من نفس مواصفات الـrig: للكلوز-أب والـthumbnail."""
+    global K
+    sp = pip_spec(v); pose = pose or {}
+    def chain(n): return (chain(sp[n]["parent"]) if sp[n]["parent"] else []) + [n]
+    for n in sorted(sp, key=lambda n: sp[n]["z"]):
+        c.save()
+        for m in chain(n):
+            p = sp[m]
+            if p["parent"]: c.translate(*p["attach"])
+            c.rotate(-math.radians(pose.get(m, 0))); c.translate(-p["pivot"][0], -p["pivot"][1])
+        K = sp[n].get("k", 1.0); (sp[n]["fn"] or pip_screen(v, face))(c); K = 1.0; c.restore()
+def build_pip(v):
+    global K
+    d = os.path.join(OUT, "chars", "pip", v); os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d): os.remove(os.path.join(d, f))
+    sp = pip_spec(v); parts = {}; sc = lambda q: [round(q[0] * S, 2), round(q[1] * S, 2)]
+    for n, p in sp.items():
+        K = p.get("k", 1.0)
+        if p["fn"] is None:
+            for fc in PIP_FACES: cv = Canvas(*p["size"]); pip_screen(v, fc)(cv.c); cv.save(f"{d}/screen_{fc}.png")
+            fn = "screen_calm.png"
+        else: cv = Canvas(*p["size"]); p["fn"](cv.c); cv.save(f"{d}/{n}.png"); fn = n + ".png"
+        K = 1.0
+        parts[n] = {"file": fn, "pivot": sc(p["pivot"]), "parent": p["parent"], "attach": sc(p["attach"]), "z": p["z"]}
+        if p.get("secondary"): parts[n]["secondary"] = True
+    meta = dict(char="pip", view=v, lr="screen" if v in ("front", "back") else None, faces=[] if v == "back" else list(PIP_FACES), face_file="screen_<face>.png",
+                grip_local=[20, 58], hover_gap=18, floor_y=GY, scale=S)
+    rig = {"root": "body", "parts": parts, "meta": meta}; json.dump(rig, open(f"{d}/rig.json", "w"), indent=1)
+    tmp = Image.new("RGBA", (round(900 * S), round(900 * S))); render(tmp, "pip", v, 450 * S, 600 * S)
+    b = tmp.getchannel("A").point(lambda a: 255 if a > 128 else 0).getbbox()
+    meta.update(height=round((b[3] - b[1]) / S, 1), top_above_body=round(600 - b[1] / S, 1), body_to_floor=round(b[3] / S - 600 + 18, 1))
+    json.dump(rig, open(f"{d}/rig.json", "w"), indent=1); PIPM[v] = dict(meta)
+def pip_joint_check():
+    bad = []
+    for v in PIP_VIEWS:
+        d = f"{OUT}/chars/pip/{v}"; parts = json.load(open(f"{d}/rig.json"))["parts"]
+        img = {n: Image.open(f"{d}/{p['file']}").convert("RGBA") for n, p in parts.items()}
+        def disc(im, jx, jy, tag):
+            for a in range(0, 360, 45):
+                q = (int(jx + 6 * S * math.cos(math.radians(a))), int(jy + 6 * S * math.sin(math.radians(a))))
+                if not (0 <= q[0] < im.width and 0 <= q[1] < im.height) or im.getpixel(q)[3] < 250: bad.append(f"pip/{v}:{tag}@{q}")
+        for n, p in parts.items():
+            if n == "screen": continue
+            disc(img[n], *p["pivot"], n)
+            if p["parent"]: disc(img[p["parent"]], *p["attach"], f"{n}->{p['parent']}")
+    return bad
+
+# ---------- الكلوز-أب والإدراجات ----------
+def arm_sleeve(c, shape, th):
+    hand_draw(c, shape, th); Ar, Cf = P["arm"], P["cuff"]
+    fa = [circ(32, -110, 15), circ(32, 4, 11.5), taper(32, -110, 4, 15, 11.5, m=.1)]
+    cel(c, fa, *Ar, rect(-99, -300, 99 + 32, 600), rect(-99, -300, 99 + 24, 600), lw=1.4, rimit=False)
+    cel(c, [rrect(19.5, -8, 25, 13, 4)], *Cf, rect(-99, -300, 99 + 30, 600), NONE, lw=1.2, rimit=False)
+def hand_h(Z, x, y, ang, ax, ay, shape, th):
+    surf, c = _surf(1920, 1080); c.translate(x, y); c.rotate(math.radians(ang)); c.scale(Z, Z); c.translate(-ax, -ay); hand_draw(c, shape, th)
+    buf = io.BytesIO(); surf.write_to_png(buf); buf.seek(0); b = Image.open(buf).getchannel("A").point(lambda a: 255 if a > 128 else 0).getbbox()
+    return (b[3] - b[1]) if b else 0
+def hand_insert10(path, kind):
+    global P, CH, K, LWK, RIMF
+    rnd = random.Random(4); W_, H_ = 1920, 1080; ch = "kaito" if kind == "wrench" else "hana"; P, CH, K = PAL[ch], ch, 1.0
+    ha = 150 if kind == "wrench" else -110
+    Z = min(22.0, max(12.0, .37 * H_ / max(1, hand_h(4, 960, 540, ha, 32, 26, "fist", -1 if kind == "wrench" else 1) / 4)))
+    surf, c = _surf(W_, H_); LWK = RIMF = 2.6 / Z; hands = []
+    def at(x, y, ang, ax, ay, fn, z=Z): c.save(); c.translate(x, y); c.rotate(math.radians(ang)); c.scale(z, z); c.translate(-ax, -ay); fn(c); c.restore()
+    def wpt(x, y, ang, ax, ay, px, py, z=Z):
+        a = math.radians(ang); dx, dy = (px - ax) * z, (py - ay) * z; return x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a)
+    def wl(pts, w, col, a=1.0):
+        c.new_path(); c.move_to(*pts[0]); [c.line_to(*p) for p in pts[1:]]; c.set_source_rgba(*(rgb(col) if col else INK), a); c.set_line_width(w); c.stroke()
+    if kind == "wrench":
+        wa = ha + 72.3; bx, by = 700, 880; gx, gy = bx + 33 * Z, by - 36.2 * Z
+        at(bx + 60, by - 60, -6, 60, 40, draw_panel, z=Z * .55)
+        hexp = [(bx + 3.4 * Z * math.cos(math.radians(a + 15)), by + 3.4 * Z * math.sin(math.radians(a + 15))) for a in range(0, 360, 60)]
+        cel(c, [poly(hexp)], *METAL3, NONE, NONE, lw=1.6, rimit=False)
+        for i in range(3):
+            c.new_path(); c.arc(bx, by, (7 + 2.4 * i) * Z, math.radians(195), math.radians(255)); c.set_source_rgba(*INK, .55); c.set_line_width(6); c.stroke()
+        at(gx, gy, wa, 10, 60, draw_wrench)
+        for _ in range(7):
+            a = rnd.uniform(0, 6.28); r0 = rnd.uniform(4, 5) * Z; wl([(bx + r0 * math.cos(a), by + r0 * math.sin(a)), (bx + (r0 + 40) * math.cos(a), by + (r0 + 40) * math.sin(a))], 5, "#FFD34D")
+        hands = [(gx, gy, ha, 32, 26, "fist", -1), (330, 560, -150, 32, 30, "open", 1)]
+    else:
+        cx, cy = 960, 560
+        for i in range(6): c.new_path(); c.arc(cx, cy - 4 * Z, (40 - 5 * i) * Z, 0, 2 * math.pi); c.set_source_rgba(*rgb(GLOWC), .06); c.fill()
+        at(cx, cy, 0, 25, 40, draw_battery)
+        L_ = wpt(cx, cy, 0, 25, 40, 11, 44); R_ = wpt(cx, cy, 0, 25, 40, 39, 44)
+        for _ in range(24):
+            x_, y_ = rnd.gauss(cx, 260), rnd.gauss(cy - 80, 200); r_ = rnd.uniform(3, 8); c.new_path(); c.arc(x_, y_, r_, 0, 6.29); c.set_source_rgba(*rgb(GLOWC), .7); c.fill()
+        hands = [(L_[0], L_[1], -110, 32, 26, "fist", 1), (R_[0], R_[1], 110, 32, 26, "fist", -1)]
+    for h_ in hands: at(h_[0], h_[1], h_[2], h_[3], h_[4], lambda cc, h_=h_: arm_sleeve(cc, h_[5], h_[6]))
+    HANDH[os.path.basename(path)[:-4]] = round(max(hand_h(Z, *h_) for h_ in hands) / H_, 3)
+    LWK = RIMF = 1.0; _comp(surf, path, 5)
+def pip_closeup(path, face):
+    global LWK, RIMF
+    surf, c = _surf(1920, 1080); Z = 5.0; LWK = RIMF = 2.6 / Z
+    c.save(); c.translate(960, 560); c.scale(Z, Z); c.translate(0, 133); pip_compose(c, "front", face, PIP_STAND["front"]); c.restore()
+    LWK = RIMF = 1.0; _comp(surf, path, 13)
+def closeups():
+    global SPLIT
+    SPLIT = False; d = os.path.join(OUT, "closeups"); os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        if f.startswith(("kaito_face_", "hana_face_", "kaito_hands_", "hana_hands_", "pip_face_")): os.remove(os.path.join(d, f))
+    for ch, moods in (("kaito", KF), ("hana", HF)):
+        for m_ in moods + ("blink",): face_closeup(f"{d}/{ch}_face_{m_}.png", ch, m_)
+    hand_insert10(f"{d}/kaito_hands_wrench.png", "wrench"); hand_insert10(f"{d}/hana_hands_battery.png", "battery")
+    for fc in ("happy", "worried", "error", "love"): pip_closeup(f"{d}/pip_face_{fc}.png", fc)
+
+# ---------- thumbnail ----------
+def lum(c3):
+    ch_ = lambda v: (v / 255) / 12.92 if v / 255 <= 0.03928 else ((v / 255 + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch_(v) for v in c3[:3]); return 0.2126 * r + 0.7152 * g + 0.0722 * b
+def cr(a, b): la, lb = lum(a), lum(b); return (max(la, lb) + .05) / (min(la, lb) + .05)
+def thumbnail():
+    global LWK, RIMF
+    W_, H_ = 1280, 720; dd = os.path.normpath(os.path.join(OUT, "..", "delivery")); os.makedirs(dd, exist_ok=True)
+    surf, c = _surf(W_, H_); rnd = random.Random(21)
+    g = cairo.LinearGradient(0, 0, 0, H_); g.add_color_stop_rgb(0, .02, .03, .07); g.add_color_stop_rgb(1, .05, .08, .16); c.set_source(g); c.paint()
+    for _ in range(170):
+        x_, y_, r_ = rnd.uniform(0, W_), rnd.uniform(0, 600), rnd.choice((.8, 1.1, 1.6, 2.2)); c.new_path(); c.arc(x_, y_, r_, 0, 6.29); c.set_source_rgba(1, 1, 1, rnd.uniform(.4, 1)); c.fill()
+    ex, ey, er = 700, 290, 215
+    rg0 = cairo.RadialGradient(ex, ey, er * .9, ex, ey, er + 40); rg0.add_color_stop_rgba(0, .45, .75, 1, .55); rg0.add_color_stop_rgba(1, .45, .75, 1, 0)
+    c.new_path(); c.arc(ex, ey, er + 40, 0, 6.29); c.set_source(rg0); c.fill()
+    rg = cairo.RadialGradient(ex - 70, ey - 80, 10, ex, ey, er); rg.add_color_stop_rgb(0, .36, .62, .95); rg.add_color_stop_rgb(1, .10, .26, .62)
+    c.new_path(); c.arc(ex, ey, er, 0, 6.29); c.set_source(rg); c.fill_preserve(); c.save(); c.clip()
+    for dx, dy, rx, ry, an in ((-80, -60, 70, 40, 20), (40, 30, 90, 50, -30), (-30, 115, 60, 30, 10), (110, -90, 40, 25, 40), (-150, 40, 35, 60, 0)):
+        c.new_path(); ell(ex + dx, ey + dy, rx, ry, an)(c); c.set_source_rgb(.32, .62, .36); c.fill()
+    for i in range(6):
+        y_ = ey - 160 + i * 60; c.new_path(); c.move_to(ex - 220, y_); c.curve_to(ex - 80, y_ - 30, ex + 40, y_ + 30, ex + 220, y_ - 10); c.set_source_rgba(1, 1, 1, .45); c.set_line_width(9); c.stroke()
+    c.new_path(); c.arc(ex + 120, ey + 80, er * 1.05, 0, 6.29); c.set_source_rgba(.01, .02, .06, .5); c.fill(); c.restore()
+    c.new_path(); c.move_to(0, 600); c.curve_to(400, 572, 900, 622, W_, 590); c.line_to(W_, H_); c.line_to(0, H_); c.close_path()
+    g2 = cairo.LinearGradient(0, 580, 0, H_); g2.add_color_stop_rgb(0, .56, .58, .61); g2.add_color_stop_rgb(1, .33, .34, .37); c.set_source(g2); c.fill()
+    for x_, y_, rx in ((180, 660, 70), (1080, 640, 50), (900, 690, 34), (420, 700, 40)):
+        c.new_path(); ell(x_, y_, rx, rx * .22)(c); c.set_source_rgba(.22, .23, .26, .7); c.fill()
+    c.new_path(); ell(660, 662, 110, 16)(c); c.set_source_rgba(0, 0, 0, .35); c.fill()
+    Z = 1.75; LWK = RIMF = 1.5 / Z
+    c.save(); c.translate(660, 462); c.scale(Z, Z); pip_compose(c, "front", "happy", dict(arm_upper_l=-10, arm_upper_r=140, arm_lower_r=30)); c.restore(); LWK = RIMF = 1.0
+    buf = io.BytesIO(); surf.write_to_png(buf); buf.seek(0); im = Image.open(buf).convert("RGB")
+    raqm = features.check("raqm"); LR = ImageFont.Layout.RAQM if hasattr(ImageFont, "Layout") else ImageFont.LAYOUT_RAQM
+    fnt = ImageFont.truetype(FONT, 250, layout_engine=LR) if raqm else ImageFont.truetype(FONT, 250)
+    txt, pos, FILL, STK = "بِيب", (305, 330), (255, 216, 77), (11, 21, 48); dr = ImageDraw.Draw(im)
+    bb = dr.textbbox(pos, txt, font=fnt, anchor="mm", stroke_width=12)
+    ls = sorted(lum(p) for p in im.crop(bb).getdata()); med = ls[len(ls) // 2]
+    r_bg = (lum(FILL) + .05) / (med + .05) if lum(FILL) > med else (med + .05) / (lum(FILL) + .05)
+    dr.text(pos, txt, font=fnt, anchor="mm", fill=FILL, stroke_width=12, stroke_fill=STK)
+    im.save(f"{dd}/thumbnail.png")
+    D10["thumb"] = dict(raqm=raqm, bbox=bb, fill_vs_stroke=round(cr(FILL, STK), 2), fill_vs_bg_median=round(r_bg, 2),
+                        margin_ok=bb[0] >= .05 * W_ and bb[1] >= .05 * H_ and bb[2] <= .95 * W_ and bb[3] <= .95 * H_)
+
+# ---------- الفحوص ----------
+def layers_ok():
+    need = [f"{OUT}/closeups/{c_}_face_{m_}.png" for c_, ms in (("kaito", KF), ("hana", HF)) for m_ in ms + ("blink",)]
+    need += [f"{OUT}/closeups/{n}.png" for n in ("kaito_hands_wrench", "hana_hands_battery")] + [f"{OUT}/closeups/pip_face_{f}.png" for f in ("happy", "worried", "error", "love")]
+    need += [f"{OUT}/chars/hana/{v}/ponytail.png" for v in CHARS["hana"]["views"]] + [f"{OUT}/chars/kaito/{v}/hair_back.png" for v in KHB]
+    need += [f"{OUT}/chars/{c_}/{v}/head_{m_}.png" for c_ in CHARS for v in ("side", "q34", "front") for m_ in BIGM + ("worried",)]
+    need += [f"{OUT}/chars/{c_}/{v}/{p_}.png" for c_ in CHARS for v in CHARS[c_]["views"] for p_ in ("helmet", "pack")]
+    miss = [p for p in need if not os.path.exists(p)]; n = len(json.load(open(f"{OUT}/props/props.json")))
+    print("layers/closeups checked:", len(need), "missing:", miss or "none", "| props:", n)
+    return not miss and n == len(PROPS10)
+def check_day10(st):
+    fails = []; hh, kh = st["hana/front"]["height"], st["kaito/front"]["height"]
+    def need(cond, tag): (fails.append(tag) if not cond else None)
+    for ch in ("hana", "kaito"):
+        for v in CHARS[ch]["views"]:
+            d = f"{OUT}/chars/{ch}/{v}"; parts = json.load(open(f"{d}/rig.json"))["parts"]; tz = parts["torso"]["z"]; t = f"{ch}/{v}"
+            need("apron" not in parts and not os.path.exists(f"{d}/apron.png"), t + " apron gone")
+            need(("badge" in parts) == (v != "back") and os.path.exists(f"{d}/badge.png") == (v != "back"), t + " badge only front/q34/side")
+            need(parts.get("helmet", {}).get("parent") == "head" and parts["helmet"].get("default") == "hidden", t + " helmet hidden child of head")
+            need("pack" in parts and parts["pack"].get("default") == "hidden" and (parts["pack"]["z"] > tz) == (v in ("side", "back")), t + " pack z by view")
+            need(("pack_straps" in parts) == (v in ("front", "q34")), t + " straps front/q34")
+            need(v == "back" or os.path.exists(f"{d}/head_worried.png"), t + " worried face")
+    for v in PIP_VIEWS:
+        d = f"{OUT}/chars/pip/{v}"; rig = json.load(open(f"{d}/rig.json")); parts, m = rig["parts"], rig["meta"]
+        scr = [f for f in os.listdir(d) if f.startswith("screen_")]; r = m["height"] / hh
+        print(f"pip {v}: height {m['height']} = {r:.3f} x hana ({hh}); body_to_floor {m['body_to_floor']}; screens {len(scr)}")
+        need(.40 <= r <= .50, f"pip/{v} height ratio"); need(("screen" in parts) == (v != "back") and len(scr) == (0 if v == "back" else 6), f"pip/{v} screen by view")
+        need(sum(1 for n in parts if n.startswith("arm_")) == 4, f"pip/{v} arms 2 joints")
+    pj = json.load(open(f"{OUT}/props/props.json")); names = [p[0] for p in PROPS10]
+    need(sorted(pj) == sorted(names) and sorted(f for f in os.listdir(f"{OUT}/props") if f.endswith(".png")) == sorted(n + ".png" for n in names), "props = 8 station props")
+    need(all(len(set(pj[n]["rot"].values())) >= 2 for n in pj), "prop rot per action")
+    if S == 1.0:
+        print("hand height / frame (need >= 0.333):", HANDH); need(len(HANDH) == 2 and min(HANDH.values()) >= 1 / 3, "hand insert >= 1/3")
+        th = D10.get("thumb", {}); print("thumbnail:", th)
+        tp = os.path.normpath(os.path.join(OUT, "..", "delivery", "thumbnail.png"))
+        need(os.path.exists(tp) and Image.open(tp).size == (1280, 720) and th.get("raqm") and min(th["fill_vs_stroke"], th["fill_vs_bg_median"]) >= 4.5 and th["margin_ok"], "thumbnail")
+    bd = Image.open(f"{OUT}/chars_check.png").convert("RGBA"); W = bd.width; ext = Image.new("RGBA", (W, bd.height + 770), (230, 231, 235, 255)); ext.alpha_composite(bd, (0, 0)); y0 = bd.height
+    tmp = Image.new("RGBA", (round(4000 * S), round(800 * S)), (222, 230, 236, 255)); dt = ImageDraw.Draw(tmp); floor = 770; fl = font(round(30 * S))
+    items = [("hana", "front", 160, {"head": "worried"}, ("helmet", "pack", "pack_straps")), ("hana", "back", 470, {}, ("pack",)), ("hana", "side", 760, {}, ("helmet", "pack")),
+             ("kaito", "q34", 1060, {"head": "worried"}, ("helmet", "pack", "pack_straps")), ("kaito", "back", 1380, {}, ("pack", "helmet")), ("kaito", "side", 1660, {"head": "worried"}, ())]
+    for ch, v, x, hd, show in items:
+        render(tmp, ch, v, x * S, (floor - st[f"{ch}/{v}"]["pelvis_to_soles"]) * S, pose=STAND[v], hands=hd, show=show)
+        dt.text(((x - 90) * S, 6 * S), f"{ch} {v} {'+'.join(show) or 'worried'}", font=fl, fill=(30, 30, 60, 255))
+    for i, (v, fc) in enumerate((("front", "happy"), ("q34", "calm"), ("side", "worried"), ("back", None))):
+        x = 1950 + i * 240; render(tmp, "pip", v, x * S, (floor - PIPM[v]["body_to_floor"]) * S, pose=PIP_STAND[v], hands={"screen": fc} if fc else {})
+        dt.text(((x - 70) * S, 300 * S), f"pip {v}", font=fl, fill=(30, 30, 60, 255))
+    for i, fc in enumerate(PIP_FACES):
+        hd_ = Image.open(f"{OUT}/chars/pip/front/head.png").convert("RGBA"); hd_.alpha_composite(Image.open(f"{OUT}/chars/pip/front/screen_{fc}.png").convert("RGBA"))
+        hd_ = hd_.resize((round(hd_.width * 1.7), round(hd_.height * 1.7)), Image.Resampling.LANCZOS); x_, y_ = round((2950 + (i % 3) * 350) * S), round((40 + (i // 3) * 380) * S)
+        tmp.alpha_composite(hd_, (x_, y_)); dt.text((x_ + 10, y_), fc, font=fl, fill=(30, 30, 60, 255))
+    dt.line((0, floor * S, tmp.width, floor * S), fill=(120, 120, 140, 255), width=2)
+    ext.alpha_composite(tmp.resize((W, round(W * tmp.height / tmp.width)), Image.Resampling.LANCZOS), (0, y0))
+    tp = os.path.normpath(os.path.join(OUT, "..", "delivery", "thumbnail.png"))
+    if os.path.exists(tp): ext.alpha_composite(Image.open(tp).convert("RGBA").resize((480, 270)), (0, y0 + 492))
+    ext.convert("RGB").save(f"{OUT}/chars_check.png")
+    print("day10 checks:", "OK" if not fails else "FAIL " + str(fails)); return not fails
+_readme9 = readme
+def readme(st):
+    _readme9(st); p = f"{OUT}/chars/README.md"; L = open(p).read().split("\n")
+    L = [l.replace("اليوم 9 (هانا + كايتو، أربع زوايا لكليهما)", "اليوم 10 (هانا + كايتو ببدلات المحطة + الروبوت بيب)").replace("، وفي جذعه حمالتا المريلة متقاطعتين وعقدة الخصر", "") for l in L]
+    L = [l for l in L if not any(k in l for k in ("المريلة", "apron", "kaito_face_<calm|smile|wide_shock|angry", "kaito_hands_whisk"))]
+    hh, kh = st["hana/front"]["height"], st["kaito/front"]["height"]; pm = PIPM.get("front", {})
+    L += ["", "## اليوم 10: بدلات المحطة",
+          f"- كايتو بجمبسوت برتقالي ({SUIT['kaito']['suit'][0]}) بكتفين وصدر رمادي داكن، وهانا بجمبسوت تركوازي ({SUIT['hana']['suit'][0]}) بصدر رمادي فاتح. السحّاب وجيب الصدر والحزام والطيّات داخل `torso.png`، والأكمام والساقان بلون البدلة، والحذاء بوت رمادي. حُذفت المريلة من rig.json ومن الملفات.",
+          "- `head_worried.png` جديد في side وq34 وfront (حاجبان مرفوعان من الداخل وفم متموّج)، بنفس المقاس والـpivot.", "",
+          "### أجزاء تتغير حسب الزاوية", "| الجزء | الأب | z | front | q34 | side | back | يظهر افتراضيًا |", "|---|---|---|---|---|---|---|---|",
+          "| `badge` (الشارة الدائرية) | torso | 5.5 | نعم | نعم | نعم، مضغوطة | غير موجود في rig | نعم |",
+          "| `helmet` (خوذة زجاج بانعكاس) | head | 8.6 | نعم | نعم | نعم | نعم | لا |",
+          "| `pack` (حقيبة ظهر) | torso | 4 / 4 / 6 / 6.5 | خلف الجذع، تظهر قمتا الأسطوانتين | خلف الجذع | فوق الجذع مع حمالة | فوق الجذع | لا |",
+          "| `pack_straps` | torso | 5.6 | نعم | نعم | الحمالة داخل pack | لا يوجد | لا، يتبع pack |", "",
+          "### الإظهار والإخفاء (للموشن)",
+          "- الجزء الذي فيه `\"default\": \"hidden\"` لا يُرسم إلا إذا طلبته اللقطة. `pack` و`pack_straps` لهما `\"group\": \"pack\"`، فأظهرهما معًا.",
+          "- `helmet` فيه قائمة `\"hides\"`: عند إظهار الخوذة أخفِ ما فيها (ذيل حصان هانا وخصل قفا كايتو) لأنها لا تخرج من الزجاج.",
+          "- `badge` فيه `\"overlay\": true` وغير موجود في back أصلًا، فلا يحتاج شرطًا.",
+          "- نفس منطق `render()` في `make_chars.py`:", "```python",
+          "show = {\"helmet\", \"pack\", \"pack_straps\"}   # مثال: لقطة على السطح",
+          "hid = {h for n in parts if n in show for h in parts[n].get(\"hides\", [])}",
+          "for n in sorted(parts, key=lambda n: parts[n][\"z\"]):",
+          "    if (parts[n].get(\"default\") == \"hidden\" and n not in show) or n in hid: continue", "```",
+          "- props.json: لكل prop مفتاح `rot` بزاوية الدوران لكل فعل (hold/carry/turn/drink...)، بالدرجات وبنفس اصطلاح الـpose. زاوية الـprop في اليد = زاوية اليد + `rot[الفعل]`.", "",
+          "## بيب (`pip/<side|q34|front|back>/rig.json`)",
+          f"- الطول {pm.get('height')} بكسل = {round(pm.get('height', 0) / hh, 3)} من طول هانا ({hh})، وكايتو {kh}. استعمل scale البشر نفسه في اللوحة: `scale = char_h / {hh}`.",
+          f"- الجذر `body` (pivot = مركز الأسطوانة). الموضع: `y_body = floor_y - body_to_floor × scale`، وbody_to_floor = {pm.get('body_to_floor')} (يشمل فجوة تحويم 18). اهتزاز التحويم المقترح ±6 بكسل بدورة 1.2 ث. وهج `hover.png` شفاف تحت 50٪ فلا يدخل في الطول.",
+          "- الأجزاء: `hover` (z 4) ابن body؛ `head` (z 8) ابن body؛ `screen` (z 8.5) ابن head بنفس pivot الرأس؛ `antenna` (z 7.5، secondary، تتأخر عن الرأس إطارين إلى أربعة) ابن head؛ `arm_upper_<sd>` ابن body و`arm_lower_<sd>` ابن arm_upper (مفصلا الكتف والكوع). sd = l/r في front/back (يسار/يمين الشاشة) وf/b في side/q34، و`_b` خلف الجسم (z 3/2) وأغمق ×0.85.",
+          "- وجوه الشاشة `screen_<calm|happy|worried|error|love|wide_shock>.png` بنفس مقاس الرأس والـpivot؛ التبديل بتغيير `file` لجزء screen. back بلا screen (ظهر الرأس فتحات تهوية).",
+          "- الإمساك بالمخلب: `meta.grip_local` = (20, 58) في صورة `arm_lower`؛ ضع grip الـprop عليها. وضع راحة مقترح في front/back: `arm_upper_l=-8, arm_upper_r=8`.",
+          "- `beep`: بدّل screen بين الوجه الحالي و`screen_wide_shock` لإطارين، مع وميض على كرة الهوائي.", "",
+          "## كلوز-أب اليوم 10 (`media/closeups/`، 1920x1080، مرسومة بدقتها فوق محطة باردة مضبّبة)",
+          "- `kaito_face_<calm|smile|wide_shock|worried|big_laugh>.png` و`hana_face_<calm|smile|wide_shock|worried|big_laugh>.png`، ونسخة `_blink` لكل منهما (calm ثم blink ثم calm في 2-3 إطارات).",
+          "- `pip_face_<happy|worried|error|love>.png`: رأس بيب وجسمه بتكبير 5.",
+          f"- إدراجا اليد: `kaito_hands_wrench.png` (مفتاح يدير برغيًا في لوح شمسي) و`hana_hands_battery.png` (يدان تمسكان خلية الطاقة المضيئة). ارتفاع اليد إلى الإطار مقيسًا: {HANDH} (الشرط 0.333 على الأقل، يفحصه --check).", ""]
+    open(p, "w").write("\n".join(L))
+# ======================= نهاية اليوم 10 =======================
+
+
 for ch, cfg in CHARS.items():
     for v in cfg["views"]: build(ch, v)
 P, CH, K = PAL["hana"], "hana", 1.0
 props()
-if S == 1.0: closeups()
+for _v in PIP_VIEWS: build_pip(_v)
+if S == 1.0: closeups(); thumbnail()
 P, CH, K = PAL["hana"], "hana", 1.0
-bad = joint_check()
+bad = joint_check() + pip_joint_check()
 print("joint check:", "OK (pivots/attach + 10 faces + 3 hands, all views, opaque discs r=8)" if not bad else bad[:12])
 ok = True
 if A.check:
-    st, ok = check(); readme(st)
+    st, ok = check(); ok = check_day10(st) and ok; readme(st)
     if A.stats: json.dump(dict(st=st, bad=bad, scale=S), open(A.stats, "w"), indent=1)
 sys.exit(1 if bad or not ok else 0)

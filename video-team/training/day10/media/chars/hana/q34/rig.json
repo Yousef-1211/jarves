@@ -41,6 +41,70 @@
    "z": 7.5,
    "secondary": true
   },
+  "badge": {
+   "file": "badge.png",
+   "pivot": [
+    134.0,
+    210.0
+   ],
+   "parent": "torso",
+   "attach": [
+    134.0,
+    210.0
+   ],
+   "z": 5.5,
+   "overlay": true
+  },
+  "helmet": {
+   "file": "helmet.png",
+   "pivot": [
+    168.0,
+    210.0
+   ],
+   "parent": "head",
+   "attach": [
+    168.0,
+    210.0
+   ],
+   "z": 8.6,
+   "optional": true,
+   "default": "hidden",
+   "hides": [
+    "ponytail"
+   ]
+  },
+  "pack": {
+   "file": "pack.png",
+   "pivot": [
+    134.0,
+    210.0
+   ],
+   "parent": "torso",
+   "attach": [
+    134.0,
+    210.0
+   ],
+   "z": 4,
+   "optional": true,
+   "default": "hidden",
+   "group": "pack"
+  },
+  "pack_straps": {
+   "file": "pack_straps.png",
+   "pivot": [
+    134.0,
+    210.0
+   ],
+   "parent": "torso",
+   "attach": [
+    134.0,
+    210.0
+   ],
+   "z": 5.6,
+   "optional": true,
+   "default": "hidden",
+   "group": "pack"
+  },
   "arm_upper_f": {
    "file": "arm_upper_f.png",
    "pivot": [
@@ -186,7 +250,8 @@
    "angry",
    "cry",
    "big_laugh",
-   "embarrassed"
+   "embarrassed",
+   "worried"
   ],
   "hands": [
    "open",
